@@ -48,8 +48,10 @@ That step copies `config_sample.php` → `config.php`, `.env.example` → `.env`
 ```bash
 composer install
 # Optional: edit .env or app/config/config.php
+php runway migrate
 composer start
 # → http://localhost:8000
+# → http://localhost:8000/hello
 
 # Sample data (posts table + ActiveRecord example)
 php runway migrate

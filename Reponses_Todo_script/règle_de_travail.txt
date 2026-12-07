@@ -1,0 +1,4 @@
+- Branche :   - main pour la structure de base 
+              - dev pour les changements fragile 
+        
+- Commit :   - Des messages simples mais explicites       
