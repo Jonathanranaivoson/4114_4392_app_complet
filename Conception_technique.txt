@@ -5,6 +5,7 @@ Base de donnees : SQLite
 ------------------------------
 1. INTITULEE ET SUJET:
   a) Application web permettant de: 
+    -> Gerer l'ensemble du travail de base d'une gargotte
    
 ------------------------------
 2. REGLES DE CONCEPTION ET INTERFACE:
