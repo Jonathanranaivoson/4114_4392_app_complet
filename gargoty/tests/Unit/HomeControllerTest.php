@@ -56,4 +56,20 @@ class HomeControllerTest extends TestCase
         $controller = new HomeController($app, $config);
         $controller->hello();
     }
+
+    public function testRajoRendersHelloView(): void
+    {
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['render'])
+            ->getMock();
+
+        $app->expects($this->once())
+            ->method('render')
+            ->with('hello');
+
+        $config = new Config([]);
+        $controller = new HomeController($app, $config);
+        $controller->rajo();
+    }
 }

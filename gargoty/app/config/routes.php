@@ -17,6 +17,7 @@ use flight\net\Router;
 $router->group('', function (Router $router) use ($config) {
     $router->get('/', [HomeController::class, 'index']);
     $router->get('/hello', [HomeController::class, 'hello']);
+    $router->get('/rajo', [HomeController::class, 'rajo']);
 
     // Posts demo requires SimplePdo (PostController). Skip when DB is disabled.
     if (DatabaseFactory::isEnabled($config)) {

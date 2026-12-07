@@ -42,4 +42,9 @@ class HomeController
     {
         $this->app->render('hello');
     }
+
+    public function rajo(): void
+    {
+        $this->app->render('hello');
+    }
 }
