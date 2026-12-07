@@ -5,47 +5,7 @@ Base de donnees : SQLite
 ------------------------------
 1. INTITULEE ET SUJET:
   a) Application web permettant de: 
-   |-> * Prendre tous les consommations energetique d'un foyer (tous les appareils qui utilise l'electricite)
-       * Prendre les consommations du matin et celle du soir
-       * Gerer, Estimer et Donner la puissance des Panneaux Solaire et batterie selon la consommation du foyer
-
-  b) Regle en generale: 
-    _ On prend tous les appareils qui utilise de l'electricite dans un foyer, on somme tous cela et on obtient le total de la consommation.
-      Cette derniere est divisee en deux partie distinct:
-      * Matin (6h-17h)
-      * Soir (17h-6h)
-    _ Pour le Matin, elle sera comme suit:
-      * On sait au prealable la consommation pour la journee (on insere juste les appareils avec leur puissance) 
-      * Ce seront les panneaux solaire qui seront utilisee : _ elles donneront tous les energies a consommer dans la journee
-                                                             _ elles chargeront aussi les batteries a utiliser pour le soir
-        NB: Seul 40% des panneaux solaire seront seulement utilisable (40% seulement seront exploitable), donc une marge de 40% sera applique lors du devis des panneaux a utiliser
-         |-> ex: supposons que le besoin est de 1000W donc par calcul on doit avoir 2500W de puissance fourni par les panneaux solaire (car 1000 c'est 40% de 2500)
-    _ Pour le soir, elle sera comme suit:
-      * On sait au prealable la consommation pour le soir (on insere juste les appareils avec leur puissance) 
-      * Ce seront les batteries chargee durant la journee qui seront utilisee: _ elles donneront tous les energies a consommer dans la soiree
-                                                                               _ les batteries peuvent etre a plat (pas de source d'energie en permanence comme les panneaux)
-                                                                               _ les batteries seront tous simplement utilisee entre 17h et 6h du matin
-        NB: Une marge de +50% sur la puissance sera appliquee lors du devis des batteries
-         |-> ex: si la puissance de la batterie pour le besoin est de 1000Wh -> +50% -> 1500Wh batterie a utiliser
-    _ Unite de puissance: * Panneaux solaire: en Watt(W)
-                          * Batterie: en Watt/heure (Wh): puissance(W) fourni par la batterie en 17h
-    _ Durant la matinee(6h a 17h), on ne prend pas en compte la duree des appareils qui ont utilisee de l'electricite (ex: si un television est branchee pendant 5h pendant la journee donc on prend pas en compte)
-    _ C'est seulement durant le soir(17h a 6h) qu'on doit prendre en compte les appareils qui ont utilisee de l'electricite (ex: si un television est branchee pendant 5h pendant le soir donc on prend pas en compte sa puissance consommee pendant 5h)
-    _ RAPPEL ET BUT: -> 1. On insere tous les appareils avec leurs puissances (celle du matin et celle du soir) 
-                     -> 2. En ayant le total de la puissance journaliere (matin et soir) 
-                     -> 3. Calcul automatique suivant les parametre etablit 
-                     -> 4. Elle donne le panneaux solaire a utilisee (en W) et le batterie a utilisee (en Wh)
-
-  c) L'Application se voit comme suit: 
-         _ On fait le suivi journalier (chaque jour donc)
-           -> On pourrait revoir les historiques (consommation + besoin materielle)
-         _ Pour une journee, on a 2 formulaire inserant les appareils et leur puissance:
-            -> formulaire 1: matin
-            -> formulaire 2: soir 
-         _ Affichage en tableaux de tous les appareils avec leur puissance + total puissance (tout en bas)
-            -> On peut modifier, ajouter, supprimer les appareils et leur puissance
-         _ On a un bouton Valider a laquelle elle va sortir le devis par rapport au total puissance(matin + soir) et avec les autre parametre etablis en dessus: Panneaux(avec la puissance en W) et Batterie(avec la puissance en Wh)  
-
+   
 ------------------------------
 2. REGLES DE CONCEPTION ET INTERFACE:
    a) Base de donnees: SQL Server
