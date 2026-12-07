@@ -11,6 +11,7 @@
 use App\Controller\HomeController;
 use App\Controller\PostController;
 use App\Controller\AuthController;
+use App\Middleware\AuthMiddleware;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
