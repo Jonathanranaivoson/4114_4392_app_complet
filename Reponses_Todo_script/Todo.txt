@@ -1,0 +1,11 @@
+Todolist : 4114-4392
+    - Mise en place des besoins fondamentaux d'une application
+        * Etape 0 : Mise en place du projet :
+            - Installation du framework (4392)
+            - Lecture du cahier de charge et choix de thème (binôme)
+            - Thème : gargote (binôme)
+        * Etape 1 : Authentification
+            - Réponse au questions du premier besoin "Authentification"(4392)
+            - Mise en place des premières view (4114)
+            - Conception des premières tables (4114)
+            - Conception Model et routes (4114)
