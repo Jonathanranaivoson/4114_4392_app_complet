@@ -1,0 +1,13 @@
+PROJET APPLICATION WEB : APPLICATION DE GESTION POUR GARGOTTE 
+Techno : _ FlightPHP
+Base de donnees : SQLite
+
+------------------------------
+1. INTITULEE ET SUJET:
+  a) Application web permettant de: 
+      * Gerer l'ensemble de travail d'un gargotte:
+          -> Prendre , valider, ... (bref divers actions) sur les commandes
+          -> Voir la Liste des plats disponible ou epuise
+          -> Voir les chiffres d'affaires du gargotte
+   
+
