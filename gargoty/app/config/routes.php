@@ -10,6 +10,7 @@
 
 use App\Controller\HomeController;
 use App\Controller\PostController;
+use App\Controller\AuthController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
@@ -21,6 +22,16 @@ $router->group('', function (Router $router) use ($config) {
 
     // Posts demo requires SimplePdo (PostController). Skip when DB is disabled.
     if (DatabaseFactory::isEnabled($config)) {
+        $router->get('/login', [AuthController::class, 'showLogin']);
+        $router->post('/login', [AuthController::class, 'login']);
+        $router->get('/register', [AuthController::class, 'showRegister']);
+        $router->post('/register', [AuthController::class, 'register']);
+        $router->get('/logout', [AuthController::class, 'logout']);
+
+        $router->group('/dashboard', function (Router $router) {
+            $router->get('', [AuthController::class, 'dashboard']);
+        }, [AuthMiddleware::class]);
+
         $router->get('/posts', [PostController::class, 'index']);
         $router->get('/posts/@id:[0-9]+', [PostController::class, 'show']);
 
