@@ -17,8 +17,15 @@
 
 $ds = DIRECTORY_SEPARATOR;
 $projectRoot = dirname(__DIR__, 2);
+$autoloadPath = $projectRoot . $ds . 'vendor' . $ds . 'autoload.php';
 
-require $projectRoot . $ds . 'vendor' . $ds . 'autoload.php';
+if (is_file($autoloadPath) === false) {
+    throw new RuntimeException(
+        'Composer dependencies are missing. Run "composer install" in ' . $projectRoot . '.'
+    );
+}
+
+require $autoloadPath;
 
 use App\Utils\Config;
 use App\Utils\Env;

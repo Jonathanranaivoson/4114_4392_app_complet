@@ -46,6 +46,7 @@ That step copies `config_sample.php` → `config.php`, `.env.example` → `.env`
 ## Quick start
 
 ```bash
+composer install
 # Optional: edit .env or app/config/config.php
 composer start
 # → http://localhost:8000
