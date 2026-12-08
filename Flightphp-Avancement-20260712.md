@@ -27,7 +27,7 @@
 | 2 | Environnement installé | Terminé (sur le poste de travail) | 07/12/2026 |
 | 3 | Premier « Hello » avec Flight | Terminé | 07/12/2026 |
 | 4 | Cahier des charges lu et note de recherche commencée | En cours (conception technique consultée) | 07/12/2026 |
-| 5 | Modèle de données et base SQLite | En cours (`posts` et `users`, modèle métier à faire) | 07/12/2026 |
+| 5 | Modèle de données et base SQLite | En cours (exemple « posts » uniquement) | 07/12/2026 |
 | 6 | Première entité de bout en bout (clients) | À faire | — |
 | 7 | Authentification et rôles | En cours | 07/12/2026 |
 | 8 | Maquettes et retours visuels | À faire | — |
@@ -101,7 +101,7 @@ Réponse : Le Contrôleur génère la réponse (affichage d'une vue Twig ou donn
 
 ## Étape 5 : Modèle de données et base SQLite
 
-- [x] Attributs, types, clés et contraintes définis pour `posts` et `users` (modèle métier à faire)
+- [x] Attributs, types, clés et contraintes définis pour l'exemple `posts` (entité `clients` à faire)
 - [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
 - [ ] Fichier `schema.sql` écrit (le schéma est actuellement dans des migrations)
 - [ ] Fichier `seed.sql` écrit (les exemples sont actuellement dans une migration)
@@ -110,7 +110,7 @@ Réponse : Le Contrôleur génère la réponse (affichage d'une vue Twig ou donn
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
-Les tables `posts` et `users` sont créées par des migrations. `posts` sert à la démonstration ; `users` contient un identifiant, un nom, un email unique, un mot de passe haché, un rôle et une date de création. Le modèle métier des commandes et des plats reste à concevoir.
+Les tables `posts` et `users` sont prévues par des migrations. `posts` sert à la démonstration ; `users` contient un identifiant, un nom, un email unique, un mot de passe haché, un rôle et une date de création. Le modèle métier des commandes et des plats reste à concevoir.
 
 **Difficultés rencontrées :** la première ouverture de `/posts` a échoué car la table n'avait pas encore été créée. La migration `php runway migrate` a résolu le problème.
 
@@ -141,12 +141,12 @@ L'entité « clients » n'est pas encore développée. Les routes et contrôleur
 | Inscription (formulaire et enregistrement avec mot de passe haché) | [x] | 07/12/2026 | ETU 4114 |
 | Connexion avec vérification du mot de passe haché | [x] | 07/12/2026 | ETU 4114 |
 | Déconnexion | [x] | 07/12/2026 | ETU 4114 |
-| Protection de `/dashboard` pour les utilisateurs connectés | [x] | 07/12/2026 | ETU 4114 |
+| Protection des pages selon le rôle | [ ] | — | — |
 | Contrôle des droits sur chaque route | [ ] | — | — |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
-Les pages et actions de connexion, inscription et déconnexion sont en place et le parcours a été testé. La page `/dashboard` redirige les visiteurs non connectés vers `/login`. Les autorisations différenciées selon les rôles restent à définir.
+Les pages et actions de connexion, inscription et déconnexion sont en place. La protection des pages et les droits par rôle ne sont pas encore configurés ; les parcours complets restent à tester avec la migration `users` appliquée.
 
 ---
 
@@ -178,7 +178,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| 07/12/2026 | Non suivie | Travail réalisé seul par ETU 4114 : installation locale, pages de test, migrations SQLite, affichage de `/posts`, correction et test du parcours inscription/connexion/déconnexion, protection de `/dashboard`. | Définir les droits par rôle, puis concevoir les tables commandes et plats et développer les fonctionnalités métier. | Le second membre était absent aujourd'hui ; son environnement et sa contribution restent à vérifier. |
+| 07/12/2026 | Non suivie | Travail réalisé seul par ETU 4114 : installation locale, routes `/hello` et `/rajo`, migration SQLite, affichage de `/posts`, correction des routes et vues d'authentification. | Tester inscription/connexion, protéger les pages, préciser les rôles, puis concevoir les tables commandes et plats. | Le second membre était absent aujourd'hui ; son environnement et sa contribution restent à vérifier. |
 
 ---
 
@@ -193,9 +193,9 @@ Une ligne par séance de travail.
 
 ## Bilan du binôme
 
-**Points réussis :** le squelette FlightPHP démarre, les pages de test répondent, les migrations SQLite sont appliquées, et le parcours d'authentification testé protège le tableau de bord des visiteurs non connectés.
+**Points réussis :** le squelette FlightPHP démarre, les pages d'accueil et Hello répondent, les migrations SQLite sont présentes, et les pages de connexion/inscription sont câblées.
 
-**Difficultés principales du projet :** installer les dépendances Composer et créer la configuration locale, lancer les migrations nécessaires, respecter le rendu Twig et corriger le câblage du middleware d'authentification.
+**Difficultés principales du projet :** installer les dépendances Composer et créer la configuration locale, lancer les migrations nécessaires et respecter le rendu Twig. Les parcours complets d'authentification restent à valider.
 
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** une URL est associée à une route, qui appelle un contrôleur ; le contrôleur peut interroger la base via PDO et afficher une vue Twig. Les migrations créent les tables nécessaires.
 
