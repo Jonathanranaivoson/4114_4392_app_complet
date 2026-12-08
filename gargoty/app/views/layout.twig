@@ -8,7 +8,7 @@
 <body>
     <header>
         {% if session.get('user_id') %}
-            <p>Bonjour, {{ session.get('user_nom') }} ! 
+            <p>Bonjour, {{ session.get('user_nom') }} !</p>
         {% else %}
             <p><a href="/login">Connexion</a> | <a href="/register">Inscription</a></p>
         {% endif %}
