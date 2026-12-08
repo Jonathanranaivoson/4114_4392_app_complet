@@ -8,7 +8,7 @@
 <body>
     <header>
         {% if session.get('user_id') %}
-            <p>Bonjour, {{ session.get('user_nom') }} ! <a href="/logout">Déconnexion</a></p>
+            <p>Bonjour, {{ session.get('user_nom') }} ! 
         {% else %}
             <p><a href="/login">Connexion</a> | <a href="/register">Inscription</a></p>
         {% endif %}
@@ -22,11 +22,15 @@
     </header>
     <main>
    
-    {% if flash.success %}
-        <div class="alert alert-success m-3">{{ flash.success }}</div>
+    {% set flash_success = session.get('flash_success') %}
+    {% if flash_success %}
+        <div class="alert alert-success m-3">{{ flash_success }}</div>
+        {% set ignored = session.delete('flash_success') %}
     {% endif %}
-    {% if flash.error %}
-        <div class="alert alert-danger m-3">{{ flash.error }}</div>
+    {% set flash_error = session.get('flash_error') %}
+    {% if flash_error %}
+        <div class="alert alert-danger m-3">{{ flash_error }}</div>
+        {% set ignored = session.delete('flash_error') %}
     {% endif %}
 
     {% block body %}{% endblock %}
