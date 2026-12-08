@@ -12,6 +12,13 @@
         {% else %}
             <p><a href="/login">Connexion</a> | <a href="/register">Inscription</a></p>
         {% endif %}
+        {% if session.get('user_id') %}
+    <nav>
+        <a href="/dashboard">Tableau de bord</a> | 
+        <a href="/clients">Clients</a> | 
+        <a href="/logout">Déconnexion</a>
+    </nav>
+{% endif %}
     </header>
     <main>
         {% block body %}{% endblock %}
