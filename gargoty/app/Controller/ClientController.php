@@ -125,12 +125,76 @@ class ClientController
     }
 
     
-    public function findByEmail(string $email): self
+       
+    public function edit(string $id): void
     {
-        $this->eq('email', $email);
+        $client = new Client($this->db);
+        $client->find((int) $id);
 
-        /** @var self $client */
-        $client = $this->find();
-        return $client;
+        if (!$client->isHydrated()) {
+            $this->app->halt(404, 'Client introuvable.');
+            return;
+        }
+
+        $this->app->render('clients/edit', [
+            'client' => $client,
+            'titre_page' => 'Modifier le client'
+        ]);
     }
+
+   
+    public function update(string $id): void
+    {
+        $client = new Client($this->db);
+        $client->find((int) $id);
+
+        if (!$client->isHydrated()) {
+            $this->app->halt(404, 'Client introuvable.');
+            return;
+        }
+
+        // 1. Récupérer les données
+        $data = $this->app->request()->data;
+        $nom = trim((string) ($data['nom'] ?? ''));
+        $email = trim((string) ($data['email'] ?? ''));
+        $telephone = trim((string) ($data['telephone'] ?? ''));
+
+        
+        $errors = [];
+        
+        if ($nom === '') {
+            $errors['nom'] = 'Le nom est obligatoire.';
+        }
+        if ($telephone === '') {
+            $errors['telephone'] = 'Le numéro de téléphone est obligatoire.';
+        }
+        if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            $errors['email'] = 'Le format de l\'adresse email est invalide.';
+        }
+
+       
+        if (!empty($errors)) {
+         
+            $client->nom = $nom;
+            $client->email = $email;
+            $client->telephone = $telephone;
+
+            $this->app->render('clients/edit', [
+                'client' => $client,
+                'titre_page' => 'Modifier le client',
+                'errors' => $errors
+            ]);
+            return;
+        }
+
+       
+        $client->nom = $nom;
+        $client->email = ($email !== '') ? $email : null; 
+        $client->telephone = $telephone;
+        $client->save();
+
+        
+        $this->app->redirect('/clients');
+    }
+   
 }

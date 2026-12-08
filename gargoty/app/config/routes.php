@@ -50,4 +50,7 @@ $router->group('', function (Router $router) use ($config) {
     $router->get('/clients/create', [\App\Controller\ClientController::class, 'create'])->addMiddleware(AuthMiddleware::class);
     $router->post('/clients/store', [\App\Controller\ClientController::class, 'store'])->addMiddleware(AuthMiddleware::class);
 
+    $router->get('/clients/@id:[0-9]+/edit', [\App\Controller\ClientController::class, 'edit'])->addMiddleware(AuthMiddleware::class);
+    $router->post('/clients/@id:[0-9]+/update', [\App\Controller\ClientController::class, 'update'])->addMiddleware(AuthMiddleware::class);
+
 }, [SecurityHeadersMiddleware::class]);
