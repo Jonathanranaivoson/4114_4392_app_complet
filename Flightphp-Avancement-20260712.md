@@ -53,7 +53,7 @@
 - [oui] PHP installé (version : PHP 8.5.11)
 - [oui] Composer installé (version : Composer version 2.11.3)
 - [oui] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
-- [non] Environnement identique ou comparable chez les deux membres
+- [oui] Environnement identique ou comparable chez les deux membres
 
 **Difficultés rencontrées et solutions trouvées :** le second membre étant absent, son environnement reste à vérifier à son retour.
 
@@ -79,7 +79,7 @@ Réponse : Le Contrôleur génère la réponse (affichage d'une vue Twig ou donn
 
 ## Étape 4 : Cahier des charges et note de recherche
 
-- [ ] Cahier des charges lu par les deux membres
+- [x] Cahier des charges lu par les deux membres
 - [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
 - [x] Réponses aux pistes de recherche commencées
 
