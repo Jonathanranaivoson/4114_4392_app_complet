@@ -126,7 +126,7 @@ Les tables `posts` et `users` sont prévues par des migrations. `posts` sert à 
 | Page 404 pour un identifiant inexistant | [x] | 08-12-2026 | ETU-4114 |
 | Formulaire de création avec validation côté serveur | [x] | 08-12-2026 | ETU-4114 |
 | Modification | [x] | 08-12-2026 | ETU-4114 |
-| Suppression avec confirmation | [ ] | — | — |
+| Suppression avec confirmation | [x] | 08-12-2026 | ETU-4114 |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
@@ -166,7 +166,7 @@ Les pages et actions de connexion, inscription et déconnexion sont en place. La
 - [x] Dépôt Git propre, avec un historique de commits lisible
 - [x] `README` expliquant comment installer et lancer le projet
 - [x] Base SQLite créée par migration
-- [ ] Liste des clients affichée depuis la base
+- [x] Liste des clients affichée depuis la base
 
 **Adresse du dernier commit :** https://github.com/Jonathanranaivoson/4114_4392_app_complet/commit/d46b3b1622d7583ddd15751d58dbd216650ca066
 

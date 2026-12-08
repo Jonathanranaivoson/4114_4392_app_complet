@@ -21,7 +21,15 @@
 {% endif %}
     </header>
     <main>
-        {% block body %}{% endblock %}
-    </main>
+   
+    {% if flash.success %}
+        <div class="alert alert-success m-3">{{ flash.success }}</div>
+    {% endif %}
+    {% if flash.error %}
+        <div class="alert alert-danger m-3">{{ flash.error }}</div>
+    {% endif %}
+
+    {% block body %}{% endblock %}
+</main>
 </body>
 </html>

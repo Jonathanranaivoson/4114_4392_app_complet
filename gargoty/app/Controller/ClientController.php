@@ -7,16 +7,19 @@ namespace App\Controller;
 use App\Model\Client;
 use flight\database\SimplePdo;
 use flight\Engine;
+use flight\session;
 
 class ClientController
 {
     private Engine $app;
     private SimplePdo $db;
+    private Session $session; 
 
-    public function __construct(Engine $app, SimplePdo $db)
+    public function __construct(Engine $app, SimplePdo $db, Session $session)
     {
         $this->app = $app;
         $this->db = $db;
+        $this->session = $session;
     }
 
      public function index(): void
@@ -153,7 +156,7 @@ class ClientController
             return;
         }
 
-        // 1. Récupérer les données
+      
         $data = $this->app->request()->data;
         $nom = trim((string) ($data['nom'] ?? ''));
         $email = trim((string) ($data['email'] ?? ''));
@@ -196,5 +199,26 @@ class ClientController
         
         $this->app->redirect('/clients');
     }
-   
+
+    public function delete(string $id): void
+    {
+        $client = new Client($this->db);
+        $client->find((int) $id);
+
+        if (!$client->isHydrated()) {
+            $this->app->halt(404, 'Client introuvable.');
+            return;
+        }
+
+        try {
+            $client->delete();
+            $this->session->set('flash_success', 'Le client a été supprimé avec succès.');
+            
+        } catch (\Exception $e) {     
+            $this->session->set('flash_error', 'Impossible de supprimer ce client car il possède des commandes enregistrées. Vous devez d\'abord supprimer ses commandes.');
+        }
+
+        $this->app->redirect('/clients');
+    }
+
 }

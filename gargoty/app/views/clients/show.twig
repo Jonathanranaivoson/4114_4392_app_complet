@@ -47,9 +47,14 @@
                 </tbody>
             </table>
         </div>
-        <div class="card-footer text-end">
-            <a href="/clients/{{ client.id }}/edit" class="btn btn-warning">Modifier ce client</a>
-        </div>
+        <div class="card-footer d-flex justify-content-end gap-2">
+        <a href="/clients/{{ client.id }}/edit" class="btn btn-warning">Modifier ce client</a>
+        
+        <form method="POST" action="/clients/{{ client.id }}/delete" 
+            onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce client ?');">
+            <button type="submit" class="btn btn-danger">Supprimer</button>
+        </form>
+    </div>
     </div>
 
    
