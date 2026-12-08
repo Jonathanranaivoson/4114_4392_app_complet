@@ -15,7 +15,12 @@
         {% if session.get('user_id') %}
     <nav>
         <a href="/dashboard">Tableau de bord</a> | 
-        <a href="/clients">Clients</a> | 
+        {% if session.get('user_role') == 'utilisateur' or session.get('user_role') == 'gestionnaire' %}
+            <a href="/clients">Clients</a> |
+        {% endif %}
+        {% if session.get('user_role') == 'administrateur' %}
+            <a href="/admin/users">Comptes</a> |
+        {% endif %}
         <a href="/logout">Déconnexion</a>
     </nav>
 {% endif %}

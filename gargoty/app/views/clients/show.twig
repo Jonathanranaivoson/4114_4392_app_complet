@@ -47,14 +47,15 @@
                 </tbody>
             </table>
         </div>
-        <div class="card-footer d-flex justify-content-end gap-2">
-        <a href="/clients/{{ client.id }}/edit" class="btn btn-warning">Modifier ce client</a>
-        
-        <form method="POST" action="/clients/{{ client.id }}/delete" 
-            onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce client ?');">
-            <button type="submit" class="btn btn-danger">Supprimer</button>
-        </form>
-    </div>
+        {% if session.get('user_role') == 'gestionnaire' %}
+            <div class="card-footer d-flex justify-content-end gap-2">
+                <a href="/clients/{{ client.id }}/edit" class="btn btn-warning">Modifier ce client</a>
+                <form method="POST" action="/clients/{{ client.id }}/delete"
+                      onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce client ?');">
+                    <button type="submit" class="btn btn-danger">Supprimer</button>
+                </form>
+            </div>
+        {% endif %}
     </div>
 
    

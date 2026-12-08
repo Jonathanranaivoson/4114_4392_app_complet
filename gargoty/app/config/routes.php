@@ -11,7 +11,11 @@
 use App\Controller\HomeController;
 use App\Controller\PostController;
 use App\Controller\AuthController;
+use App\Controller\AdminUserController;
+use App\Middleware\AdminMiddleware;
 use App\Middleware\AuthMiddleware;
+use App\Middleware\ClientAccessMiddleware;
+use App\Middleware\ManagerMiddleware;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
@@ -29,6 +33,11 @@ $router->group('', function (Router $router) use ($config) {
         $router->post('/register', [AuthController::class, 'register']);
         $router->get('/logout', [AuthController::class, 'logout']);
 
+        $router->group('/admin/users', function (Router $router) {
+            $router->get('', [AdminUserController::class, 'index']);
+            $router->post('/@id:[0-9]+/role', [AdminUserController::class, 'updateRole']);
+        }, [AdminMiddleware::class]);
+
         $router->group('/dashboard', function (Router $router) {
             $router->get('', [AuthController::class, 'dashboard']);
         }, [AuthMiddleware::class]);
@@ -44,15 +53,31 @@ $router->group('', function (Router $router) use ($config) {
     }
 
     $router->get('/clients', [\App\Controller\ClientController::class, 'index'])
-       ->addMiddleware(\App\Middleware\AuthMiddleware::class);
-    $router->get('/clients/@id:[0-9]+', [\App\Controller\ClientController::class, 'show'])->addMiddleware(AuthMiddleware::class);
+       ->addMiddleware(AuthMiddleware::class)
+       ->addMiddleware(ClientAccessMiddleware::class);
+    $router->get('/clients/@id:[0-9]+', [\App\Controller\ClientController::class, 'show'])
+        ->addMiddleware(AuthMiddleware::class)
+        ->addMiddleware(ClientAccessMiddleware::class);
 
-    $router->get('/clients/create', [\App\Controller\ClientController::class, 'create'])->addMiddleware(AuthMiddleware::class);
-    $router->post('/clients/store', [\App\Controller\ClientController::class, 'store'])->addMiddleware(AuthMiddleware::class);
+    $router->get('/clients/create', [\App\Controller\ClientController::class, 'create'])
+        ->addMiddleware(AuthMiddleware::class)
+        ->addMiddleware(ClientAccessMiddleware::class);
+    $router->post('/clients/store', [\App\Controller\ClientController::class, 'store'])
+        ->addMiddleware(AuthMiddleware::class)
+        ->addMiddleware(ClientAccessMiddleware::class);
 
-    $router->get('/clients/@id:[0-9]+/edit', [\App\Controller\ClientController::class, 'edit'])->addMiddleware(AuthMiddleware::class);
-    $router->post('/clients/@id:[0-9]+/update', [\App\Controller\ClientController::class, 'update'])->addMiddleware(AuthMiddleware::class);
+    $router->get('/clients/@id:[0-9]+/edit', [\App\Controller\ClientController::class, 'edit'])
+        ->addMiddleware(AuthMiddleware::class)
+        ->addMiddleware(ClientAccessMiddleware::class)
+        ->addMiddleware(ManagerMiddleware::class);
+    $router->post('/clients/@id:[0-9]+/update', [\App\Controller\ClientController::class, 'update'])
+        ->addMiddleware(AuthMiddleware::class)
+        ->addMiddleware(ClientAccessMiddleware::class)
+        ->addMiddleware(ManagerMiddleware::class);
 
-    $router->post('/clients/@id:[0-9]+/delete', [\App\Controller\ClientController::class, 'delete'])->addMiddleware(AuthMiddleware::class);
+    $router->post('/clients/@id:[0-9]+/delete', [\App\Controller\ClientController::class, 'delete'])
+        ->addMiddleware(AuthMiddleware::class)
+        ->addMiddleware(ClientAccessMiddleware::class)
+        ->addMiddleware(ManagerMiddleware::class);
 
 }, [SecurityHeadersMiddleware::class]);

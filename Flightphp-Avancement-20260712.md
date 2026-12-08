@@ -80,14 +80,18 @@ Réponse : Le Contrôleur génère la réponse (affichage d'une vue Twig ou donn
 ## Étape 4 : Cahier des charges et note de recherche
 
 - [x] Cahier des charges lu par les deux membres
-- [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
+- [x] Rôles et droits de chaque rôle définis dans [regles-de-gestion.md](./regles-de-gestion.md)
 - [x] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
 |---|---|---|---|---|
-| Droits à définir après lecture du cahier des charges | À définir | À définir | À définir | À définir |
+| Consulter/créer un client | Non | Oui | Oui | Non |
+| Modifier/supprimer un client | Non | Non | Oui | Non |
+| Gérer les comptes et les rôles | Non | Non | Non | Oui |
+
+Le détail des règles métier et les choix de conservation de l'historique sont décrits dans [regles-de-gestion.md](./regles-de-gestion.md).
 
 **Pistes de recherche traitées :**
 
@@ -130,7 +134,7 @@ Les tables `posts` et `users` sont prévues par des migrations. `posts` sert à 
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
-L'entité « clients » n'est pas encore développée. Les routes et contrôleurs FlightPHP existants serviront de modèle ; la validation côté serveur et les erreurs devront être ajoutées avec les formulaires.
+L'entité client a été gérer par étape . De ligne par ligne , suivant le tableau . Rencontrant des erreurs techniques et syntaxiques.
 
 ---
 
@@ -141,19 +145,21 @@ L'entité « clients » n'est pas encore développée. Les routes et contrôleur
 | Inscription (formulaire et enregistrement avec mot de passe haché) | [x] | 07/12/2026 | ETU 4114 |
 | Connexion avec vérification du mot de passe haché | [x] | 07/12/2026 | ETU 4114 |
 | Déconnexion | [x] | 07/12/2026 | ETU 4114 |
-| Protection des pages selon le rôle | [ ] | — | — |
-| Contrôle des droits sur chaque route | [ ] | — | — |
+| Protection des routes Clients selon le rôle | [x] | 08/12/2026 | ETU 4114 |
+| Contrôle des droits sur les routes Clients (employé/gestionnaire) | [x] | 08/12/2026 | ETU 4114 |
+| Liste des comptes pour l'administrateur | [x] | 08/12/2026 | ETU 4114 |
+| Attribution des rôles et protections administrateur | [x] | 08/12/2026 | ETU 4114 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
-Les pages et actions de connexion, inscription et déconnexion sont en place. La protection des pages et les droits par rôle ne sont pas encore configurés ; les parcours complets restent à tester avec la migration `users` appliquée.
+Les routes Clients vérifient le rôle côté serveur : `utilisateur` et `gestionnaire` peuvent consulter/créer ; seul `gestionnaire` peut modifier/supprimer ; `administrateur` n'a pas d'accès client par défaut. Les routes `/admin/users` sont réservées à l'administrateur et permettent de lister les comptes et d'attribuer un rôle. Le rôle du compte connecté ne peut pas être modifié et le dernier administrateur ne peut pas être rétrogradé. Des tests unitaires couvrent les autorisations et le changement de rôle ; le test HTTP complet et les contrôles par rôle des autres modules restent à réaliser.
 
 ---
 
 ## Étape 8 : Maquettes et retours visuels
 
 - [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ] Messages de succès et d'erreur présents
+- [x] Messages de succès et d'erreur présents pour les actions clients déjà implémentées
 - [ ] État « liste vide » présent
 - [ ] Indicateur de chargement ou retour après une action
 
@@ -179,6 +185,7 @@ Une ligne par séance de travail.
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
 | 07/12/2026 | Non suivie | Travail réalisé seul par ETU 4114 : installation locale, routes `/hello` et `/rajo`, migration SQLite, affichage de `/posts`, correction des routes et vues d'authentification. | Tester inscription/connexion, protéger les pages, préciser les rôles, puis concevoir les tables commandes et plats. | Le second membre était absent aujourd'hui ; son environnement et sa contribution restent à vérifier. |
+| 08/12/2026 | Non suivie | ETU 4114 : règles métier écrites, accès aux routes Clients séparé entre employé et gestionnaire, actions masquées selon le rôle, page d'administration des comptes et attribution des rôles. | Tester les accès HTTP interdits ; compléter commandes, recherche, tri et filtres. | Le second membre était absent ; sa participation reste à confirmer. |
 
 ---
 

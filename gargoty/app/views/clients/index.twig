@@ -6,7 +6,9 @@
 <div class="container mt-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1>{{ titre_page }}</h1>
-        <a href="/clients/create" class="btn btn-primary">+ Nouveau Client</a>
+        {% if session.get('user_role') == 'utilisateur' or session.get('user_role') == 'gestionnaire' %}
+            <a href="/clients/create" class="btn btn-primary">+ Nouveau Client</a>
+        {% endif %}
     </div>
 
     <table class="table table-bordered table-striped">
@@ -28,14 +30,15 @@
                     <td>{{ client.email ?? 'Non renseigné' }}</td>
                     <td>{{ client.telephone }}</td>
                     <td>
-                      <td>
-                    <a href="/clients/{{ client.id }}" class="btn btn-sm btn-info">Voir</a>
-                    
-                    <form method="POST" action="/clients/{{ client.id }}/delete" class="d-inline" 
-                        onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer définitivement le client {{ client.nom }} ? Cette action est irréversible.');">
-                        <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
-                    </form>
-                </td>
+                        <a href="/clients/{{ client.id }}" class="btn btn-sm btn-info">Voir</a>
+                        {% if session.get('user_role') == 'gestionnaire' %}
+                            <a href="/clients/{{ client.id }}/edit" class="btn btn-sm btn-warning">Modifier</a>
+                            <form method="POST" action="/clients/{{ client.id }}/delete" class="d-inline"
+                                  onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer définitivement le client {{ client.nom }} ? Cette action est irréversible.');">
+                                <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                            </form>
+                        {% endif %}
+                    </td>
                 </tr>
             {% else %}
                 
