@@ -10,7 +10,7 @@
 | Membre 1 (nom, prénom) | fabrajo19032004 |
 | ETU 1 (numéro étudiant du membre 1) | 4114 |
 | Membre 2 (nom, prénom) | RANAIVOSON ANDRIATAHINA Jonathan Fifaliana (absent)|
-| ETU 2 (numéro étudiant du membre 2) | ETU004392 |
+| ETU 2 (numéro étudiant du membre 2) | 4392 |
 | Contexte choisi (gargote, papeterie, autre) | gargote |
 | Nom du projet | Gargoty |
 | Adresse du dépôt Git | https://github.com/Jonathanranaivoson/4114_4392_app_complet.git |
@@ -163,7 +163,7 @@ Les pages et actions de connexion, inscription et déconnexion sont en place. La
 
 ## Étape 9 : Jalon de fin de séance
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
+- [x] Dépôt Git propre, avec un historique de commits lisible
 - [x] `README` expliquant comment installer et lancer le projet
 - [x] Base SQLite créée par migration
 - [ ] Liste des clients affichée depuis la base
