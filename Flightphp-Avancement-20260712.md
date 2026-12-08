@@ -122,7 +122,7 @@ Les tables `posts` et `users` sont prévues par des migrations. `posts` sert à 
 |---|---|---|---|
 | Liste | [x] | 08-12-2026 | ETU-4114 |
 | Pagination | [x] | 08-12-2026 | ETU-4114 |
-| Détail | [ ] | — | — |
+| Détail | [x] | 08-12-2026 | ETU-4114 |
 | Page 404 pour un identifiant inexistant | [ ] | — | — |
 | Formulaire de création avec validation côté serveur | [ ] | — | — |
 | Modification | [ ] | — | — |

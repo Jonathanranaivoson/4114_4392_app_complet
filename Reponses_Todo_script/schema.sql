@@ -22,14 +22,14 @@ CREATE TABLE IF NOT EXISTS plats (
     nom VARCHAR(100) NOT NULL,
     description TEXT,
     prix DECIMAL(10,2) NOT NULL,
-    categorie VARCHAR(50) -- ex: 'Plat principal', 'Boisson', 'Dessert'
+    categorie VARCHAR(50) 
 );
 
 CREATE TABLE IF NOT EXISTS commandes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     client_id INTEGER NOT NULL,
     date_commande DATETIME DEFAULT CURRENT_TIMESTAMP,
-    statut VARCHAR(50) DEFAULT 'En attente', -- 'En attente', 'Servie', 'Annulée'
+    statut VARCHAR(50) DEFAULT 'En attente', 
     total DECIMAL(10,2) DEFAULT 0.00,
     FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE RESTRICT
 );

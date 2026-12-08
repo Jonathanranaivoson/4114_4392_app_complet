@@ -45,5 +45,6 @@ $router->group('', function (Router $router) use ($config) {
 
     $router->get('/clients', [\App\Controller\ClientController::class, 'index'])
        ->addMiddleware(\App\Middleware\AuthMiddleware::class);
+    $router->get('/clients/@id:[0-9]+', [\App\Controller\ClientController::class, 'show'])->addMiddleware(AuthMiddleware::class);
 
 }, [SecurityHeadersMiddleware::class]);
