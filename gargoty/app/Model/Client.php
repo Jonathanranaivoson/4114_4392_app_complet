@@ -22,4 +22,12 @@ class Client extends ActiveRecord
     {
         parent::__construct($databaseConnection, 'clients');
     }
+     public function findByEmail(string $email): self
+    {
+        $this->eq('email', $email);
+
+        /** @var self $client */
+        $client = $this->find();
+        return $client;
+    }
 }

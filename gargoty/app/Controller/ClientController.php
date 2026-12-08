@@ -60,5 +60,77 @@ class ClientController
             'titre_page' => 'Fiche Client : ' . $client->nom
         ]);
     }
+        
+    public function create(): void
+    {
+        $this->app->render('clients/create', [
+            'titre_page' => 'Ajouter un client'
+        ]);
+    }
 
+    
+    public function store(): void
+    {
+        
+        $data = $this->app->request()->data;
+        
+        $nom = trim((string) ($data['nom'] ?? ''));
+        $email = trim((string) ($data['email'] ?? ''));
+        $telephone = trim((string) ($data['telephone'] ?? ''));
+
+        
+        $errors = [];
+        
+        if ($nom === '') {
+            $errors['nom'] = 'Le nom est obligatoire.';
+        }
+        
+        if ($telephone === '') {
+            $errors['telephone'] = 'Le numéro de téléphone est obligatoire.';
+        }
+
+        
+        if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            $errors['email'] = 'Le format de l\'adresse email est invalide.';
+        }
+
+       
+        if (!empty($errors)) {
+            $this->app->render('clients/create', [
+                'titre_page' => 'Ajouter un client',
+                'errors' => $errors,
+                'old' => ['nom' => $nom, 'email' => $email, 'telephone' => $telephone]
+            ]);
+            return;
+        }
+
+           if ($email !== '' && (new Client($this->db))->findByEmail($email)->isHydrated()) {
+            $this->app->render('clients/create', [
+                'titre_page' => 'Ajouter un client',
+                'errors' => ['email' => 'Cette adresse email est déjà utilisée.'],
+                'old' => ['nom' => $nom, 'email' => $email, 'telephone' => $telephone]
+            ]);
+            return;
+        }
+
+
+        $client = new Client($this->db);
+        $client->nom = $nom;
+        $client->email = ($email !== '') ? $email : null; 
+        $client->telephone = $telephone;
+        $client->save();
+
+       
+        $this->app->redirect('/clients');
+    }
+
+    
+    public function findByEmail(string $email): self
+    {
+        $this->eq('email', $email);
+
+        /** @var self $client */
+        $client = $this->find();
+        return $client;
+    }
 }
