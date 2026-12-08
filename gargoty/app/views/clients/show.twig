@@ -1,0 +1,66 @@
+{% extends 'layout.twig' %}
+
+{% block title %}{{ titre_page }}{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Fiche Client</h1>
+        <a href="/clients" class="btn btn-secondary">&larr; Retour à la liste</a>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-header bg-dark text-white">
+            Informations personnelles
+        </div>
+        <div class="card-body">
+            <table class="table table-borderless">
+                <tbody>
+                    <tr>
+                        <th style="width: 30%;">Identifiant (ID) :</th>
+                        <td>#{{ client.id }}</td>
+                    </tr>
+                    <tr>
+                        <th>Nom complet :</th>
+                        <td><strong>{{ client.nom }}</strong></td>
+                    </tr>
+                    <tr>
+                        <th>Adresse email :</th>
+                        <td>
+                            {% if client.email %}
+                                <a href="mailto:{{ client.email }}">{{ client.email }}</a>
+                            {% else %}
+                                <em class="text-muted">Non renseignée</em>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Numéro de téléphone :</th>
+                        <td>
+                            <a href="tel:{{ client.telephone }}">{{ client.telephone }}</a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Client depuis le :</th>
+                        <td>{{ client.created_at|date("d/m/Y à H:i") }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer text-end">
+            <a href="/clients/{{ client.id }}/edit" class="btn btn-warning">Modifier ce client</a>
+        </div>
+    </div>
+
+   
+    <div class="card mt-4">
+        <div class="card-header bg-light">
+            Historique des commandes
+        </div>
+        <div class="card-body">
+            <p class="text-muted text-center">Aucune commande enregistrée pour ce client pour le moment.</p>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

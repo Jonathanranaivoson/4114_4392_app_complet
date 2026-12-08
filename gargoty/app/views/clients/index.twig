@@ -20,7 +20,7 @@
             </tr>
         </thead>
         <tbody>
-            {# On fait une boucle sur la variable 'clients' envoyée par le contrôleur #}
+          
             {% for client in clients %}
                 <tr>
                     <td>{{ client.id }}</td>
@@ -28,12 +28,12 @@
                     <td>{{ client.email ?? 'Non renseigné' }}</td>
                     <td>{{ client.telephone }}</td>
                     <td>
-                        {# Les liens pour plus tard (Détail, Modification, Suppression) #}
+                      
                         <a href="/clients/{{ client.id }}" class="btn btn-sm btn-info">Voir</a>
                     </td>
                 </tr>
             {% else %}
-                {# État vide : si la table ne contient aucun client #}
+                
                 <tr>
                     <td colspan="5" class="text-center">Aucun client trouvé dans la base de données.</td>
                 </tr>

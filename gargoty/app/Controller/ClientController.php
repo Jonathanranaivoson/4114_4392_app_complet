@@ -41,4 +41,24 @@ class ClientController
             'totalPages' => $totalPages
         ]);
     }
+
+        
+    public function show(string $id): void
+    {
+       
+        $client = new Client($this->db);
+        $client->find((int) $id);
+
+        if (!$client->isHydrated()) {
+            $this->app->halt(404, 'Désolé, ce client n\'existe pas.');
+            return;
+        }
+
+        
+        $this->app->render('clients/show', [
+            'client' => $client,
+            'titre_page' => 'Fiche Client : ' . $client->nom
+        ]);
+    }
+
 }
