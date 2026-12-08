@@ -9,7 +9,7 @@
 |---|---|
 | Membre 1 (nom, prénom) | fabrajo19032004 |
 | ETU 1 (numéro étudiant du membre 1) | 4114 |
-| Membre 2 (nom, prénom) | RANAIVOSON ANDRIATAHINA Jonathan Fifaliana (absent)|
+| Membre 2 (nom, prénom) | Jonathanranaivoson (absent)|
 | ETU 2 (numéro étudiant du membre 2) | 4392 |
 | Contexte choisi (gargote, papeterie, autre) | gargote |
 | Nom du projet | Gargoty |
