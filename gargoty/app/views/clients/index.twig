@@ -40,5 +40,32 @@
             {% endfor %}
         </tbody>
     </table>
+
+ {% if totalPages > 1 %}
+    <nav aria-label="Pagination des clients" class="mt-4">
+        <ul class="pagination justify-content-center">
+            
+      
+            <li class="page-item {% if page == 1 %}disabled{% endif %}">
+                <a class="page-link" href="/clients?page={{ page - 1 }}" tabindex="-1" aria-disabled="true">Précédent</a>
+            </li>
+
+           
+            {% for i in 1..totalPages %}
+                <li class="page-item {% if page == i %}active{% endif %}">
+                    <a class="page-link" href="/clients?page={{ i }}">{{ i }}</a>
+                </li>
+            {% endfor %}
+
+        
+            <li class="page-item {% if page == totalPages %}disabled{% endif %}">
+                <a class="page-link" href="/clients?page={{ page + 1 }}">Suivant</a>
+            </li>
+            
+        </ul>
+    </nav>
+    {% endif %}
+
+
 </div>
 {% endblock %}

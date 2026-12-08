@@ -19,16 +19,26 @@ class ClientController
         $this->db = $db;
     }
 
-    public function index(): void
+     public function index(): void
     {
- 
-        $clientModel = new Client($this->db);
+        $page = max(1, (int) ($this->app->request()->query['page'] ?? 1));
         
-        $clients = $clientModel->findAll();
+        $limite = 5; 
+        $offset = ($page - 1) * $limite;
+        $clientModel = new Client($this->db);
+        $totalClients = $clientModel->count();
+        
+       
+        $totalPages = (int) ceil($totalClients / $limite);
 
+        $clients = $clientModel->limit($limite)->offset($offset)->findAll();
+
+      
         $this->app->render('clients/index', [
             'clients' => $clients,
-            'titre_page' => 'Liste des clients'
+            'titre_page' => 'Liste des clients',
+            'page' => $page,
+            'totalPages' => $totalPages
         ]);
     }
 }
