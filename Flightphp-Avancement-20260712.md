@@ -103,8 +103,8 @@ Réponse : Le Contrôleur génère la réponse (affichage d'une vue Twig ou donn
 
 - [x] Attributs, types, clés et contraintes définis pour l'exemple `posts` (entité `clients` à faire)
 - [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
-- [ ] Fichier `schema.sql` écrit (le schéma est actuellement dans des migrations)
-- [ ] Fichier `seed.sql` écrit (les exemples sont actuellement dans une migration)
+- [x] Fichier `schema.sql` écrit (le schéma est actuellement dans des migrations)
+- [x] Fichier `seed.sql` écrit (les exemples sont actuellement dans une migration)
 - [x] Base SQLite créée à partir de la migration `posts`
 - [x] Connexion PDO fonctionnelle pour l'exemple `posts`
 
