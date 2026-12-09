@@ -151,18 +151,18 @@ On ne peut pas supprimer un client référencé par une commande ni un produit r
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Commandes du jour | [x] | 09/12/2026 | ETU004114 |
-| Chiffre d'affaires | [ ] | — | — |
-| Commandes en attente | [ ] | — | — |
+| Chiffre d'affaires | [x] | 09/12/2026 | ETU004114 |
+| Commandes en attente | [x] | 09/12/2026 | ETU004114 |
 | Choix de la période | [ ] | — | — |
 | Graphique d'évolution adapté à la donnée | [ ] | — | — |
 | Totaux identiques à ceux des listes | [ ] | — | — |
 
-**Type de graphique choisi et justification :** pas encore choisi. Le tableau de bord n'affiche que le nom et le rôle de l'utilisateur ; il ne calcule aucun indicateur.
+**Type de graphique choisi et justification :** pas encore choisi. Le tableau de bord affiche le nombre de commandes du jour, les commandes en attente et, pour le gestionnaire, le chiffre d'affaires du jour et du mois.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```
--- Aucune requête pour l'instant : le tableau de bord ne calcule rien.
+SELECT COUNT(*) FROM orders WHERE statut = 'brouillon';
 ```
 
 ---

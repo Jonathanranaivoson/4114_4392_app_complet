@@ -24,13 +24,31 @@ class DashboardController
     public function index(): void
     {
         $role = $this->session->get('user_role');
-        if (!in_array($role, ['utilisateur', 'gestionnaire' , 'administrateur'], true)) {
+
+
+        if ($role === 'administrateur') {
+            $this->app->redirect('/admin/dashboard');
+            return;
+        }
+
+        if (!in_array($role, ['utilisateur', 'gestionnaire'], true)) {
             $this->app->halt(403, 'Accès non autorisé.');
             return;
         }
 
-        $this->app->render('dashboard.twig', [
-            'ordersToday' => $this->orders->countEngagedOnDate(date('Y-m-d')),
-        ]);
+        $today = date('Y-m-d');
+
+        $data = [
+            'ordersToday' => $this->orders->countEngagedOnDate($today),
+            'pendingOrders' => $this->orders->countPending(),
+        ];
+
+    
+        if ($role === 'gestionnaire') {
+            $data['revenueToday'] = $this->orders->sumRevenueOnDate($today);
+            $data['revenueMonth'] = $this->orders->sumRevenueForMonth(date('Y-m'));
+        }
+
+        $this->app->render('dashboard.twig', $data);
     }
 }

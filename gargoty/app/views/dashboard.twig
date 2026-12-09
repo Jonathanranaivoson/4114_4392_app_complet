@@ -11,6 +11,31 @@
             <small class="text-muted">Commandes validées ou livrées aujourd’hui</small>
         </article>
     </div>
+    <div class="col-md-4">
+        <article class="card order-summary-card">
+            <span class="order-summary-label">Commandes en attente</span>
+            <strong class="fs-3">{{ pendingOrders }}</strong>
+            <a href="/commandes?status=brouillon" class="small">Voir les brouillons</a>
+        </article>
+    </div>
+
+    {% if revenueToday is defined %}
+        <div class="col-md-4">
+            <article class="card order-summary-card order-summary-total">
+                <span class="order-summary-label">Chiffre d’affaires du jour</span>
+                <strong class="fs-3">{{ revenueToday|number_format(0, ',', ' ') }} Ar</strong>
+            </article>
+        </div>
+    {% endif %}
+
+    {% if revenueMonth is defined %}
+        <div class="col-md-4">
+            <article class="card order-summary-card">
+                <span class="order-summary-label">Chiffre d’affaires du mois</span>
+                <strong class="fs-3">{{ revenueMonth|number_format(0, ',', ' ') }} Ar</strong>
+            </article>
+        </div>
+    {% endif %}
 </div>
 
 {% endblock %}

@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 
 class OrderControllerTest extends TestCase
 {
-    public function testDashboardCountsOnlyValidatedOrDeliveredOrdersForTheRequestedDay(): void
+    public function testDashboardShowsEngagedOrdersTodayAndAllPendingOrders(): void
     {
         $db = $this->createOrdersDatabase();
         foreach ([
@@ -25,6 +25,7 @@ class OrderControllerTest extends TestCase
             ['2026-12-09 10:00:00', OrderStatus::LIVREE],
             ['2026-12-09 11:00:00', OrderStatus::ANNULEE],
             ['2026-12-08 12:00:00', OrderStatus::VALIDEE],
+            ['2026-12-01 12:00:00', OrderStatus::BROUILLON],
         ] as [$date, $status]) {
             $db->runQuery(
                 'INSERT INTO orders (client_id, user_id, date_commande, statut, total)
@@ -38,7 +39,10 @@ class OrderControllerTest extends TestCase
             ->method('render')
             ->with(
                 'dashboard.twig',
-                $this->callback(static fn (array $data): bool => $data['ordersToday'] === 2)
+                $this->callback(
+                    static fn (array $data): bool =>
+                        $data['ordersToday'] === 2 && $data['pendingOrders'] === 2
+                )
             );
 
         (new DashboardController($app, $this->createStaffSession(), $db))->index();

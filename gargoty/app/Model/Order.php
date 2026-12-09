@@ -63,6 +63,14 @@ class Order extends ActiveRecord
         );
     }
 
+    public function countPending(): int
+    {
+        return (int) $this->db->fetchField(
+            'SELECT COUNT(*) FROM orders WHERE statut = ?',
+            [OrderStatus::BROUILLON]
+        );
+    }
+
     /**
      * @param array{
      *     search:string,
@@ -423,5 +431,31 @@ class Order extends ActiveRecord
             }
             throw $e;
         }
+    }
+
+     
+
+       
+
+    public function sumRevenueOnDate(string $date): float
+    {
+        return (float) $this->db->fetchField(
+            "SELECT COALESCE(SUM(total), 0)
+            FROM orders
+            WHERE DATE(date_commande) = ?
+            AND statut IN ('validee', 'livree')",
+            [$date]
+        );
+    }
+
+    public function sumRevenueForMonth(string $yearMonth): float
+    {
+        return (float) $this->db->fetchField(
+            "SELECT COALESCE(SUM(total), 0)
+            FROM orders
+            WHERE strftime('%Y-%m', date_commande) = ?
+            AND statut IN ('validee', 'livree')",
+            [$yearMonth]
+        );
     }
 }

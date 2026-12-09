@@ -93,6 +93,7 @@ L’accès de l’administrateur aux clients et aux produits n’est pas accord�
 - Recherche par nom de client.
 - Détail : client, téléphone, statut, total, lignes avec produit, quantité, prix unitaire, sous-total.
 - Le tableau de bord compte les commandes créées aujourd'hui dont le statut est `validee` ou `livree`. Les brouillons et les commandes annulées ne sont pas comptés.
+- Le tableau de bord affiche aussi les commandes en attente : toutes les commandes au statut `brouillon`, quelle que soit leur date. Les commandes validées, livrées ou annulées ne sont pas comptées comme en attente.
 - Erreur 404 si la commande n'existe pas.
 - Droits : utilisateur et gestionnaire.
 
