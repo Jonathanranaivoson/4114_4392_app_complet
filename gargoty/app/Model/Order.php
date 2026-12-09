@@ -85,13 +85,13 @@ class Order extends ActiveRecord
     public function findLines(int $orderId): array
     {
         return $this->db->fetchAll(
-            'SELECT ol.id, ol.quantity AS quantite, ol.prix_unitaire AS prix_unitaire,
+            'SELECT ol.id, ol.product_id, ol.quantity AS quantite, ol.prix_unitaire,
                     p.nom AS produit_nom,
                     (ol.quantity * ol.prix_unitaire) AS sous_total
-             FROM order_lines ol
-             INNER JOIN products p ON p.id = ol.product_id
-             WHERE ol.order_id = ?
-             ORDER BY p.nom ASC',
+                FROM order_lines ol
+                INNER JOIN products p ON p.id = ol.product_id
+                WHERE ol.order_id = ?
+                ORDER BY p.nom ASC',
             [$orderId]
         );
     }
@@ -128,6 +128,64 @@ class Order extends ActiveRecord
 
             $this->db->commit();
             return $orderId;
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
+    }
+
+    /**
+     * @param array<int, array{product_id:int, quantite:int, prix_unitaire:float}> $lines
+     */
+    public function updateWithLines(
+        int $orderId,
+        int $clientId,
+        string $statut,
+        array $lines,
+        float $total
+    ): void {
+        $this->db->beginTransaction();
+        try {
+        
+            $oldLines = $this->db->fetchAll(
+                'SELECT product_id, quantity AS quantite FROM order_lines WHERE order_id = ?',
+                [$orderId]
+            );
+            foreach ($oldLines as $old) {
+                $this->db->runQuery(
+                    'UPDATE products SET stock = stock + ? WHERE id = ?',
+                    [(int) $old['quantite'], (int) $old['product_id']]
+                );
+            }
+
+      
+            $this->db->runQuery('DELETE FROM order_lines WHERE order_id = ?', [$orderId]);
+
+        
+            foreach ($lines as $l) {
+                $this->db->runQuery(
+                    'INSERT INTO order_lines (order_id, product_id, quantity, prix_unitaire)
+                     VALUES (?, ?, ?, ?)',
+                    [$orderId, $l['product_id'], $l['quantite'], $l['prix_unitaire']]
+                );
+                $stockUpdate = $this->db->runQuery(
+                    'UPDATE products SET stock = stock - ? WHERE id = ? AND stock >= ?',
+                    [$l['quantite'], $l['product_id'], $l['quantite']]
+                );
+                if ($stockUpdate->rowCount() !== 1) {
+                    throw new RuntimeException('Stock insuffisant pour le produit #' . $l['product_id']);
+                }
+            }
+
+        
+            $this->db->runQuery(
+                'UPDATE orders SET client_id = ?, statut = ?, total = ? WHERE id = ?',
+                [$clientId, $statut, $total, $orderId]
+            );
+
+            $this->db->commit();
         } catch (Throwable $e) {
             if ($this->db->inTransaction()) {
                 $this->db->rollBack();

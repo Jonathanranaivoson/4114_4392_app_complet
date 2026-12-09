@@ -73,17 +73,64 @@ L’accès de l’administrateur aux clients et aux produits n’est pas accord�
 - Les commandes, les filtres/recherches avancés et la validation HTTP des refus d’accès restent à réaliser.
 
 
-## Regle de gestion commandes et ligne de commandes :
-* Une commande possède un client (obligatoire, doit exister) et au moins une ligne.
+# Règles de gestion — Commandes et lignes de commande
 
-* Chaque ligne référence un produit existant et une quantité > 0.
+## Création
 
-* Le prix unitaire est lu en base au moment de la création : on ne fait jamais confiance au prix envoyé par le formulaire.
+- Une commande a un client existant obligatoire et au moins une ligne.
+- Chaque ligne a un produit existant et une quantité > 0.
+- Le prix unitaire est lu en base (`products.prix`), jamais depuis le formulaire.
+- Le total est calculé côté serveur : Σ(`quantite` × `prix_unitaire`).
+- Tout se fait dans une transaction : commande + lignes + stock. Si une étape échoue, rollback.
+- Le stock est décrémenté dans la transaction. Stock insuffisant : refus.
+- Statut initial : *En attente*.
+- Droits : utilisateur et gestionnaire.
 
-* Le total est calculé côté serveur : Σ(quantite × prix_unitaire).
+## Consultation
 
-* Tout est exécuté dans une transaction : si une ligne échoue, la commande entière est annulée.
+- Liste paginée (10 par page) : numéro, date, client, statut, total.
+- Recherche par nom de client.
+- Détail : client, téléphone, statut, total, lignes avec produit, quantité, prix unitaire, sous-total.
+- Erreur 404 si la commande n'existe pas.
+- Droits : utilisateur et gestionnaire.
 
-* Le stock est décrémenté dans la même transaction. Si stock insuffisant → refus.
+## Modification
 
-* Droits : utilisateur et gestionnaire peuvent créer, l’administrateur et le visiteur non.
+- Réservée au gestionnaire (`ManagerMiddleware` + `requireGestionnaire()`).
+- Champs modifiables : client, statut (*En attente*, *Servie*, *Annulée*), lignes.
+- Le prix unitaire est relu en base à chaque ligne.
+- Le total est recalculé côté serveur à chaque validation.
+- Les anciennes lignes sont supprimées et le stock restauré, puis les nouvelles lignes sont insérées et le stock redécrémenté.
+- La disponibilité tient compte du stock actuel + les quantités déjà réservées par l'ancienne commande.
+- Toute la modification est transactionnelle : tout change ensemble ou rien.
+- Validation identique à la création.
+
+## Suppression / annulation
+
+- Réservée au gestionnaire.
+- Suppression : lignes supprimées par `ON DELETE CASCADE` ; le stock doit être restauré dans une transaction.
+- Une commande *Servie* ou *Annulée* doit plutôt être annulée que supprimée si l'historique doit être conservé.
+- À terme : statut *Annulée* → restitution du stock ; sortie de *Annulée* → nouvelle déduction avec contrôle.
+
+## Contraintes base
+
+- `orders.client_id` → `clients.id` (`ON DELETE RESTRICT`).
+- `order_lines.order_id` → `orders.id` (`ON DELETE CASCADE`).
+- `order_lines.product_id` → `products.id` (`ON DELETE RESTRICT`).
+- `quantite > 0`, `prix_unitaire >= 0`, `total >= 0`.
+
+## Droits
+
+| Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
+|---|:---:|:---:|:---:|:---:|
+| Lister / voir | Non | Oui | Oui | Non |
+| Créer | Non | Oui | Oui | Non |
+| Modifier / statut | Non | Non | Oui | Non |
+| Supprimer / annuler | Non | Non | Oui | Non |
+
+## À implémenter
+
+- Suppression / annulation avec restauration du stock.
+- Gestion du stock selon le statut *Annulée*.
+- Filtres avancés (statut, date, produit).
+- Page d'erreur dédiée pour les 403.

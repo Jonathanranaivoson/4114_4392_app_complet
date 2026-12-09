@@ -10,7 +10,10 @@
             <h1>Commande #{{ commande.id }}</h1>
             <p class="order-intro">Enregistrée le {{ commande.date_commande|date('d/m/Y à H:i') }}</p>
         </div>
+        
+       
         <a href="/commandes" class="btn btn-outline-secondary">Retour aux commandes</a>
+        
     </div>
 
     <div class="order-summary-grid">
@@ -28,8 +31,10 @@
         <article class="card order-summary-card order-summary-total">
             <span class="order-summary-label">Total de la commande</span>
             <strong>{{ commande.total|number_format(0, ',', ' ') }} Ar</strong>
-        </article>
+        </article>        
     </div>
+    
+
 
     <div class="card order-list-card">
         <div class="order-card-heading">
@@ -67,7 +72,11 @@
                     </tr>
                 </tfoot>
             </table>
+            
         </div>
+         {% if session.get('user_role') == 'gestionnaire' %}
+            <a href="/commandes/{{ commande.id }}/modifier" class="btn btn-warning">Modifier</a>
+        {% endif %}
     </div>
 </section>
 {% endblock %}

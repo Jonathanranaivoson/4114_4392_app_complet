@@ -178,4 +178,152 @@ class OrderController
         $orderId = $this->orders->createWithLines($clientId, $lines, $total);
         $this->app->redirect('/commandes/' . $orderId);
     }
+
+        private function requireGestionnaire(): void
+    {
+        if ($this->session->get('user_role') !== 'gestionnaire') {
+            $this->app->halt(403, 'Accès non autorisé.');
+        }
+    }
+
+        public function edit(string $id): void
+    {
+        $this->requireGestionnaire();
+
+        $orderId = (int) $id;
+        if ($orderId <= 0) {
+            $this->app->halt(404, 'Commande introuvable.');
+            return;
+        }
+
+        $commande = $this->orders->findWithClient($orderId);
+        if ($commande === null) {
+            $this->app->halt(404, 'Commande introuvable.');
+            return;
+        }
+
+        $this->app->render('orders/edit.twig', [
+            'commande' => $commande,
+            'lignes'   => $this->orders->findLines($orderId),
+            'clients'  => $this->db->fetchAll('SELECT id, nom FROM clients ORDER BY nom ASC'),
+            'produits' => $this->db->fetchAll('SELECT id, nom, prix, stock FROM products ORDER BY nom ASC'),
+            'statuts'  => ['En attente', 'Servie', 'Annulée'],
+            'errors'   => [],
+            'old'      => [],
+        ]);
+    }
+
+    public function update(string $id): void
+    {
+        $this->requireGestionnaire();
+
+        $orderId = (int) $id;
+        if ($orderId <= 0) {
+            $this->app->halt(404, 'Commande introuvable.');
+            return;
+        }
+
+        $commande = $this->orders->findWithClient($orderId);
+        if ($commande === null) {
+            $this->app->halt(404, 'Commande introuvable.');
+            return;
+        }
+
+        $data = $this->app->request()->data->getData();
+        $clientId = (int) ($data['client_id'] ?? 0);
+        $statut = trim((string) ($data['statut'] ?? ''));
+        $rawLines = $data['lines'] ?? [];
+
+        $errors = [];
+        $allowedStatuts = ['En attente', 'Servie', 'Annulée'];
+        if (!in_array($statut, $allowedStatuts, true)) {
+            $errors['statut'] = 'Statut invalide.';
+        }
+
+        $client = $clientId > 0 ? $this->clients->findById($clientId) : null;
+        if ($client === null) {
+            $errors['client_id'] = 'Le client est obligatoire.';
+        }
+
+      
+        $oldQtyByProduct = [];
+        foreach ($this->orders->findLines($orderId) as $old) {
+            $pid = (int) $old['product_id'];
+            $oldQtyByProduct[$pid] = ($oldQtyByProduct[$pid] ?? 0) + (int) $old['quantite'];
+        }
+
+        $lines = [];
+        $requestedByProduct = [];
+        $stockByProduct = [];
+        $indexesByProduct = [];
+
+        if (!is_array($rawLines) || count($rawLines) === 0) {
+            $errors['lines'] = 'Au moins une ligne est obligatoire.';
+        } else {
+            foreach ($rawLines as $idx => $line) {
+                if (!is_array($line)) {
+                    $errors['lines'] = 'Les lignes de commande sont invalides.';
+                    continue;
+                }
+                $productId = (int) ($line['product_id'] ?? 0);
+                $qte = (int) ($line['quantite'] ?? 0);
+
+                if ($productId <= 0) {
+                    $errors["lines.$idx.product_id"] = 'Produit obligatoire.';
+                    continue;
+                }
+                if ($qte <= 0) {
+                    $errors["lines.$idx.quantite"] = 'La quantité doit être supérieure à 0.';
+                    continue;
+                }
+
+                $produit = $this->products->findById($productId);
+                if ($produit === null) {
+                    $errors["lines.$idx.product_id"] = 'Produit inexistant.';
+                    continue;
+                }
+                $productData = $produit->getData();
+
+                $lines[] = [
+                    'product_id'    => $productId,
+                    'quantite'      => $qte,
+                    'prix_unitaire' => (float) $productData['prix'], // prix relu en base
+                ];
+                $requestedByProduct[$productId] = ($requestedByProduct[$productId] ?? 0) + $qte;
+                $stockByProduct[$productId] = (int) $productData['stock'];
+                $indexesByProduct[$productId][] = $idx;
+            }
+        }
+
+        foreach ($requestedByProduct as $productId => $requested) {
+            $available = ($stockByProduct[$productId] ?? 0) + ($oldQtyByProduct[$productId] ?? 0);
+            if ($requested > $available) {
+                foreach ($indexesByProduct[$productId] as $idx) {
+                    $errors["lines.$idx.quantite"] = 'Stock insuffisant (disponible : ' . $available . ').';
+                }
+            }
+        }
+
+        if ($errors !== []) {
+            $this->app->render('orders/edit.twig', [
+                'commande' => $commande,
+                'lignes'   => $this->orders->findLines($orderId),
+                'clients'  => $this->db->fetchAll('SELECT id, nom FROM clients ORDER BY nom ASC'),
+                'produits' => $this->db->fetchAll('SELECT id, nom, prix, stock FROM products ORDER BY nom ASC'),
+                'statuts'  => $allowedStatuts,
+                'errors'   => $errors,
+                'old'      => $data,
+            ]);
+            return;
+        }
+
+     
+        $total = 0.0;
+        foreach ($lines as $l) {
+            $total += $l['quantite'] * $l['prix_unitaire'];
+        }
+
+        $this->orders->updateWithLines($orderId, $clientId, $statut, $lines, $total);
+        $this->app->redirect('/commandes/' . $orderId);
+    }
 }
