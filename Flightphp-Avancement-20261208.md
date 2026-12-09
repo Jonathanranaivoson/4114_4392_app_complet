@@ -57,7 +57,7 @@
 | Liste des produits avec leur catégorie | [x] | 09/12/2026 | ETU004114 |
 | Détail d'un produit | [x] | 09/12/2026 | ETU004114 |
 | Création et modification d'un produit (prix, stock, catégorie) | [x] | 09/12/2026 | ETU004114 |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | — | — |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 09/12/2026 | ETU004114 |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
