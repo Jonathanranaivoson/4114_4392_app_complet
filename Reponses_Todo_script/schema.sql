@@ -34,6 +34,8 @@ CREATE TABLE IF NOT EXISTS orders (
     statut VARCHAR(50) NOT NULL DEFAULT 'brouillon'
         CHECK (statut IN ('brouillon', 'validee', 'livree', 'annulee')),
     total DECIMAL(10,2) NOT NULL DEFAULT 0.00 CHECK(total >= 0),
+    user_id INTEGER NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT,
     FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE RESTRICT
 );
 

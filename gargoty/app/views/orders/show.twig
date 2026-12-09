@@ -50,10 +50,21 @@
         </article>
     </div>
 
+    {% if commande.statut == 'brouillon' and (
+        session.get('user_role') == 'gestionnaire'
+        or (
+            session.get('user_role') == 'utilisateur'
+            and commande.user_id == session.get('user_id')
+        )
+    ) %}
+        <div class="order-actions mb-3">
+            <a href="/commandes/{{ commande.id }}/modifier" class="btn btn-warning">Modifier</a>
+        </div>
+    {% endif %}
+
     {% if session.get('user_role') == 'gestionnaire' %}
         <div class="order-actions mb-3 d-flex gap-2 flex-wrap">
             {% if commande.statut == 'brouillon' %}
-                <a href="/commandes/{{ commande.id }}/modifier" class="btn btn-warning">Modifier</a>
                 <form method="post" action="/commandes/{{ commande.id }}/valider" class="d-inline"
                       onsubmit="return confirm('Valider cette commande ? Le stock sera réservé.');">
                     <button type="submit" class="btn btn-primary">Valider</button>

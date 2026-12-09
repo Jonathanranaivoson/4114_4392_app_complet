@@ -35,10 +35,18 @@ class Client extends ActiveRecord
     }
 
     public function findById(int $id): ?\flight\util\Collection
-{
-    return $this->db->fetchRow(
-        'SELECT id, nom FROM clients WHERE id = ?',
-        [$id]
-    );
-}
+    {
+        return $this->db->fetchRow(
+            'SELECT id, nom FROM clients WHERE id = ?',
+            [$id]
+        );
+    }
+
+    /**
+     * @return array<int, \flight\util\Collection|array<string, mixed>>
+     */
+    public function findAllForOrderForm(): array
+    {
+        return $this->db->fetchAll('SELECT id, nom FROM clients ORDER BY nom ASC');
+    }
 }

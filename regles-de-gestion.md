@@ -82,6 +82,7 @@ L’accès de l’administrateur aux clients et aux produits n’est pas accord�
 - Le prix unitaire est lu en base (`products.prix`), jamais depuis le formulaire.
 - Le total est calculé côté serveur : Σ(`quantite` × `prix_unitaire`).
 - La commande et ses lignes sont enregistrées dans une transaction.
+- Chaque commande enregistre l'identifiant de l'utilisateur connecté comme propriétaire (`orders.user_id`).
 - Statut initial : `brouillon`. Aucun stock n'est décrémenté à la création.
 - Le stock est vérifié et réservé lors de la validation ; le total et les prix sont alors recalculés depuis le catalogue.
 - Droits : utilisateur et gestionnaire.
@@ -96,7 +97,7 @@ L’accès de l’administrateur aux clients et aux produits n’est pas accord�
 
 ## Modification
 
-- Réservée au gestionnaire (`ManagerMiddleware` + `requireGestionnaire()`).
+- Un utilisateur peut modifier uniquement ses propres commandes ; un gestionnaire peut modifier les commandes de tous les utilisateurs.
 - Seules les commandes `brouillon` sont modifiables. Champs modifiables : client et lignes.
 - Le prix unitaire est relu en base à chaque ligne.
 - Le total est recalculé côté serveur après la modification.
@@ -122,7 +123,8 @@ L’accès de l’administrateur aux clients et aux produits n’est pas accord�
 |---|:---:|:---:|:---:|:---:|
 | Lister / voir | Non | Oui | Oui | Non |
 | Créer | Non | Oui | Oui | Non |
-| Modifier / statut | Non | Non | Oui | Non |
+| Modifier un brouillon | Non | Oui, ses commandes | Oui, toutes | Non |
+| Changer le statut | Non | Non | Oui | Non |
 | Supprimer / annuler | Non | Non | Oui | Non |
 
 ## Évolutions possibles
@@ -215,7 +217,7 @@ Si le stock est insuffisant, la validation est refusée et la commande reste en 
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
 |---|:---:|:---:|:---:|:---:|
 | Créer (brouillon) | Non | Oui | Oui | Non |
-| Modifier les lignes (brouillon) | Non | Non | Oui | Non |
+| Modifier les lignes (brouillon) | Non | Oui, ses commandes | Oui, toutes | Non |
 | Valider | Non | Non | Oui | Non |
 | Livrer | Non | Non | Oui | Non |
 | Annuler | Non | Non | Oui | Non |

@@ -107,11 +107,9 @@ $router->group('', function (Router $router) use ($config) {
     $router->get('/commandes', [OrderController::class, 'index'])
         ->addMiddleware(AuthMiddleware::class);
     $router->get('/commandes/@id:[0-9]+/modifier', [OrderController::class, 'edit'])
-        ->addMiddleware(AuthMiddleware::class)
-        ->addMiddleware(ManagerMiddleware::class);
+        ->addMiddleware(AuthMiddleware::class);
     $router->post('/commandes/@id:[0-9]+/modifier', [OrderController::class, 'update'])
-        ->addMiddleware(AuthMiddleware::class)
-        ->addMiddleware(ManagerMiddleware::class);
+        ->addMiddleware(AuthMiddleware::class);
     $router->get('/commandes/@id:[0-9]+', [OrderController::class, 'show'])
         ->addMiddleware(AuthMiddleware::class);
 

@@ -97,7 +97,13 @@
                                 <a href="/commandes/{{ commande.id }}" class="btn btn-sm btn-outline-primary">Voir</a>
                             </td>
                             <td class="text-end">
-                                {% if session.get('user_role') == 'gestionnaire' and commande.statut == 'brouillon' %}
+                                {% if commande.statut == 'brouillon' and (
+                                    session.get('user_role') == 'gestionnaire'
+                                    or (
+                                        session.get('user_role') == 'utilisateur'
+                                        and commande.user_id == session.get('user_id')
+                                    )
+                                ) %}
                                     <a href="/commandes/{{ commande.id }}/modifier" class="btn btn-sm btn-warning">Modifier</a>
                                 {% else %}
                                     <span class="text-muted">—</span>

@@ -10,6 +10,7 @@ use App\Utils\OrderStatus;
 use flight\Engine;
 use flight\database\SimplePdo;
 use flight\Session;
+use flight\util\Collection;
 use RuntimeException;
 
 class OrderController
@@ -19,7 +20,6 @@ class OrderController
     private const SORT_FIELDS = ['id', 'date', 'client', 'status', 'total'];
 
     private Engine $app;
-    private SimplePdo $db;
     private Session $session;
     private Product $products;
     private Client $clients;
@@ -28,7 +28,6 @@ class OrderController
     public function __construct(Engine $app, SimplePdo $db, Session $session)
     {
         $this->app = $app;
-        $this->db = $db;
         $this->session = $session;
         $this->products = new Product($db);
         $this->clients = new Client($db);
@@ -231,17 +230,13 @@ class OrderController
     {
         $this->requireStaff();
 
-        $this->app->render('orders/create.twig', [
-            'clients' => $this->db->fetchAll('SELECT id, nom FROM clients ORDER BY nom ASC'),
-            'produits' => $this->db->fetchAll('SELECT id, nom, prix, stock FROM products ORDER BY nom ASC'),
-            'errors' => [],
-            'old' => [],
-        ]);
+        $this->app->render('orders/create.twig', $this->orderFormData());
     }
 
     public function store(): void
     {
         $this->requireStaff();
+        $userId = $this->authenticatedUserId();
 
         $data = $this->app->request()->data->getData();
         $clientId = (int) ($data['client_id'] ?? 0);
@@ -292,12 +287,10 @@ class OrderController
         }
 
         if ($errors !== []) {
-            $this->app->render('orders/create.twig', [
-                'clients' => $this->db->fetchAll('SELECT id, nom FROM clients ORDER BY nom ASC'),
-                'produits' => $this->db->fetchAll('SELECT id, nom, prix, stock FROM products ORDER BY nom ASC'),
-                'errors' => $errors,
-                'old' => $data,
-            ]);
+            $this->app->render(
+                'orders/create.twig',
+                $this->orderFormData($errors, $data)
+            );
             return;
         }
 
@@ -306,7 +299,7 @@ class OrderController
             $total += $l['quantite'] * $l['prix_unitaire'];
         }
 
-        $orderId = $this->orders->createWithLines($clientId, $lines, $total);
+        $orderId = $this->orders->createWithLines($clientId, $lines, $total, $userId);
         $this->app->redirect('/commandes/' . $orderId);
     }
 
@@ -317,9 +310,33 @@ class OrderController
         }
     }
 
+    private function canEditOrder(Collection $commande): bool
+    {
+        $role = $this->session->get('user_role');
+        if (!in_array($role, ['utilisateur', 'gestionnaire'], true)) {
+            $this->app->halt(403, 'Accès non autorisé.');
+            return false;
+        }
+
+        if (!OrderStatus::isEditable((string) $commande['statut'])) {
+            $this->app->halt(409, 'Cette commande ne peut plus être modifiée.');
+            return false;
+        }
+
+        if (
+            $role === 'utilisateur'
+            && (int) $commande['user_id'] !== $this->authenticatedUserId()
+        ) {
+            $this->app->halt(403, 'Vous ne pouvez modifier que vos propres commandes.');
+            return false;
+        }
+
+        return true;
+    }
+
     public function edit(string $id): void
     {
-        $this->requireGestionnaire();
+        $this->requireStaff();
         $orderId = (int) $id;
         if ($orderId <= 0) {
             $this->app->halt(404, 'Commande introuvable.');
@@ -332,16 +349,15 @@ class OrderController
             return;
         }
 
-        if (!OrderStatus::isEditable((string) $commande['statut'])) {
-            $this->app->halt(409, 'Cette commande ne peut plus être modifiée.');
+        if (!$this->canEditOrder($commande)) {
             return;
         }
 
         $this->app->render('orders/edit.twig', [
             'commande' => $commande,
             'lignes'   => $this->orders->findLines($orderId),
-            'clients'  => $this->db->fetchAll('SELECT id, nom FROM clients ORDER BY nom ASC'),
-            'produits' => $this->db->fetchAll('SELECT id, nom, prix, stock FROM products ORDER BY nom ASC'),
+            'clients'  => $this->clients->findAllForOrderForm(),
+            'produits' => $this->products->findAllForOrderForm(),
             'errors'   => [],
             'old'      => [],
         ]);
@@ -349,7 +365,7 @@ class OrderController
 
     public function update(string $id): void
     {
-        $this->requireGestionnaire();
+        $this->requireStaff();
         $orderId = (int) $id;
         if ($orderId <= 0) {
             $this->app->halt(404, 'Commande introuvable.');
@@ -362,8 +378,7 @@ class OrderController
             return;
         }
 
-        if (!OrderStatus::isEditable((string) $commande['statut'])) {
-            $this->app->halt(409, 'Cette commande ne peut plus être modifiée.');
+        if (!$this->canEditOrder($commande)) {
             return;
         }
 
@@ -409,20 +424,16 @@ class OrderController
                 $lines[] = [
                     'product_id'    => $productId,
                     'quantite'      => $qte,
-                    'prix_unitaire' => (float) $productData['prix'], // prix relu en base
+                    'prix_unitaire' => (float) $productData['prix'],
                 ];
             }
         }
 
         if ($errors !== []) {
-            $this->app->render('orders/edit.twig', [
-                'commande' => $commande,
-                'lignes'   => $this->orders->findLines($orderId),
-                'clients'  => $this->db->fetchAll('SELECT id, nom FROM clients ORDER BY nom ASC'),
-                'produits' => $this->db->fetchAll('SELECT id, nom, prix, stock FROM products ORDER BY nom ASC'),
-                'errors'   => $errors,
-                'old'      => $data,
-            ]);
+            $formData = $this->orderFormData($errors, $data);
+            $formData['commande'] = $commande;
+            $formData['lignes'] = $this->orders->findLines($orderId);
+            $this->app->render('orders/edit.twig', $formData);
             return;
         }
 
@@ -432,7 +443,14 @@ class OrderController
             $total += $l['quantite'] * $l['prix_unitaire'];
         }
 
-        $this->orders->updateWithLines($orderId, $clientId, $lines, $total);
+        $this->orders->updateWithLines(
+            $orderId,
+            $clientId,
+            $lines,
+            $total,
+            $this->authenticatedUserId(),
+            $this->session->get('user_role') === 'gestionnaire'
+        );
         $this->app->redirect('/commandes/' . $orderId);
     }
 
@@ -477,4 +495,37 @@ class OrderController
         $this->session->set('flash_success', $successMessage);
         $this->app->redirect('/commandes/' . $orderId);
     }
+
+    /**
+     * @param array<string, string> $errors
+     * @param array<string, mixed> $old
+     * @return array<string, mixed>
+     */
+    private function orderFormData(array $errors = [], array $old = []): array
+    {
+        return [
+            'clients' => $this->clients->findAllForOrderForm(),
+            'produits' => $this->products->findAllForOrderForm(),
+            'errors' => $errors,
+            'old' => $old,
+        ];
+    }
+
+    private function authenticatedUserId(): int
+    {
+        $value = $this->session->get('user_id');
+        if (!is_int($value) && !is_string($value)) {
+            $this->app->halt(403, 'Session utilisateur invalide.');
+            return 0;
+        }
+
+        $userId = filter_var($value, FILTER_VALIDATE_INT);
+        if ($userId === false || $userId < 1) {
+            $this->app->halt(403, 'Session utilisateur invalide.');
+            return 0;
+        }
+
+        return $userId;
+    }
+
 }

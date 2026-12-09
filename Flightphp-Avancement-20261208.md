@@ -76,7 +76,7 @@ Le schéma utilise `categories` et `products` avec une clé étrangère restrict
 | Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 09/12/2026 | ETU004114 |
 | Liste et détail d'une commande avec le client et les lignes | [x] | 09/12/2026 | ETU004114 |
 | Modification des brouillons réservée au gestionnaire | [x] | 09/12/2026 | ETU4392 |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | — | — |
+| Un utilisateur ne modifie que ses propres commandes | [x] | 09/12/2026 | ETU004114 |
 | Annulation d'une commande par le gestionnaire | [x] | 09/12/2026 | ETU4392 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**

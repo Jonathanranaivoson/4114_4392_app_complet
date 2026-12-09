@@ -29,9 +29,10 @@ class OrderControllerTest extends TestCase
         $controller = new OrderController($app, $db, $this->createStaffSession());
         $controller->store();
 
-        $order = $db->fetchRow('SELECT id, client_id, statut, total FROM orders WHERE id = ?', [1]);
+        $order = $db->fetchRow('SELECT id, client_id, user_id, statut, total FROM orders WHERE id = ?', [1]);
         self::assertNotNull($order);
         $orderData = $order->getData();
+        $this->assertSame(1, (int) $orderData['user_id']);
         $this->assertSame(OrderStatus::BROUILLON, $orderData['statut']);
         $this->assertSame(2500.0, (float) $orderData['total']);
 
@@ -64,7 +65,7 @@ class OrderControllerTest extends TestCase
         $orderId = $orders->createWithLines(1, [
             ['product_id' => 1, 'quantite' => 4, 'prix_unitaire' => 1250.0],
             ['product_id' => 1, 'quantite' => 2, 'prix_unitaire' => 1250.0],
-        ], 7500.0);
+        ], 7500.0, 1);
 
         try {
             $orders->changeStatus($orderId, OrderStatus::VALIDEE);
@@ -86,7 +87,7 @@ class OrderControllerTest extends TestCase
         $orders = new Order($db);
         $orderId = $orders->createWithLines(1, [
             ['product_id' => 1, 'quantite' => 2, 'prix_unitaire' => 1000.0],
-        ], 2000.0);
+        ], 2000.0, 1);
         $db->runQuery('UPDATE products SET prix = ? WHERE id = ?', [1500, 1]);
 
         $orders->changeStatus($orderId, OrderStatus::VALIDEE);
@@ -107,7 +108,7 @@ class OrderControllerTest extends TestCase
         $orders = new Order($db);
         $orderId = $orders->createWithLines(1, [
             ['product_id' => 1, 'quantite' => 2, 'prix_unitaire' => 1250.0],
-        ], 2500.0);
+        ], 2500.0, 1);
 
         $orders->changeStatus($orderId, OrderStatus::VALIDEE);
         $this->assertSame(3, (int) $db->fetchField('SELECT stock FROM products WHERE id = ?', [1]));
@@ -126,11 +127,11 @@ class OrderControllerTest extends TestCase
         $orders = new Order($db);
         $orderId = $orders->createWithLines(1, [
             ['product_id' => 1, 'quantite' => 1, 'prix_unitaire' => 1250.0],
-        ], 1250.0);
+        ], 1250.0, 1);
 
         $orders->updateWithLines($orderId, 1, [
             ['product_id' => 1, 'quantite' => 2, 'prix_unitaire' => 1250.0],
-        ], 2500.0);
+        ], 2500.0, 1);
         $this->assertSame(
             2,
             (int) $db->fetchField('SELECT quantity FROM order_lines WHERE order_id = ?', [$orderId])
@@ -140,7 +141,7 @@ class OrderControllerTest extends TestCase
         try {
             $orders->updateWithLines($orderId, 1, [
                 ['product_id' => 1, 'quantite' => 1, 'prix_unitaire' => 1250.0],
-            ], 1250.0);
+            ], 1250.0, 1);
             self::fail('A validated order must not be editable.');
         } catch (\RuntimeException $e) {
             self::assertSame('Cette commande ne peut plus être modifiée.', $e->getMessage());
@@ -152,13 +153,75 @@ class OrderControllerTest extends TestCase
         );
     }
 
+    public function testOnlyOwnerOrManagerCanUpdateDraftOrder(): void
+    {
+        $db = $this->createOrdersDatabase();
+        $orders = new Order($db);
+        $orderId = $orders->createWithLines(1, [
+            ['product_id' => 1, 'quantite' => 1, 'prix_unitaire' => 1250.0],
+        ], 1250.0, 1);
+
+        try {
+            $orders->updateWithLines($orderId, 1, [
+                ['product_id' => 1, 'quantite' => 2, 'prix_unitaire' => 1250.0],
+            ], 2500.0, 2);
+            self::fail('A user must not update another user’s order.');
+        } catch (\RuntimeException $e) {
+            self::assertSame(
+                'Vous ne pouvez modifier que vos propres commandes.',
+                $e->getMessage()
+            );
+        }
+
+        $this->assertSame(
+            1,
+            (int) $db->fetchField('SELECT quantity FROM order_lines WHERE order_id = ?', [$orderId])
+        );
+
+        $orders->updateWithLines(
+            $orderId,
+            1,
+            [['product_id' => 1, 'quantite' => 2, 'prix_unitaire' => 1250.0]],
+            2500.0,
+            2,
+            true
+        );
+        $this->assertSame(
+            2,
+            (int) $db->fetchField('SELECT quantity FROM order_lines WHERE order_id = ?', [$orderId])
+        );
+    }
+
+    public function testEditPageIsAvailableOnlyToOwnerOrManager(): void
+    {
+        $db = $this->createOrdersDatabase();
+        $orderId = (new Order($db))->createWithLines(1, [
+            ['product_id' => 1, 'quantite' => 1, 'prix_unitaire' => 1250.0],
+        ], 1250.0, 1);
+
+        $ownerApp = $this->createEngine([]);
+        $ownerApp->expects($this->once())
+            ->method('render')
+            ->with('orders/edit.twig', $this->arrayHasKey('commande'));
+        (new OrderController($ownerApp, $db, $this->createStaffSession()))
+            ->edit((string) $orderId);
+
+        $otherUserApp = $this->createEngine([]);
+        $otherUserApp->expects($this->once())
+            ->method('halt')
+            ->with(403, 'Vous ne pouvez modifier que vos propres commandes.');
+        $otherUserApp->expects($this->never())->method('render');
+        (new OrderController($otherUserApp, $db, $this->createStaffSession(2)))
+            ->edit((string) $orderId);
+    }
+
     public function testDeliveredOrderCannotBeCancelledAndDoesNotChangeStock(): void
     {
         $db = $this->createOrdersDatabase();
         $orders = new Order($db);
         $orderId = $orders->createWithLines(1, [
             ['product_id' => 1, 'quantite' => 1, 'prix_unitaire' => 1250.0],
-        ], 1250.0);
+        ], 1250.0, 1);
 
         $orders->changeStatus($orderId, OrderStatus::VALIDEE);
         $orders->changeStatus($orderId, OrderStatus::LIVREE);
@@ -189,10 +252,10 @@ class OrderControllerTest extends TestCase
         $orders = new Order($db);
         $matchingOrderId = $orders->createWithLines(1, [
             ['product_id' => 1, 'quantite' => 2, 'prix_unitaire' => 1250.0],
-        ], 2500.0);
+        ], 2500.0, 1);
         $otherOrderId = $orders->createWithLines(2, [
             ['product_id' => 2, 'quantite' => 1, 'prix_unitaire' => 2000.0],
-        ], 2000.0);
+        ], 2000.0, 2);
         $db->runQuery(
             'UPDATE orders SET date_commande = ?, statut = ? WHERE id = ?',
             ['2026-12-01 12:00:00', OrderStatus::BROUILLON, $matchingOrderId]
@@ -233,7 +296,7 @@ class OrderControllerTest extends TestCase
         $db = $this->createOrdersDatabase();
         $orderId = (new Order($db))->createWithLines(1, [
             ['product_id' => 1, 'quantite' => 1, 'prix_unitaire' => 1250.0],
-        ], 1250.0);
+        ], 1250.0, 1);
         $db->runQuery(
             'UPDATE orders SET date_commande = ? WHERE id = ?',
             ['2026-12-01 12:00:00', $orderId]
@@ -285,6 +348,23 @@ class OrderControllerTest extends TestCase
         ]);
         $db->exec('PRAGMA foreign_keys = ON');
         $db->exec(
+            'CREATE TABLE users (
+                id INTEGER PRIMARY KEY,
+                nom TEXT NOT NULL,
+                email TEXT NOT NULL UNIQUE,
+                password TEXT NOT NULL,
+                role TEXT NOT NULL
+            )'
+        );
+        $db->exec(
+            "INSERT INTO users (id, nom, email, password, role)
+             VALUES (1, 'User 1', 'user1@test.local', 'hash', 'utilisateur')"
+        );
+        $db->exec(
+            "INSERT INTO users (id, nom, email, password, role)
+             VALUES (2, 'User 2', 'user2@test.local', 'hash', 'utilisateur')"
+        );
+        $db->exec(
             'CREATE TABLE clients (
                 id INTEGER PRIMARY KEY,
                 nom TEXT NOT NULL,
@@ -313,7 +393,8 @@ class OrderControllerTest extends TestCase
                 date_commande DATETIME DEFAULT CURRENT_TIMESTAMP,
                 statut TEXT NOT NULL DEFAULT 'brouillon'
                     CHECK(statut IN ('brouillon', 'validee', 'livree', 'annulee')),
-                total DECIMAL(10, 2) DEFAULT 0
+                total DECIMAL(10, 2) DEFAULT 0,
+                user_id INTEGER NOT NULL REFERENCES users(id)
             )"
         );
         $db->exec(
@@ -337,13 +418,14 @@ class OrderControllerTest extends TestCase
 
     /**
      * @param array<string, mixed> $data
+     * @param array<string, string> $query
      * @return \PHPUnit\Framework\MockObject\MockObject&Engine
      */
     private function createEngine(array $data, array $query = []): Engine
     {
         $app = $this->getMockBuilder(Engine::class)
             ->disableOriginalConstructor()
-            ->addMethods(['request', 'redirect', 'render'])
+            ->addMethods(['request', 'redirect', 'render', 'halt'])
             ->getMock();
         $app->method('request')->willReturn((object) [
             'data' => new Collection($data),
@@ -356,13 +438,22 @@ class OrderControllerTest extends TestCase
     /**
      * @return \PHPUnit\Framework\MockObject\MockObject&Session
      */
-    private function createStaffSession(): Session
+    private function createStaffSession(int $userId = 1): Session
     {
         $session = $this->getMockBuilder(Session::class)
             ->disableOriginalConstructor()
             ->onlyMethods(['get'])
             ->getMock();
-        $session->method('get')->with('user_role')->willReturn('utilisateur');
+        $session->method('get')->willReturnCallback(static function (string $key) use ($userId): mixed {
+            if ($key === 'user_role') {
+                return 'utilisateur';
+            }
+            if ($key === 'user_id') {
+                return $userId;
+            }
+
+            return null;
+        });
 
         return $session;
     }

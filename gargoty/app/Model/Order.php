@@ -12,6 +12,7 @@ use RuntimeException;
 /**
  * @property int $id
  * @property int $client_id
+ * @property int $user_id
  * @property string $date_commande
  * @property string $statut
  * @property float $total
@@ -95,7 +96,7 @@ class Order extends ActiveRecord
         $direction = strtolower($filters['direction']) === 'asc' ? 'ASC' : 'DESC';
 
         return $this->db->fetchAll(
-            'SELECT o.id, o.date_commande, o.statut, o.total, c.nom AS client_nom
+            'SELECT o.id, o.user_id, o.date_commande, o.statut, o.total, c.nom AS client_nom
              FROM orders o
              INNER JOIN clients c ON c.id = o.client_id' . $where . '
              ORDER BY ' . $sortColumn . ' ' . $direction . ', o.id ASC
@@ -179,7 +180,7 @@ class Order extends ActiveRecord
     public function findWithClient(int $id): ?Collection
     {
         return $this->db->fetchRow(
-            'SELECT o.id, o.date_commande, o.statut, o.total,
+            'SELECT o.id, o.user_id, o.date_commande, o.statut, o.total,
                     c.nom AS client_nom, c.telephone AS client_tel
              FROM orders o
              INNER JOIN clients c ON c.id = o.client_id
@@ -211,17 +212,20 @@ class Order extends ActiveRecord
      * @param array<int, array{product_id:int, quantite:int, prix_unitaire:float}> $lines
      * @return int l'ID de la commande créée
      */
-    public function createWithLines(int $clientId, array $lines, float $total): int
+    public function createWithLines(int $clientId, array $lines, float $total, int $userId): int
     {
         if ($lines === []) {
             throw new RuntimeException('Une commande doit contenir au moins une ligne.');
+        }
+        if ($userId < 1) {
+            throw new RuntimeException('Le propriétaire de la commande est invalide.');
         }
 
         $this->db->beginTransaction();
         try {
             $this->db->runQuery(
-                'INSERT INTO orders (client_id, statut, total) VALUES (?, ?, ?)',
-                [$clientId, OrderStatus::BROUILLON, $total]
+                'INSERT INTO orders (client_id, user_id, statut, total) VALUES (?, ?, ?, ?)',
+                [$clientId, $userId, OrderStatus::BROUILLON, $total]
             );
             $orderId = (int) $this->db->lastInsertId();
 
@@ -246,26 +250,46 @@ class Order extends ActiveRecord
     /**
      * @param array<int, array{product_id:int, quantite:int, prix_unitaire:float}> $lines
      */
-    public function updateWithLines(int $orderId, int $clientId, array $lines, float $total): void
-    {
+    public function updateWithLines(
+        int $orderId,
+        int $clientId,
+        array $lines,
+        float $total,
+        int $actorId,
+        bool $isManager = false
+    ): void {
         if ($lines === []) {
             throw new RuntimeException('Une commande doit contenir au moins une ligne.');
+        }
+        if ($actorId < 1) {
+            throw new RuntimeException('L’utilisateur connecté est invalide.');
         }
 
         $this->db->beginTransaction();
         try {
-            $order = $this->db->fetchRow('SELECT statut FROM orders WHERE id = ?', [$orderId]);
+            $order = $this->db->fetchRow(
+                'SELECT statut, user_id FROM orders WHERE id = ?',
+                [$orderId]
+            );
             if ($order === null) {
                 throw new RuntimeException('Commande introuvable.');
             }
             if (!OrderStatus::isEditable((string) $order['statut'])) {
                 throw new RuntimeException('Cette commande ne peut plus être modifiée.');
             }
+            if (!$isManager && (int) $order['user_id'] !== $actorId) {
+                throw new RuntimeException('Vous ne pouvez modifier que vos propres commandes.');
+            }
 
+            $where = 'id = ? AND statut = ?';
+            $params = [$clientId, $total, $orderId, OrderStatus::BROUILLON];
+            if (!$isManager) {
+                $where .= ' AND user_id = ?';
+                $params[] = $actorId;
+            }
             $updated = $this->db->runQuery(
-                'UPDATE orders SET client_id = ?, total = ?
-                 WHERE id = ? AND statut = ?',
-                [$clientId, $total, $orderId, OrderStatus::BROUILLON]
+                'UPDATE orders SET client_id = ?, total = ? WHERE ' . $where,
+                $params
             );
             if ($updated->rowCount() !== 1) {
                 throw new RuntimeException('Cette commande ne peut plus être modifiée.');
