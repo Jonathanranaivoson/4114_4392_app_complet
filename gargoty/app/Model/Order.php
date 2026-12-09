@@ -18,6 +18,14 @@ use RuntimeException;
  */
 class Order extends ActiveRecord
 {
+    private const SORT_COLUMNS = [
+        'id' => 'o.id',
+        'date' => 'o.date_commande',
+        'client' => 'c.nom',
+        'status' => 'o.statut',
+        'total' => 'o.total',
+    ];
+
     private SimplePdo $db;
 
     public function __construct(SimplePdo $databaseConnection)
@@ -28,12 +36,26 @@ class Order extends ActiveRecord
 
     public function countWithClient(string $search = ''): int
     {
-        $where = '';
-        $params = [];
-        if ($search !== '') {
-            $where = ' WHERE c.nom LIKE ?';
-            $params[] = '%' . $search . '%';
-        }
+        $filters = self::defaultListFilters();
+        $filters['search'] = $search;
+
+        return $this->countFiltered($filters);
+    }
+
+    /**
+     * @param array{
+     *     search:string,
+     *     status:string,
+     *     date_from:string,
+     *     date_to:string,
+     *     category_id:int,
+     *     sort:string,
+     *     direction:string
+     * } $filters
+     */
+    public function countFiltered(array $filters): int
+    {
+        [$where, $params] = $this->buildListWhere($filters);
 
         return (int) $this->db->fetchField(
             'SELECT COUNT(*)
@@ -48,21 +70,109 @@ class Order extends ActiveRecord
      */
     public function findPageWithClient(int $limit, int $offset, string $search = ''): array
     {
-        $where = '';
-        $params = [];
-        if ($search !== '') {
-            $where = ' WHERE c.nom LIKE ?';
-            $params[] = '%' . $search . '%';
-        }
+        $filters = self::defaultListFilters();
+        $filters['search'] = $search;
+
+        return $this->findPageFiltered($limit, $offset, $filters);
+    }
+
+    /**
+     * @param array{
+     *     search:string,
+     *     status:string,
+     *     date_from:string,
+     *     date_to:string,
+     *     category_id:int,
+     *     sort:string,
+     *     direction:string
+     * } $filters
+     * @return array<int, Collection|array<string, mixed>>
+     */
+    public function findPageFiltered(int $limit, int $offset, array $filters): array
+    {
+        [$where, $params] = $this->buildListWhere($filters);
+        $sortColumn = self::SORT_COLUMNS[$filters['sort']] ?? self::SORT_COLUMNS['date'];
+        $direction = strtolower($filters['direction']) === 'asc' ? 'ASC' : 'DESC';
 
         return $this->db->fetchAll(
             'SELECT o.id, o.date_commande, o.statut, o.total, c.nom AS client_nom
              FROM orders o
              INNER JOIN clients c ON c.id = o.client_id' . $where . '
-             ORDER BY o.date_commande DESC
+             ORDER BY ' . $sortColumn . ' ' . $direction . ', o.id ASC
              LIMIT ? OFFSET ?',
             array_merge($params, [$limit, $offset])
         );
+    }
+
+    /**
+     * @param array{
+     *     search:string,
+     *     status:string,
+     *     date_from:string,
+     *     date_to:string,
+     *     category_id:int,
+     *     sort:string,
+     *     direction:string
+     * } $filters
+     * @return array{string, array<int, string|int>}
+     */
+    private function buildListWhere(array $filters): array
+    {
+        $conditions = [];
+        $params = [];
+
+        if ($filters['search'] !== '') {
+            $conditions[] = 'c.nom LIKE ?';
+            $params[] = '%' . $filters['search'] . '%';
+        }
+        if ($filters['status'] !== '') {
+            $conditions[] = 'o.statut = ?';
+            $params[] = $filters['status'];
+        }
+        if ($filters['date_from'] !== '') {
+            $conditions[] = 'date(o.date_commande) >= ?';
+            $params[] = $filters['date_from'];
+        }
+        if ($filters['date_to'] !== '') {
+            $conditions[] = 'date(o.date_commande) <= ?';
+            $params[] = $filters['date_to'];
+        }
+        if ($filters['category_id'] > 0) {
+            $conditions[] = 'EXISTS (
+                SELECT 1
+                FROM order_lines ol
+                INNER JOIN products p ON p.id = ol.product_id
+                WHERE ol.order_id = o.id AND p.categorie_id = ?
+            )';
+            $params[] = $filters['category_id'];
+        }
+
+        $where = $conditions === [] ? '' : ' WHERE ' . implode(' AND ', $conditions);
+        return [$where, $params];
+    }
+
+    /**
+     * @return array{
+     *     search:string,
+     *     status:string,
+     *     date_from:string,
+     *     date_to:string,
+     *     category_id:int,
+     *     sort:string,
+     *     direction:string
+     * }
+     */
+    private static function defaultListFilters(): array
+    {
+        return [
+            'search' => '',
+            'status' => '',
+            'date_from' => '',
+            'date_to' => '',
+            'category_id' => 0,
+            'sort' => 'date',
+            'direction' => 'desc',
+        ];
     }
 
   
