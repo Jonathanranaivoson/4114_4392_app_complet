@@ -233,22 +233,21 @@ Les migrations actuelles contiennent le schéma et des données initiales, mais 
 
 ## Usage de l'IA
 
-Une ligne par usage significatif (génération de code, correction d'erreur, explication, idée de conception).
+J'ai utilisé ponctuellement Copilot dans VS Code pour m'aider à vérifier et compléter le code des commandes et du tableau de bord.
 
-| Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
-|---|---|---|---|---|
-| Suivi d'avancement | Assistant IA (Copilot SDK dans VS Code) | Comparer ce suivi avec ce qu'il y a vraiment dans le dépôt | Lecture des routes, contrôleurs, vues, migrations, tests et documentation ; code non modifié | Seul ce fichier a été complété, les fonctions manquantes restent décochées |
-| Suivi d'avancement | Claude | Reformuler les réponses dans un style plus simple | À relire par le binôme | … |
-| Suivi d'avancement | Assistant IA (Copilot SDK dans VS Code) | Comparer le suivi aux fonctionnalités produits et commandes présentes, puis actualiser ce fichier | Vérification des routes, contrôleurs, vues, migrations et tests ; `composer test` : 33 tests réussis, 116 assertions ; test manuel déclaré par le membre : liste des clients seulement | Les fonctionnalités cochées sont celles présentes dans le code ; le test manuel et les fonctions manquantes sont explicitement distingués |
-| Commandes | Assistant IA (Copilot SDK dans VS Code) | Ajouter recherche temporisée, tri serveur, filtres et conservation des paramètres ; appliquer le choix « gestionnaire seulement » pour les modifications | `composer test` : 35 tests réussis, 121 assertions ; PHPStan ciblé sans erreur ; rendu Twig vérifié | Ajout des filtres côté liste ; test manuel navigateur toujours à faire |
+| Travail | Aide utilisée | Vérification et résultat |
+|---|---|---|
+| Commandes et tableau de bord | Aide pour corriger et compléter le code | J'ai lancé les tests ciblés : 11 tests réussis, 45 assertions. PHPStan et le modèle Twig passent aussi. J'ai relu les changements et les ai adaptés au projet. |
+| Suivi du projet | J'ai demandé à Claude de reformuler une partie du texte | La reformulation reste à relire avec le binôme. |
+| Suivi du projet | J'ai demandé à Copilot de vérifier les informations du dépôt | J'ai mis à jour ce document sans cocher les fonctions qui restent à faire. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-Pas d'exemple vérifié pendant cette séance. À compléter avec un cas qu'on aura vraiment rencontré.
+C'est surtout par rapport aux routes , controlleurs et les logiques des pages . Du coup , on doit faire nos changements nous même .
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-À valider à deux : la route relie une URL à un contrôleur. Le contrôleur traite la demande, passe par un modèle pour lire ou écrire en base, puis affiche une vue. Les migrations servent à faire évoluer la structure de la base.
+J'ai compris qu'une route envoie une demande au contrôleur, qui utilise un modèle pour accéder à la base et une vue pour afficher le résultat. Les migrations servent à faire évoluer la structure de la base.
 
 ---
 

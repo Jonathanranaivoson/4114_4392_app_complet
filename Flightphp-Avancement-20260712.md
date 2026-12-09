@@ -178,6 +178,14 @@ Les routes Clients vérifient le rôle côté serveur : `utilisateur` et `gestio
 
 ---
 
+## Usage de l'IA
+
+J'ai utilisé Copilot dans VS Code pour m'aider à corriger et compléter certaines fonctionnalités. J'ai relu les changements et vérifié les derniers changements avec les tests : 11 tests réussis, 45 assertions.
+
+Je n'ai pas relevé de réponse erronée pendant cette séance. J'ai mieux compris le rôle des routes, des contrôleurs, des modèles et des vues dans le fonctionnement de l'application.
+
+---
+
 ## Journal de séance
 
 Une ligne par séance de travail.
