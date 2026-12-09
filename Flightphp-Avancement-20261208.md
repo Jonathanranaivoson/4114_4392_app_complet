@@ -73,7 +73,7 @@ Pour l'instant on a une table `plats` avec un prix et une catégorie en texte, p
 | Création d'une commande avec plusieurs lignes | [x] | 09/12/2026 | ETU004114 |
 | Prix unitaire copié dans la ligne (`prix_unitaire`) | [x] | 09/12/2026 | ETU004114 |
 | Total de la commande recalculé à chaque modification des lignes | [x] | 09/12/2026 | ETU004114 |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | — | — |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 09/12/2026 | ETU004114 |
 | Liste et détail d'une commande avec le client et les lignes | [ ] | — | — |
 | Un utilisateur ne modifie que ses propres commandes | [ ] | — | — |
 | Annulation d'une commande par le gestionnaire | [ ] | — | — |

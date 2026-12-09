@@ -81,9 +81,9 @@ L’accès de l’administrateur aux clients et aux produits n’est pas accord�
 - Chaque ligne a un produit existant et une quantité > 0.
 - Le prix unitaire est lu en base (`products.prix`), jamais depuis le formulaire.
 - Le total est calculé côté serveur : Σ(`quantite` × `prix_unitaire`).
-- Tout se fait dans une transaction : commande + lignes + stock. Si une étape échoue, rollback.
-- Le stock est décrémenté dans la transaction. Stock insuffisant : refus.
-- Statut initial : *En attente*.
+- La commande et ses lignes sont enregistrées dans une transaction.
+- Statut initial : `brouillon`. Aucun stock n'est décrémenté à la création.
+- Le stock est vérifié et réservé lors de la validation ; le total et les prix sont alors recalculés depuis le catalogue.
 - Droits : utilisateur et gestionnaire.
 
 ## Consultation
@@ -97,27 +97,24 @@ L’accès de l’administrateur aux clients et aux produits n’est pas accord�
 ## Modification
 
 - Réservée au gestionnaire (`ManagerMiddleware` + `requireGestionnaire()`).
-- Champs modifiables : client, statut (*En attente*, *Servie*, *Annulée*), lignes.
+- Seules les commandes `brouillon` sont modifiables. Champs modifiables : client et lignes.
 - Le prix unitaire est relu en base à chaque ligne.
-- Le total est recalculé côté serveur à chaque validation.
-- Les anciennes lignes sont supprimées et le stock restauré, puis les nouvelles lignes sont insérées et le stock redécrémenté.
-- La disponibilité tient compte du stock actuel + les quantités déjà réservées par l'ancienne commande.
+- Le total est recalculé côté serveur après la modification.
 - Toute la modification est transactionnelle : tout change ensemble ou rien.
-- Validation identique à la création.
 
 ## Suppression / annulation
 
 - Réservée au gestionnaire.
-- Suppression : lignes supprimées par `ON DELETE CASCADE` ; le stock doit être restauré dans une transaction.
-- Une commande *Servie* ou *Annulée* doit plutôt être annulée que supprimée si l'historique doit être conservé.
-- À terme : statut *Annulée* → restitution du stock ; sortie de *Annulée* → nouvelle déduction avec contrôle.
+- Les commandes sont annulées via une transition de statut, et non supprimées, afin de conserver l'historique.
+- Une annulation depuis `validee` restitue le stock dans la même transaction que le changement de statut.
+- Une annulation depuis `brouillon` ne modifie pas le stock.
 
 ## Contraintes base
 
 - `orders.client_id` → `clients.id` (`ON DELETE RESTRICT`).
 - `order_lines.order_id` → `orders.id` (`ON DELETE CASCADE`).
 - `order_lines.product_id` → `products.id` (`ON DELETE RESTRICT`).
-- `quantite > 0`, `prix_unitaire >= 0`, `total >= 0`.
+- `quantity > 0`, `prix_unitaire >= 0`, `total >= 0`.
 
 ## Droits
 
@@ -128,9 +125,99 @@ L’accès de l’administrateur aux clients et aux produits n’est pas accord�
 | Modifier / statut | Non | Non | Oui | Non |
 | Supprimer / annuler | Non | Non | Oui | Non |
 
-## À implémenter
+## Évolutions possibles
 
-- Suppression / annulation avec restauration du stock.
-- Gestion du stock selon le statut *Annulée*.
 - Filtres avancés (statut, date, produit).
 - Page d'erreur dédiée pour les 403.
+
+# Règles de gestion — Statuts de commande
+
+## 1. Statuts retenus
+
+| Code interne | Libellé français | Rôle |
+|---|---|---|
+| `brouillon` | Brouillon | Commande en cours de saisie, non engageante |
+| `validee` | Validée | Commande confirmée, stock réservé |
+| `livree` | Livrée | Commande remise au client |
+| `annulee` | Annulée | Commande annulée, stock restitué |
+
+En base, `orders.statut` contient le code interne (`brouillon`, `validee`, `livree`, `annulee`) pour éviter les problèmes d'accents et de casse. L'affichage utilise le libellé français.
+
+## 2. Transitions autorisées
+
+| Depuis | Vers | Autorisé ? |
+|---|---|:---:|
+| `brouillon` | `validee` | ✅ Oui |
+| `brouillon` | `annulee` | ✅ Oui |
+| `validee` | `livree` | ✅ Oui |
+| `validee` | `annulee` | ✅ Oui |
+| `livree` | — | ❌ Aucune (commande figée) |
+| `annulee` | — | ❌ Aucune (commande figée) |
+
+Toute autre transition est refusée côté serveur avec un message clair : « Transition de statut non autorisée. »
+
+## 3. Effet sur le stock
+
+| Transition | Effet stock |
+|---|---|
+| `brouillon` → `validee` | Décrémentation des quantités, avec contrôle de disponibilité |
+| `validee` → `livree` | Aucun changement (stock déjà décrémenté) |
+| `validee` → `annulee` | Restauration des quantités |
+| `brouillon` → `annulee` | Aucun changement (stock jamais décrémenté) |
+
+Toutes ces opérations sont transactionnelles : statut + stock changent ensemble ou pas du tout.
+
+## 4. Effet sur la modification des lignes
+
+| Statut de la commande | Lignes modifiables ? | Client modifiable ? |
+|---|:---:|:---:|
+| `brouillon` | ✅ Oui | ✅ Oui |
+| `validee` | ❌ Non | ❌ Non |
+| `livree` | ❌ Non | ❌ Non |
+| `annulee` | ❌ Non | ❌ Non |
+
+Une fois la commande validée, seules les actions de statut sont possibles. Pour corriger une commande validée, il faut d'abord l'annuler.
+
+## 5. Règles de création
+
+- Une commande est créée avec le statut `brouillon`.
+- Le stock n'est pas décrémenté à la création.
+- Le total est calculé et stocké, mais il reste indicatif tant que la commande est en brouillon.
+- Les lignes et le client peuvent être modifiés tant que le statut est `brouillon`.
+
+## 6. Règles de validation
+
+La validation (`brouillon` → `validee`) exige :
+
+- un client valide ;
+- au moins une ligne ;
+- un stock suffisant pour chaque produit ;
+- un total recalculé au moment de la validation (prix relus en base).
+
+La validation décrémente le stock et fige le total et les lignes.
+
+Si le stock est insuffisant, la validation est refusée et la commande reste en `brouillon`.
+
+## 7. Règles de livraison
+
+- La livraison (`validee` → `livree`) est purement administrative : aucun effet stock, aucun effet total.
+- La livraison fige définitivement la commande : plus aucune modification possible.
+
+## 8. Règles d'annulation
+
+- L'annulation est possible depuis `brouillon` ou `validee`.
+- Depuis `brouillon` : aucun effet stock.
+- Depuis `validee` : restitution des quantités au stock.
+- Une commande `livree` ne peut pas être annulée : elle est figée.
+
+## 9. Droits
+
+| Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
+|---|:---:|:---:|:---:|:---:|
+| Créer (brouillon) | Non | Oui | Oui | Non |
+| Modifier les lignes (brouillon) | Non | Non | Oui | Non |
+| Valider | Non | Non | Oui | Non |
+| Livrer | Non | Non | Oui | Non |
+| Annuler | Non | Non | Oui | Non |
+
+L'utilisateur peut créer un brouillon, mais seul le gestionnaire peut le valider, le livrer ou l'annuler.

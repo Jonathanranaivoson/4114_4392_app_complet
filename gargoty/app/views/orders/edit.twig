@@ -14,36 +14,23 @@
     {% if errors.lines %}<div class="alert alert-danger" role="alert">{{ errors.lines }}</div>{% endif %}
 
     <form method="post" action="/commandes/{{ commande.id }}/modifier" class="card order-form" id="order-form">
-        <div class="row g-3 mb-4">
-            <div class="col-md-6">
-                <label for="client_id" class="form-label">Client *</label>
-                <select id="client_id" name="client_id"
-                        class="form-select {{ errors.client_id ? 'is-invalid' : '' }}" required>
-                    {% for c in clients %}
-                        <option value="{{ c.id }}" {{ (old.client_id ?? commande.client_id) == c.id ? 'selected' : '' }}>
-                            {{ c.nom }}
-                        </option>
-                    {% endfor %}
-                </select>
-                {% if errors.client_id %}<div class="invalid-feedback">{{ errors.client_id }}</div>{% endif %}
-            </div>
-            <div class="col-md-6">
-                <label for="statut" class="form-label">Statut *</label>
-                <select id="statut" name="statut"
-                        class="form-select {{ errors.statut ? 'is-invalid' : '' }}" required>
-                    {% set currentStatut = old.statut ?? commande.statut %}
-                    {% for s in statuts %}
-                        <option value="{{ s }}" {{ currentStatut == s ? 'selected' : '' }}>{{ s }}</option>
-                    {% endfor %}
-                </select>
-                {% if errors.statut %}<div class="invalid-feedback">{{ errors.statut }}</div>{% endif %}
-            </div>
+        <div class="mb-4">
+            <label for="client_id" class="form-label">Client *</label>
+            <select id="client_id" name="client_id"
+                    class="form-select {{ errors.client_id ? 'is-invalid' : '' }}" required>
+                {% for c in clients %}
+                    <option value="{{ c.id }}" {{ (old.client_id ?? commande.client_id) == c.id ? 'selected' : '' }}>
+                        {{ c.nom }}
+                    </option>
+                {% endfor %}
+            </select>
+            {% if errors.client_id %}<div class="invalid-feedback">{{ errors.client_id }}</div>{% endif %}
         </div>
 
         <div class="order-lines-heading">
             <div>
                 <h2>Lignes de commande</h2>
-                <p>Le total est recalculé côté serveur après validation.</p>
+                <p>Les quantités seront vérifiées à la validation de la commande.</p>
             </div>
             <button type="button" class="btn btn-outline-primary" id="add-line">+ Ajouter un produit</button>
         </div>

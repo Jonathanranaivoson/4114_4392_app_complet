@@ -47,14 +47,14 @@
                             <td>{{ commande.date_commande|date('d/m/Y H:i') }}</td>
                             <td>{{ commande.client_nom }}</td>
                             <td>
-                                {% if commande.statut == 'En attente' %}
-                                    <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis">En attente</span>
-                                {% elseif commande.statut == 'Servie' %}
-                                    <span class="badge rounded-pill bg-success-subtle text-success-emphasis">Servie</span>
-                                {% elseif commande.statut == 'Annulée' %}
-                                    <span class="badge rounded-pill bg-danger-subtle text-danger-emphasis">Annulée</span>
-                                {% else %}
-                                    <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis">{{ commande.statut }}</span>
+                                {% if commande.statut == 'brouillon' %}
+                                    <span class="badge bg-warning text-dark">Brouillon</span>
+                                {% elseif commande.statut == 'validee' %}
+                                    <span class="badge bg-primary">Validée</span>
+                                {% elseif commande.statut == 'livree' %}
+                                    <span class="badge bg-success">Livrée</span>
+                                {% elseif commande.statut == 'annulee' %}
+                                    <span class="badge bg-danger">Annulée</span>
                                 {% endif %}
                             </td>
                             <td class="text-end text-nowrap">{{ commande.total|number_format(0, ',', ' ') }} Ar</td>
@@ -62,9 +62,11 @@
                                 <a href="/commandes/{{ commande.id }}" class="btn btn-sm btn-outline-primary">Voir</a>
                             </td>
                         <td class="text-end">
-                        {% if session.get('user_role') == 'gestionnaire' %}
-                            <a href="/commandes/{{ commande.id }}/modifier" class="btn btn-warning">Modifier</a>
-                                {% endif %}
+                        {% if session.get('user_role') == 'gestionnaire' and commande.statut == 'brouillon' %}
+                            <a href="/commandes/{{ commande.id }}/modifier" class="btn btn-sm btn-warning">Modifier</a>
+                        {% else %}
+                            <span class="text-muted">—</span>
+                        {% endif %}
                         </td>
                         </tr>
                     {% else %}

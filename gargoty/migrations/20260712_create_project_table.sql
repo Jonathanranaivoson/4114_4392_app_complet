@@ -31,8 +31,9 @@ CREATE TABLE IF NOT EXISTS orders (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     client_id INTEGER NOT NULL,
     date_commande DATETIME DEFAULT CURRENT_TIMESTAMP,
-    statut VARCHAR(50) DEFAULT 'En attente', 
-    total DECIMAL(10,2) DEFAULT 0.00,
+    statut VARCHAR(50) NOT NULL DEFAULT 'brouillon'
+        CHECK (statut IN ('brouillon', 'validee', 'livree', 'annulee')),
+    total DECIMAL(10,2) NOT NULL DEFAULT 0.00 CHECK(total >= 0),
     FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE RESTRICT
 );
 

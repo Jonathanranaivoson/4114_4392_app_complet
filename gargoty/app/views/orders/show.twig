@@ -10,10 +10,7 @@
             <h1>Commande #{{ commande.id }}</h1>
             <p class="order-intro">Enregistrée le {{ commande.date_commande|date('d/m/Y à H:i') }}</p>
         </div>
-        
-       
         <a href="/commandes" class="btn btn-outline-secondary">Retour aux commandes</a>
-        
     </div>
 
     <div class="order-summary-grid">
@@ -24,17 +21,54 @@
                 <a href="tel:{{ commande.client_tel }}">{{ commande.client_tel }}</a>
             {% endif %}
         </article>
+
         <article class="card order-summary-card">
             <span class="order-summary-label">Statut</span>
-            <strong>{{ commande.statut }}</strong>
+            {% if commande.statut == 'brouillon' %}
+                <span class="badge bg-warning text-dark">Brouillon</span>
+            {% elseif commande.statut == 'validee' %}
+                <span class="badge bg-primary">Validée</span>
+            {% elseif commande.statut == 'livree' %}
+                <span class="badge bg-success">Livrée</span>
+            {% elseif commande.statut == 'annulee' %}
+                <span class="badge bg-danger">Annulée</span>
+            {% else %}
+                <span class="badge bg-secondary">{{ commande.statut }}</span>
+            {% endif %}
         </article>
+
         <article class="card order-summary-card order-summary-total">
             <span class="order-summary-label">Total de la commande</span>
             <strong>{{ commande.total|number_format(0, ',', ' ') }} Ar</strong>
-        </article>        
+        </article>
     </div>
-    
 
+    {% if session.get('user_role') == 'gestionnaire' %}
+        <div class="order-actions mb-3 d-flex gap-2 flex-wrap">
+            {% if commande.statut == 'brouillon' %}
+                <a href="/commandes/{{ commande.id }}/modifier" class="btn btn-warning">
+                    Modifier
+                </a>
+                <form method="post" action="/commandes/{{ commande.id }}/valider" class="d-inline"
+                      onsubmit="return confirm('Valider cette commande ? Le stock sera réservé.');">
+                    <button type="submit" class="btn btn-primary">Valider</button>
+                </form>
+                <form method="post" action="/commandes/{{ commande.id }}/annuler" class="d-inline"
+                      onsubmit="return confirm('Annuler cette commande ?');">
+                    <button type="submit" class="btn btn-outline-danger">Annuler</button>
+                </form>
+            {% elseif commande.statut == 'validee' %}
+                <form method="post" action="/commandes/{{ commande.id }}/livrer" class="d-inline"
+                      onsubmit="return confirm('Marquer cette commande comme livrée ?');">
+                    <button type="submit" class="btn btn-success">Marquer livrée</button>
+                </form>
+                <form method="post" action="/commandes/{{ commande.id }}/annuler" class="d-inline"
+                      onsubmit="return confirm('Annuler cette commande ? Le stock sera restauré.');">
+                    <button type="submit" class="btn btn-outline-danger">Annuler</button>
+                </form>
+            {% endif %}
+        </div>
+    {% endif %}
 
     <div class="card order-list-card">
         <div class="order-card-heading">
@@ -72,11 +106,7 @@
                     </tr>
                 </tfoot>
             </table>
-            
         </div>
-         {% if session.get('user_role') == 'gestionnaire' %}
-            <a href="/commandes/{{ commande.id }}/modifier" class="btn btn-warning">Modifier</a>
-        {% endif %}
     </div>
 </section>
 {% endblock %}

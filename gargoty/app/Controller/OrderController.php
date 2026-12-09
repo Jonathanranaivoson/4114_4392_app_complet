@@ -6,9 +6,11 @@ namespace App\Controller;
 use App\Model\Client;
 use App\Model\Order;
 use App\Model\Product;
+use App\Utils\OrderStatus;
 use flight\Engine;
 use flight\database\SimplePdo;
 use flight\Session;
+use RuntimeException;
 
 class OrderController
 {
@@ -109,9 +111,6 @@ class OrderController
         }
 
         $lines = [];
-        $requestedQuantities = [];
-        $lineIndexesByProduct = [];
-        $productStocks = [];
         if (!is_array($rawLines) || count($rawLines) === 0) {
             $errors['lines'] = 'Au moins une ligne est obligatoire.';
         } else {
@@ -145,18 +144,6 @@ class OrderController
                     'quantite' => $qte,
                     'prix_unitaire' => (float) $productData['prix'],
                 ];
-                $requestedQuantities[$productId] = ($requestedQuantities[$productId] ?? 0) + $qte;
-                $lineIndexesByProduct[$productId][] = $idx;
-                $productStocks[$productId] = (int) $productData['stock'];
-            }
-        }
-
-        foreach ($requestedQuantities as $productId => $requestedQuantity) {
-            if ($requestedQuantity > $productStocks[$productId]) {
-                foreach ($lineIndexesByProduct[$productId] as $idx) {
-                    $errors["lines.$idx.quantite"] = 'Stock insuffisant (disponible : '
-                        . $productStocks[$productId] . ').';
-                }
             }
         }
 
@@ -179,17 +166,16 @@ class OrderController
         $this->app->redirect('/commandes/' . $orderId);
     }
 
-        private function requireGestionnaire(): void
+    private function requireGestionnaire(): void
     {
         if ($this->session->get('user_role') !== 'gestionnaire') {
             $this->app->halt(403, 'Accès non autorisé.');
         }
     }
 
-        public function edit(string $id): void
+    public function edit(string $id): void
     {
         $this->requireGestionnaire();
-
         $orderId = (int) $id;
         if ($orderId <= 0) {
             $this->app->halt(404, 'Commande introuvable.');
@@ -199,6 +185,11 @@ class OrderController
         $commande = $this->orders->findWithClient($orderId);
         if ($commande === null) {
             $this->app->halt(404, 'Commande introuvable.');
+            return;
+        }
+
+        if (!OrderStatus::isEditable((string) $commande['statut'])) {
+            $this->app->halt(409, 'Cette commande ne peut plus être modifiée.');
             return;
         }
 
@@ -207,7 +198,6 @@ class OrderController
             'lignes'   => $this->orders->findLines($orderId),
             'clients'  => $this->db->fetchAll('SELECT id, nom FROM clients ORDER BY nom ASC'),
             'produits' => $this->db->fetchAll('SELECT id, nom, prix, stock FROM products ORDER BY nom ASC'),
-            'statuts'  => ['En attente', 'Servie', 'Annulée'],
             'errors'   => [],
             'old'      => [],
         ]);
@@ -216,7 +206,6 @@ class OrderController
     public function update(string $id): void
     {
         $this->requireGestionnaire();
-
         $orderId = (int) $id;
         if ($orderId <= 0) {
             $this->app->halt(404, 'Commande introuvable.');
@@ -229,33 +218,22 @@ class OrderController
             return;
         }
 
+        if (!OrderStatus::isEditable((string) $commande['statut'])) {
+            $this->app->halt(409, 'Cette commande ne peut plus être modifiée.');
+            return;
+        }
+
         $data = $this->app->request()->data->getData();
         $clientId = (int) ($data['client_id'] ?? 0);
-        $statut = trim((string) ($data['statut'] ?? ''));
         $rawLines = $data['lines'] ?? [];
 
         $errors = [];
-        $allowedStatuts = ['En attente', 'Servie', 'Annulée'];
-        if (!in_array($statut, $allowedStatuts, true)) {
-            $errors['statut'] = 'Statut invalide.';
-        }
-
         $client = $clientId > 0 ? $this->clients->findById($clientId) : null;
         if ($client === null) {
             $errors['client_id'] = 'Le client est obligatoire.';
         }
 
-      
-        $oldQtyByProduct = [];
-        foreach ($this->orders->findLines($orderId) as $old) {
-            $pid = (int) $old['product_id'];
-            $oldQtyByProduct[$pid] = ($oldQtyByProduct[$pid] ?? 0) + (int) $old['quantite'];
-        }
-
         $lines = [];
-        $requestedByProduct = [];
-        $stockByProduct = [];
-        $indexesByProduct = [];
 
         if (!is_array($rawLines) || count($rawLines) === 0) {
             $errors['lines'] = 'Au moins une ligne est obligatoire.';
@@ -289,18 +267,6 @@ class OrderController
                     'quantite'      => $qte,
                     'prix_unitaire' => (float) $productData['prix'], // prix relu en base
                 ];
-                $requestedByProduct[$productId] = ($requestedByProduct[$productId] ?? 0) + $qte;
-                $stockByProduct[$productId] = (int) $productData['stock'];
-                $indexesByProduct[$productId][] = $idx;
-            }
-        }
-
-        foreach ($requestedByProduct as $productId => $requested) {
-            $available = ($stockByProduct[$productId] ?? 0) + ($oldQtyByProduct[$productId] ?? 0);
-            if ($requested > $available) {
-                foreach ($indexesByProduct[$productId] as $idx) {
-                    $errors["lines.$idx.quantite"] = 'Stock insuffisant (disponible : ' . $available . ').';
-                }
             }
         }
 
@@ -310,7 +276,6 @@ class OrderController
                 'lignes'   => $this->orders->findLines($orderId),
                 'clients'  => $this->db->fetchAll('SELECT id, nom FROM clients ORDER BY nom ASC'),
                 'produits' => $this->db->fetchAll('SELECT id, nom, prix, stock FROM products ORDER BY nom ASC'),
-                'statuts'  => $allowedStatuts,
                 'errors'   => $errors,
                 'old'      => $data,
             ]);
@@ -323,7 +288,49 @@ class OrderController
             $total += $l['quantite'] * $l['prix_unitaire'];
         }
 
-        $this->orders->updateWithLines($orderId, $clientId, $statut, $lines, $total);
+        $this->orders->updateWithLines($orderId, $clientId, $lines, $total);
+        $this->app->redirect('/commandes/' . $orderId);
+    }
+
+    public function validate(string $id): void
+    {
+        $this->changeStatus($id, OrderStatus::VALIDEE, 'La commande a été validée.');
+    }
+
+    public function deliver(string $id): void
+    {
+        $this->changeStatus($id, OrderStatus::LIVREE, 'La commande a été marquée comme livrée.');
+    }
+
+    public function cancel(string $id): void
+    {
+        $this->changeStatus($id, OrderStatus::ANNULEE, 'La commande a été annulée.');
+    }
+
+    private function changeStatus(string $id, string $status, string $successMessage): void
+    {
+        $this->requireGestionnaire();
+
+        $orderId = (int) $id;
+        if ($orderId <= 0) {
+            $this->app->halt(404, 'Commande introuvable.');
+            return;
+        }
+
+        if ($this->orders->findWithClient($orderId) === null) {
+            $this->app->halt(404, 'Commande introuvable.');
+            return;
+        }
+
+        try {
+            $this->orders->changeStatus($orderId, $status);
+        } catch (RuntimeException $e) {
+            $this->session->set('flash_error', $e->getMessage());
+            $this->app->redirect('/commandes/' . $orderId);
+            return;
+        }
+
+        $this->session->set('flash_success', $successMessage);
         $this->app->redirect('/commandes/' . $orderId);
     }
 }

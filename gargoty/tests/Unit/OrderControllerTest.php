@@ -6,6 +6,7 @@ namespace Tests\Unit;
 
 use App\Controller\OrderController;
 use App\Model\Order;
+use App\Utils\OrderStatus;
 use flight\database\SimplePdo;
 use flight\Engine;
 use flight\Session;
@@ -14,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 
 class OrderControllerTest extends TestCase
 {
-    public function testStoreCreatesOrderLinesAndDecrementsStock(): void
+    public function testStoreCreatesDraftOrderLinesWithoutDecrementingStock(): void
     {
         $db = $this->createOrdersDatabase();
         $app = $this->createEngine([
@@ -28,9 +29,11 @@ class OrderControllerTest extends TestCase
         $controller = new OrderController($app, $db, $this->createStaffSession());
         $controller->store();
 
-        $order = $db->fetchRow('SELECT id, client_id, total FROM orders WHERE id = ?', [1]);
+        $order = $db->fetchRow('SELECT id, client_id, statut, total FROM orders WHERE id = ?', [1]);
         self::assertNotNull($order);
-        $this->assertSame(2500.0, (float) $order->getData()['total']);
+        $orderData = $order->getData();
+        $this->assertSame(OrderStatus::BROUILLON, $orderData['statut']);
+        $this->assertSame(2500.0, (float) $orderData['total']);
 
         $line = $db->fetchRow(
             'SELECT order_id, product_id, quantity, prix_unitaire FROM order_lines WHERE order_id = ?',
@@ -43,7 +46,7 @@ class OrderControllerTest extends TestCase
 
         $product = $db->fetchRow('SELECT stock FROM products WHERE id = ?', [1]);
         self::assertNotNull($product);
-        $this->assertSame(3, (int) $product->getData()['stock']);
+        $this->assertSame(5, (int) $product->getData()['stock']);
 
         $orderModel = new Order($db);
         $details = $orderModel->findLines(1);
@@ -54,28 +57,123 @@ class OrderControllerTest extends TestCase
         $this->assertSame(2500.0, (float) $detailData['sous_total']);
     }
 
-    public function testStoreRejectsDuplicateLinesThatExceedAvailableStock(): void
+    public function testValidationRejectsInsufficientStockAndKeepsDraftUnchanged(): void
     {
         $db = $this->createOrdersDatabase();
-        $app = $this->createEngine([
-            'client_id' => '1',
-            'lines' => [
-                ['product_id' => '1', 'quantite' => '2'],
-                ['product_id' => '1', 'quantite' => '4'],
-            ],
-        ]);
-        $app->expects($this->once())->method('render')->with(
-            'orders/create.twig',
-            $this->callback(static function (array $data): bool {
-                return isset($data['errors']['lines.0.quantite'], $data['errors']['lines.1.quantite']);
-            })
+        $orders = new Order($db);
+        $orderId = $orders->createWithLines(1, [
+            ['product_id' => 1, 'quantite' => 4, 'prix_unitaire' => 1250.0],
+            ['product_id' => 1, 'quantite' => 2, 'prix_unitaire' => 1250.0],
+        ], 7500.0);
+
+        try {
+            $orders->changeStatus($orderId, OrderStatus::VALIDEE);
+            self::fail('Validation should fail when stock is insufficient.');
+        } catch (\RuntimeException $e) {
+            self::assertStringContainsString('Stock insuffisant', $e->getMessage());
+        }
+
+        $order = $db->fetchRow('SELECT statut, total FROM orders WHERE id = ?', [$orderId]);
+        self::assertNotNull($order);
+        $this->assertSame(OrderStatus::BROUILLON, $order->getData()['statut']);
+        $this->assertSame(7500.0, (float) $order->getData()['total']);
+        $this->assertSame(5, (int) $db->fetchField('SELECT stock FROM products WHERE id = ?', [1]));
+    }
+
+    public function testValidationReservesStockAndUsesCurrentProductPrice(): void
+    {
+        $db = $this->createOrdersDatabase();
+        $orders = new Order($db);
+        $orderId = $orders->createWithLines(1, [
+            ['product_id' => 1, 'quantite' => 2, 'prix_unitaire' => 1000.0],
+        ], 2000.0);
+        $db->runQuery('UPDATE products SET prix = ? WHERE id = ?', [1500, 1]);
+
+        $orders->changeStatus($orderId, OrderStatus::VALIDEE);
+
+        $order = $db->fetchRow('SELECT statut, total FROM orders WHERE id = ?', [$orderId]);
+        self::assertNotNull($order);
+        $this->assertSame(OrderStatus::VALIDEE, $order->getData()['statut']);
+        $this->assertSame(3000.0, (float) $order->getData()['total']);
+        $this->assertSame(3, (int) $db->fetchField('SELECT stock FROM products WHERE id = ?', [1]));
+        $line = $db->fetchRow('SELECT prix_unitaire FROM order_lines WHERE order_id = ?', [$orderId]);
+        self::assertNotNull($line);
+        $this->assertSame(1500.0, (float) $line->getData()['prix_unitaire']);
+    }
+
+    public function testCancellationRestoresStockOnlyAfterValidation(): void
+    {
+        $db = $this->createOrdersDatabase();
+        $orders = new Order($db);
+        $orderId = $orders->createWithLines(1, [
+            ['product_id' => 1, 'quantite' => 2, 'prix_unitaire' => 1250.0],
+        ], 2500.0);
+
+        $orders->changeStatus($orderId, OrderStatus::VALIDEE);
+        $this->assertSame(3, (int) $db->fetchField('SELECT stock FROM products WHERE id = ?', [1]));
+
+        $orders->changeStatus($orderId, OrderStatus::ANNULEE);
+        $this->assertSame(5, (int) $db->fetchField('SELECT stock FROM products WHERE id = ?', [1]));
+        $this->assertSame(
+            OrderStatus::ANNULEE,
+            $db->fetchField('SELECT statut FROM orders WHERE id = ?', [$orderId])
+        );
+    }
+
+    public function testDraftCanBeUpdatedButValidatedOrderCannot(): void
+    {
+        $db = $this->createOrdersDatabase();
+        $orders = new Order($db);
+        $orderId = $orders->createWithLines(1, [
+            ['product_id' => 1, 'quantite' => 1, 'prix_unitaire' => 1250.0],
+        ], 1250.0);
+
+        $orders->updateWithLines($orderId, 1, [
+            ['product_id' => 1, 'quantite' => 2, 'prix_unitaire' => 1250.0],
+        ], 2500.0);
+        $this->assertSame(
+            2,
+            (int) $db->fetchField('SELECT quantity FROM order_lines WHERE order_id = ?', [$orderId])
         );
 
-        $controller = new OrderController($app, $db, $this->createStaffSession());
-        $controller->store();
+        $orders->changeStatus($orderId, OrderStatus::VALIDEE);
+        try {
+            $orders->updateWithLines($orderId, 1, [
+                ['product_id' => 1, 'quantite' => 1, 'prix_unitaire' => 1250.0],
+            ], 1250.0);
+            self::fail('A validated order must not be editable.');
+        } catch (\RuntimeException $e) {
+            self::assertSame('Cette commande ne peut plus être modifiée.', $e->getMessage());
+        }
 
-        $this->assertSame(0, (int) $db->fetchField('SELECT COUNT(*) FROM orders'));
-        $this->assertSame(5, (int) $db->fetchField('SELECT stock FROM products WHERE id = ?', [1]));
+        $this->assertSame(
+            2,
+            (int) $db->fetchField('SELECT quantity FROM order_lines WHERE order_id = ?', [$orderId])
+        );
+    }
+
+    public function testDeliveredOrderCannotBeCancelledAndDoesNotChangeStock(): void
+    {
+        $db = $this->createOrdersDatabase();
+        $orders = new Order($db);
+        $orderId = $orders->createWithLines(1, [
+            ['product_id' => 1, 'quantite' => 1, 'prix_unitaire' => 1250.0],
+        ], 1250.0);
+
+        $orders->changeStatus($orderId, OrderStatus::VALIDEE);
+        $orders->changeStatus($orderId, OrderStatus::LIVREE);
+        try {
+            $orders->changeStatus($orderId, OrderStatus::ANNULEE);
+            self::fail('A delivered order must not be cancellable.');
+        } catch (\RuntimeException $e) {
+            self::assertSame('Transition de statut non autorisée.', $e->getMessage());
+        }
+
+        $this->assertSame(
+            OrderStatus::LIVREE,
+            $db->fetchField('SELECT statut FROM orders WHERE id = ?', [$orderId])
+        );
+        $this->assertSame(4, (int) $db->fetchField('SELECT stock FROM products WHERE id = ?', [1]));
     }
 
     private function createOrdersDatabase(): SimplePdo
@@ -104,7 +202,8 @@ class OrderControllerTest extends TestCase
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 client_id INTEGER NOT NULL REFERENCES clients(id),
                 date_commande DATETIME DEFAULT CURRENT_TIMESTAMP,
-                statut TEXT DEFAULT 'En attente',
+                statut TEXT NOT NULL DEFAULT 'brouillon'
+                    CHECK(statut IN ('brouillon', 'validee', 'livree', 'annulee')),
                 total DECIMAL(10, 2) DEFAULT 0
             )"
         );
