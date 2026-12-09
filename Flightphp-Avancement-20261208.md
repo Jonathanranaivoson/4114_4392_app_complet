@@ -28,7 +28,7 @@
 - [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
 - [x] Le `README` permet de lancer le projet
 
-**Points du niveau 1 encore fragiles à corriger avant de continuer :** les parcours sont codés, mais on n'a pas noté de test HTTP complet. Nos tests portent sur les rôles et quelques règles d'administration, pas sur l'inscription, la connexion ou le CRUD client. Le README est encore celui du squelette et ne donne pas les comptes de démonstration. Les produits et les commandes n'existent que dans le SQL.
+**Points du niveau 1 encore fragiles à corriger avant de continuer :** L'authentification et la gestion des clients sont deja en code, mais seule la liste des clients a été testée dans le navigateur. Les tests PHPUnit couvrent les règles métier, les produits et les commandes, mais il manque un test complet de l'application (HTTP).
 
 ---
 
@@ -36,14 +36,14 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | En cours (tables SQL provisoires, pas d'interface) | — |
-| 2 | Commandes et lignes de commande | En cours (tables SQL provisoires, pas de logique métier) | — |
-| 3 | Tri, recherche et filtres | À faire | — |
-| 4 | Formulaires complets | En cours (clients seulement) | — |
-| 5 | Suppression logique et suppression définitive | À faire | — |
+| 1 | Produits et catégories | Terminé (liste, detail, creation et modification ; test manuel à faire) | 09/12/2026 |
+| 2 | Commandes et lignes de commande | Terminé (modification réservée au gestionnaire ; test manuel restant) | 09/12/2026 |
+| 3 | Tri, recherche et filtres | Terminé (tri et filtres des commandes ; test volumétrique restant) | 09/12/2026 |
+| 4 | Formulaires complets | En cours (clients, produits et commandes ; protection contre le double envoi partielle) | — |
+| 5 | Suppression logique et suppression définitive | En cours (relations SQL définies, corbeille absente) | — |
 | 6 | Tableau de bord | À faire | — |
 | 7 | Profil et paramètres | À faire | — |
-| 8 | Navigation et retours à l'utilisateur | En cours (quelques messages sur les écrans clients) | — |
+| 8 | Navigation et retours à l'utilisateur | En cours (messages et états vides sur plusieurs écrans ; retours à tester) | — |
 | 9 | Design finalisé | À faire | — |
 | 10 | Jalon final et démonstration | À faire | — |
 
@@ -61,7 +61,7 @@
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
-Pour l'instant on a une table `plats` avec un prix et une catégorie en texte, plus quelques plats d'exemple. Il manque la table des catégories, le stock, la contrainte de prix positif, ainsi que le modèle, les routes et les écrans. On justifiera la modélisation quand elle sera complète.
+Le schéma utilise `categories` et `products` avec une clé étrangère restrictive, un prix non négatif et un stock entier non négatif. Les catégories sont fournies par les données initiales ; leur gestion depuis l'interface reste à faire. La liste, le détail et les formulaires de création/modification des produits sont implémentés. Le formulaire de suppression visible sur le détail n'a pas de route correspondante : la suppression d'un produit n'est donc pas fonctionnelle.
 
 ---
 
@@ -74,19 +74,19 @@ Pour l'instant on a une table `plats` avec un prix et une catégorie en texte, p
 | Prix unitaire copié dans la ligne (`prix_unitaire`) | [x] | 09/12/2026 | ETU004114 |
 | Total de la commande recalculé à chaque modification des lignes | [x] | 09/12/2026 | ETU004114 |
 | Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 09/12/2026 | ETU004114 |
-| Liste et détail d'une commande avec le client et les lignes | [ ] | — | — |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | — | — |
-| Annulation d'une commande par le gestionnaire | [ ] | — | — |
+| Liste et détail d'une commande avec le client et les lignes | [x] | 09/12/2026 | ETU4392 |
+| Modification des brouillons réservée au gestionnaire | [x] | 09/12/2026 | ETU4392 |
+| Annulation d'une commande par le gestionnaire | [x] | 09/12/2026 | ETU4392 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
-Les champs `total` et `prix_unitaire` sont dans le schéma, mais le calcul n'est pas encore codé.
-Le total sera la somme des `quantite × prix_unitaire` de chaque ligne.
-On copie le prix pour qu'une ancienne commande ne change pas si le prix du plat change.
+À la création, le prix du produit est copié dans chaque ligne et le total est la somme des `quantité × prix_unitaire`.
+Lorsqu'un brouillon est modifié, les lignes et le total sont recalculés. À la validation, le code reprend le prix courant du produit, met à jour les lignes et le total, puis réserve le stock.
+Après validation, ce prix est conservé dans la ligne ; le modèle ne lie donc pas le prix historique au tarif courant du produit.
 
-**Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
+**Vérification des droits sur la modification des commandes :**
 
-Pas encore fait, car il n'y a ni route de commande ni règle de propriété. Nos tests actuels ne vérifient que les accès aux clients et à l'administration.
+Choix retenu : seul le gestionnaire peut modifier les brouillons et gérer les changements de statut ; les employés peuvent créer et consulter les commandes, mais ne peuvent pas les modifier. Le middleware gestionnaire a un test unitaire de refus pour les autres rôles. Ce comportement n'a pas encore été vérifié manuellement en HTTP.
 
 ---
 
@@ -94,15 +94,17 @@ Pas encore fait, car il n'y a ni route de commande ni règle de propriété. Nos
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | — | — |
-| Recherche textuelle avec délai de déclenchement | [ ] | — | — |
-| Filtres (statut, date, catégorie) | [ ] | — | — |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | — | — |
-| Message clair quand aucun résultat ne correspond | [ ] | — | — |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 09/12/2026 | ETU4392 |
+| Recherche textuelle avec délai de déclenchement | [x] | 09/12/2026 | ETU4392 |
+| Filtres (statut, date, catégorie) | [x] | 09/12/2026 | ETU4392 |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 09/12/2026 | ETU4392 |
+| Message clair quand aucun résultat ne correspond | [x] | 09/12/2026 | ETU4392 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
-Pas encore fait. La liste des clients a seulement la pagination (paramètre `page`), sans recherche, filtre ni tri.
+Le formulaire GET transmet la recherche, le statut, les dates et la catégorie à la route des commandes.
+Le contrôleur valide les paramètres ; le modèle construit des conditions SQL paramétrées et n'accepte que des colonnes de tri autorisées.
+La recherche se déclenche après 300 ms ; les liens de tri et de pagination conservent les autres filtres dans l'adresse.
 
 **Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** pas encore testé.
 
@@ -110,20 +112,22 @@ Pas encore fait. La liste des clients a seulement la pagination (paramètre `pag
 
 ## Étape 4 : Formulaires complets
 
-- [x] Message d'erreur affiché près du champ concerné (formulaires clients)
-- [x] Saisie conservée après une erreur (formulaires clients)
+- [x] Message d'erreur affiché près du champ concerné (clients, produits et commandes)
+- [x] Saisie conservée après une erreur (clients, produits et commandes)
 - [x] Protection contre le double envoi (boutons des formulaires clients désactivés à l'envoi)
-- [x] Validation côté serveur au moins aussi stricte que côté client (formulaires clients)
-- [x] Règles des formulaires actuellement présents renseignées ci-dessous ; les formulaires des fonctionnalités restantes n'existent pas encore
+- [x] Validation côté serveur au moins aussi stricte que côté client (clients, produits et commandes)
+- [x] Règles des formulaires actuellement présents renseignées ci-dessous ; les formulaires produit/commande ne bloquent pas encore le double envoi
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
 | Création d'un client | Nom et téléphone obligatoires ; email facultatif, mais valide et unique | Sous le champ, la saisie est gardée |
-| Modification d'un client | Nom et téléphone obligatoires ; email facultatif, mais valide | Sous le champ, la saisie est gardée |
+| Modification d'un client | Nom et téléphone obligatoires ; email facultatif et valide ; l'unicité du nouvel email n'est pas vérifiée | Sous le champ, la saisie est gardée |
 | Inscription | Nom obligatoire ; email valide et unique ; mot de passe de 6 caractères minimum | Message général dans le formulaire |
 | Connexion | Email et mot de passe comparés au compte (mot de passe haché) | « Email ou mot de passe incorrect. » |
+| Création/modification d'un produit | Nom obligatoire ; prix numérique positif ou nul ; stock entier positif ou nul ; catégorie existante | Sous le champ concerné ; saisie conservée |
+| Création/modification d'une commande | Client existant ; au moins une ligne ; produit existant ; quantité entière supérieure à zéro. Le stock est vérifié lors de la validation | Sous le champ concerné ou message récapitulatif ; saisie conservée |
 
-Il faudra faire pareil pour les formulaires produit et commande. À noter : en modifiant un client, on ne vérifie pas que le nouvel email est unique.
+À noter : les produits et commandes ont des validations serveur, mais leurs formulaires n'empêchent pas encore le double envoi. En modifiant un client, on ne vérifie pas que le nouvel email est unique.
 
 ---
 
@@ -137,7 +141,7 @@ Il faudra faire pareil pour les formulaires produit et commande. À noter : en m
 
 **Règle choisie pour les données liées et justification :**
 
-On ne peut pas supprimer un client qui a une commande (`ON DELETE RESTRICT`), c'est écrit dans `regles-de-gestion.md`. Même blocage pour un plat déjà commandé. Par contre, supprimer une commande supprime aussi ses lignes (`ON DELETE CASCADE`). Ces règles sont dans le SQL, mais l'application ne gère pas encore les commandes. Il n'y a pas de `deleted_at` ni de corbeille : aujourd'hui, la suppression d'un client est définitive et c'est le gestionnaire qui la fait, pas l'administrateur.
+On ne peut pas supprimer un client référencé par une commande ni un produit référencé par une ligne de commande (`ON DELETE RESTRICT`). Supprimer une commande supprime ses lignes (`ON DELETE CASCADE`). Ces règles sont dans le schéma. L'application n'a pas de `deleted_at` ni de corbeille ; la suppression des clients est définitive et réservée au gestionnaire. Le bouton de suppression produit est affiché, mais aucune route de suppression n'est déclarée.
 
 ---
 
@@ -152,7 +156,7 @@ On ne peut pas supprimer un client qui a une commande (`ON DELETE RESTRICT`), c'
 | Graphique d'évolution adapté à la donnée | [ ] | — | — |
 | Totaux identiques à ceux des listes | [ ] | — | — |
 
-**Type de graphique choisi et justification :** pas encore choisi. Le tableau de bord n'affiche que le nom et le rôle de l'utilisateur.
+**Type de graphique choisi et justification :** pas encore choisi. Le tableau de bord n'affiche que le nom et le rôle de l'utilisateur ; il ne calcule aucun indicateur.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
@@ -179,11 +183,11 @@ On ne peut pas supprimer un client qui a une commande (`ON DELETE RESTRICT`), c'
 - [ ] Retour arrière et rafraîchissement sans perte de contexte
 - [ ] Message de succès et d'erreur après chaque action
 - [x] Indicateur de chargement ou retour visuel après une action (boutons des formulaires clients)
-- [x] État « liste vide » avec consigne (liste des clients et comptes)
+- [x] État vide avec message dans les listes de clients, comptes, produits et commandes
 - [ ] Aucune trace technique affichée à l'utilisateur
 - [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur (messages existants)
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** aucun test noté. Quand on revient à la liste des clients, on perd la page où on était.
+**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** seul l'affichage de la liste des clients a été vérifié manuellement. Le comportement du bouton retour et du rafraîchissement n'a pas été testé ; la page de pagination des clients n'est pas conservée après retour à la liste.
 
 ---
 
@@ -220,7 +224,9 @@ Personne n'a encore testé et le contraste n'a pas été mesuré. L'interface es
 - [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
 - [ ] Changer son mot de passe en saisissant l'ancien
 
-**Adresse du dernier commit :** https://github.com/Jonathanranaivoson/4114_4392_app_complet/commit/19ef71ff644ab2bd964e38af9770075424e71a60
+**Adresse du dernier commit :** https://github.com/Jonathanranaivoson/4114_4392_app_complet/commit/882c68c29e5ddea565e19d4ced15b4a40ce47d2d
+
+Les migrations actuelles contiennent le schéma et des données initiales, mais les fichiers `schema.sql` et `seed.sql` séparés livrés dans `Reponses_Todo_script/` ne sont pas à jour avec les tables `categories`, `products`, `orders` et `order_lines`.
 
 ---
 
@@ -232,6 +238,8 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 |---|---|---|---|---|
 | Suivi d'avancement | Assistant IA (Copilot SDK dans VS Code) | Comparer ce suivi avec ce qu'il y a vraiment dans le dépôt | Lecture des routes, contrôleurs, vues, migrations, tests et documentation ; code non modifié | Seul ce fichier a été complété, les fonctions manquantes restent décochées |
 | Suivi d'avancement | Claude | Reformuler les réponses dans un style plus simple | À relire par le binôme | … |
+| Suivi d'avancement | Assistant IA (Copilot SDK dans VS Code) | Comparer le suivi aux fonctionnalités produits et commandes présentes, puis actualiser ce fichier | Vérification des routes, contrôleurs, vues, migrations et tests ; `composer test` : 33 tests réussis, 116 assertions ; test manuel déclaré par le membre : liste des clients seulement | Les fonctionnalités cochées sont celles présentes dans le code ; le test manuel et les fonctions manquantes sont explicitement distingués |
+| Commandes | Assistant IA (Copilot SDK dans VS Code) | Ajouter recherche temporisée, tri serveur, filtres et conservation des paramètres ; appliquer le choix « gestionnaire seulement » pour les modifications | `composer test` : 35 tests réussis, 121 assertions ; PHPStan ciblé sans erreur ; rendu Twig vérifié | Ajout des filtres côté liste ; test manuel navigateur toujours à faire |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -251,6 +259,7 @@ Une ligne par séance de travail.
 |---|---|---|---|---|
 | 07/12/2026 | Non suivie | ETU 4114 : installation locale, routes de test, migrations SQLite, premières pages de connexion. | Valider l'authentification, définir les rôles, puis les fonctions métier. | ETU 4392 absent ; environnement non vérifié. |
 | 08/12/2026 | Non suivie | ETU 4114 : gestion des clients (liste, pagination, détail, ajout, modification, suppression), rôles et administration des comptes. Ébauches SQL des plats et commandes. | Produits, commandes, recherche, filtres, tableau de bord, profil, maquettes et tests HTTP complets. | ETU 4392 absent ; participation non confirmée. |
+| 09/12/2026 | Non suivie | ETU 4392 : fonctionnalités produits/commandes et tri, recherche et filtres des commandes ; tests PHPUnit : 35 réussis. Vérification manuelle déclarée : liste des clients seulement. | Tester manuellement produits et commandes ; tester les filtres avec un grand volume ; terminer suppressions, tableau de bord, profil, design et démonstration. | Les parcours produits/commandes ne sont pas encore validés manuellement. |
 
 ---
 
@@ -259,16 +268,16 @@ Une ligne par séance de travail.
 | Membre | Principales contributions |
 |---|---|
 | Membre 1 (ETU 1) | 4114 : base FlightPHP, migrations SQLite, authentification, clients, protection par rôle et administration des comptes. |
-| Membre 2 (ETU 2) | 4392 : pas de contribution notée dans le suivi ; absent les 07 et 08/12/2026. |
+| Membre 2 (ETU 2) | 4392 : fonctionnalités produits et commandes attribuées dans le suivi au 09/12/2026 ; absent les 07 et 08/12/2026. |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** le projet FlightPHP démarre, et on a la connexion, les clients et la gestion des rôles. Les rôles et quelques règles administrateur ont des tests unitaires. Les tables pour la suite sont ébauchées.
+**Points réussis :** le projet FlightPHP démarre ; l'authentification, les rôles, les clients, les produits, les commandes et leur recherche/tri/filtres sont présents. Les tests PHPUnit passent (35 tests, 121 assertions). Le seul test manuel déclaré concerne la liste des clients.
 
-**Difficultés principales du projet :** les produits, les commandes et le tableau de bord restent à faire, et le schéma actuel est trop provisoire pour valider ces parcours. On n'a pas non plus de tests HTTP complets, de maquettes ni de tests utilisateurs.
+**Difficultés principales du projet :** les parcours produits/commandes doivent encore être testés manuellement, ainsi que les filtres avec un grand volume. La corbeille, le tableau de bord, le profil, les maquettes, les tests HTTP et la démonstration restent à faire. Les scripts SQL séparés et le README doivent être actualisés.
 
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** une requête HTTP passe par une route jusqu'à un contrôleur. Il vérifie les données reçues, utilise un modèle pour accéder à SQLite et renvoie une vue Twig. Les migrations créent les tables, et les clés étrangères contrôlent les liens entre elles.
 
-**Points à reprendre avec l'enseignant :** la modélisation des catégories, produits et commandes (statuts, historique des prix), les règles de suppression, et ce qui est attendu pour la démonstration et le design.
+**Points à reprendre avec l'enseignant :** confirmer que la modification des commandes réservée au gestionnaire répond à la consigne, préciser le comportement du prix entre brouillon et validation, et discuter des suppressions ainsi que des attentes de démonstration et de design.
