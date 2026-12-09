@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS products (
     FOREIGN KEY (categorie_id) REFERENCES categories(id) ON DELETE RESTRICT
 );
 
-CREATE TABLE IF NOT EXISTS commandes (
+CREATE TABLE IF NOT EXISTS orders (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     client_id INTEGER NOT NULL,
     date_commande DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -36,13 +36,13 @@ CREATE TABLE IF NOT EXISTS commandes (
     FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE RESTRICT
 );
 
-CREATE TABLE IF NOT EXISTS lignes_commande (
+CREATE TABLE IF NOT EXISTS order_lines (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    commande_id INTEGER NOT NULL,
-    product_id INTEGER NOT NULL, -- On remplace plat_id par product_id
-    quantite INTEGER NOT NULL CHECK(quantite > 0),
-    prix_unitaire DECIMAL(10,2) NOT NULL,
-    FOREIGN KEY (commande_id) REFERENCES commandes(id) ON DELETE CASCADE,
+    order_id INTEGER NOT NULL,
+    product_id INTEGER NOT NULL, 
+    quantity INTEGER NOT NULL CHECK(quantity > 0),
+    unit_price DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
     FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE RESTRICT
 );
 
