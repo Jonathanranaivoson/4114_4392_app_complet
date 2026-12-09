@@ -13,15 +13,50 @@
         {% endif %}
     </div>
 
-    <form method="GET" action="/commandes" class="order-search">
-        <label for="order-search" class="visually-hidden">Rechercher un client</label>
-        <input id="order-search" type="search" name="search" class="form-control"
-               placeholder="Rechercher un client..."
-               value="{{ search is defined ? search : '' }}">
-        <button type="submit" class="btn btn-outline-primary">Rechercher</button>
-        {% if search %}
-            <a href="/commandes" class="btn btn-link">Effacer</a>
-        {% endif %}
+    <form method="GET" action="/commandes" class="order-search row g-3 mb-4" id="order-filters">
+        <div class="col-md-4">
+            <label for="order-search" class="form-label">Rechercher un client</label>
+            <input id="order-search" type="search" name="search" class="form-control"
+                   placeholder="Nom du client..."
+                   value="{{ filters.search }}">
+        </div>
+        <div class="col-md-2">
+            <label for="order-status" class="form-label">Statut</label>
+            <select id="order-status" name="status" class="form-select">
+                <option value="">Tous les statuts</option>
+                {% for value, label in constant('App\\Utils\\OrderStatus::LABELS') %}
+                    <option value="{{ value }}" {{ filters.status == value ? 'selected' : '' }}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label for="order-date-from" class="form-label">Du</label>
+            <input id="order-date-from" type="date" name="date_from" class="form-control"
+                   value="{{ filters.date_from }}">
+        </div>
+        <div class="col-md-2">
+            <label for="order-date-to" class="form-label">Au</label>
+            <input id="order-date-to" type="date" name="date_to" class="form-control"
+                   value="{{ filters.date_to }}">
+        </div>
+        <div class="col-md-2">
+            <label for="order-category" class="form-label">Catégorie</label>
+            <select id="order-category" name="category_id" class="form-select">
+                <option value="">Toutes les catégories</option>
+                {% for categorie in categories %}
+                    <option value="{{ categorie.id }}"
+                            {{ filters.category_id == categorie.id ? 'selected' : '' }}>
+                        {{ categorie.nom }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <input type="hidden" name="sort" value="{{ filters.sort }}">
+        <input type="hidden" name="direction" value="{{ filters.direction }}">
+        <div class="col-12 d-flex gap-2">
+            <button type="submit" class="btn btn-outline-primary">Appliquer les filtres</button>
+            <a href="/commandes" class="btn btn-link">Effacer les filtres</a>
+        </div>
     </form>
 
     <div class="card order-list-card">
@@ -29,11 +64,11 @@
             <table class="table table-hover align-middle order-list-table mb-0">
                 <thead>
                     <tr>
-                        <th>N°</th>
-                        <th>Date</th>
-                        <th>Client</th>
-                        <th>Statut</th>
-                        <th class="text-end">Total</th>
+                        <th><a href="{{ sortUrls.id }}">N°{% if filters.sort == 'id' %} {{ filters.direction == 'asc' ? '↑' : '↓' }}{% endif %}</a></th>
+                        <th><a href="{{ sortUrls.date }}">Date{% if filters.sort == 'date' %} {{ filters.direction == 'asc' ? '↑' : '↓' }}{% endif %}</a></th>
+                        <th><a href="{{ sortUrls.client }}">Client{% if filters.sort == 'client' %} {{ filters.direction == 'asc' ? '↑' : '↓' }}{% endif %}</a></th>
+                        <th><a href="{{ sortUrls.status }}">Statut{% if filters.sort == 'status' %} {{ filters.direction == 'asc' ? '↑' : '↓' }}{% endif %}</a></th>
+                        <th class="text-end"><a href="{{ sortUrls.total }}">Total{% if filters.sort == 'total' %} {{ filters.direction == 'asc' ? '↑' : '↓' }}{% endif %}</a></th>
                         <th class="text-end">Détail</th>
                         <th class="text-end">Modif</th>
                     </tr>
@@ -73,7 +108,7 @@
                         <tr>
                             <td colspan="7" class="order-empty-state">
                                 <strong>Aucune commande trouvée</strong>
-                                <span>Créez une commande ou modifiez votre recherche.</span>
+                                <span>Créez une commande ou modifiez les filtres.</span>
                             </td>
                         </tr>
                     {% endfor %}
@@ -85,11 +120,10 @@
     {% if totalPages is defined and totalPages > 1 %}
         <nav class="mt-4" aria-label="Pagination des commandes">
             <ul class="pagination justify-content-center">
-                {% for i in 1..totalPages %}
-                    <li class="page-item {{ page == i ? 'active' : '' }}">
-                        <a class="page-link"
-                           href="/commandes?page={{ i }}{% if search %}&search={{ search|url_encode }}{% endif %}">
-                            {{ i }}
+                {% for link in paginationUrls %}
+                    <li class="page-item {{ page == link.number ? 'active' : '' }}">
+                        <a class="page-link" href="{{ link.url }}" {% if page == link.number %}aria-current="page"{% endif %}>
+                            {{ link.number }}
                         </a>
                     </li>
                 {% endfor %}
@@ -97,4 +131,25 @@
         </nav>
     {% endif %}
 </section>
+
+<script nonce="{{ csp_nonce }}">
+(function () {
+    const form = document.getElementById('order-filters');
+    const search = document.getElementById('order-search');
+    let searchTimer;
+
+    search.addEventListener('input', function () {
+        window.clearTimeout(searchTimer);
+        searchTimer = window.setTimeout(function () {
+            form.requestSubmit();
+        }, 300);
+    });
+
+    form.querySelectorAll('select, input[type="date"]').forEach(function (field) {
+        field.addEventListener('change', function () {
+            form.requestSubmit();
+        });
+    });
+})();
+</script>
 {% endblock %}
