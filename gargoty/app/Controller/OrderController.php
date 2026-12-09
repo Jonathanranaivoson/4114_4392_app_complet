@@ -14,6 +14,10 @@ use RuntimeException;
 
 class OrderController
 {
+    private const PAGE_SIZE = 10;
+
+    private const SORT_FIELDS = ['id', 'date', 'client', 'status', 'total'];
+
     private Engine $app;
     private SimplePdo $db;
     private Session $session;
@@ -42,21 +46,161 @@ class OrderController
     {
         $this->requireStaff();
 
-        $page = max(1, (int) ($this->app->request()->query['page'] ?? 1));
-        $limit = 10;
-        $offset = ($page - 1) * $limit;
-        $search = trim((string) ($this->app->request()->query['search'] ?? ''));
+        $filters = $this->readListFilters();
+        $pageValue = $this->readQueryValue('page');
+        $page = $pageValue === '' ? 1 : filter_var($pageValue, FILTER_VALIDATE_INT);
 
-        $total = $this->orders->countWithClient($search);
-        $totalPages = (int) ceil($total / $limit);
-        $commandes = $this->orders->findPageWithClient($limit, $offset, $search);
+        if ($filters === null || $page === false || $page < 1 || $page > intdiv(PHP_INT_MAX, self::PAGE_SIZE)) {
+            $this->app->halt(400, 'Les paramètres de recherche ou de pagination sont invalides.');
+            return;
+        }
+
+        $total = $this->orders->countFiltered($filters);
+        $totalPages = (int) ceil($total / self::PAGE_SIZE);
+        $page = $totalPages > 0 ? min($page, $totalPages) : 1;
+        $offset = ($page - 1) * self::PAGE_SIZE;
+        $commandes = $this->orders->findPageFiltered(self::PAGE_SIZE, $offset, $filters);
+
+        $queryParameters = [
+            'search' => $filters['search'],
+            'status' => $filters['status'],
+            'date_from' => $filters['date_from'],
+            'date_to' => $filters['date_to'],
+            'category_id' => $filters['category_id'],
+            'sort' => $filters['sort'],
+            'direction' => $filters['direction'],
+        ];
+        $queryParameters = array_filter(
+            $queryParameters,
+            static fn (string|int $value): bool => $value !== '' && $value !== 0
+        );
+
+        $sortUrls = [];
+        foreach (self::SORT_FIELDS as $field) {
+            $sortParameters = $queryParameters;
+            $sortParameters['sort'] = $field;
+            $sortParameters['direction'] = (
+                $filters['sort'] === $field && $filters['direction'] === 'asc'
+            ) ? 'desc' : 'asc';
+            $sortUrls[$field] = '/commandes?' . http_build_query($sortParameters);
+        }
+
+        $paginationUrls = [];
+        for ($number = 1; $number <= $totalPages; $number++) {
+            $pageParameters = $queryParameters;
+            $pageParameters['page'] = $number;
+            $paginationUrls[] = [
+                'number' => $number,
+                'url' => '/commandes?' . http_build_query($pageParameters),
+            ];
+        }
 
         $this->app->render('orders/index.twig', [
             'commandes' => $commandes,
             'page' => $page,
             'totalPages' => $totalPages,
-            'search' => $search,
+            'filters' => $filters,
+            'categories' => $this->products->findAllCategories(),
+            'sortUrls' => $sortUrls,
+            'paginationUrls' => $paginationUrls,
         ]);
+    }
+
+    /**
+     * @return array{
+     *     search:string,
+     *     status:string,
+     *     date_from:string,
+     *     date_to:string,
+     *     category_id:int,
+     *     sort:string,
+     *     direction:string
+     * }|null
+     */
+    private function readListFilters(): ?array
+    {
+        $search = $this->readQueryValue('search');
+        $status = $this->readQueryValue('status');
+        $dateFrom = $this->readQueryValue('date_from');
+        $dateTo = $this->readQueryValue('date_to');
+        $categoryValue = $this->readQueryValue('category_id');
+        $sort = $this->readQueryValue('sort');
+        $direction = $this->readQueryValue('direction');
+
+        if (
+            $search === null
+            || $status === null
+            || $dateFrom === null
+            || $dateTo === null
+            || $categoryValue === null
+            || $sort === null
+            || $direction === null
+        ) {
+            return null;
+        }
+
+        $sort = $sort === '' ? 'date' : $sort;
+        $direction = $direction === '' ? 'desc' : strtolower($direction);
+        if (
+            strlen($search) > 150
+            || ($status !== '' && !array_key_exists($status, OrderStatus::LABELS))
+            || !in_array($sort, self::SORT_FIELDS, true)
+            || !in_array($direction, ['asc', 'desc'], true)
+            || !$this->isValidDateFilter($dateFrom)
+            || !$this->isValidDateFilter($dateTo)
+        ) {
+            return null;
+        }
+
+        if ($dateFrom !== '' && $dateTo !== '' && $dateFrom > $dateTo) {
+            return null;
+        }
+
+        $categoryId = 0;
+        if ($categoryValue !== '') {
+            $parsedCategoryId = filter_var($categoryValue, FILTER_VALIDATE_INT);
+            if (
+                $parsedCategoryId === false
+                || $parsedCategoryId < 1
+                || !$this->products->categoryExists($parsedCategoryId)
+            ) {
+                return null;
+            }
+            $categoryId = $parsedCategoryId;
+        }
+
+        return [
+            'search' => $search,
+            'status' => $status,
+            'date_from' => $dateFrom,
+            'date_to' => $dateTo,
+            'category_id' => $categoryId,
+            'sort' => $sort,
+            'direction' => $direction,
+        ];
+    }
+
+    private function readQueryValue(string $key): ?string
+    {
+        $value = $this->app->request()->query[$key] ?? '';
+        if (!is_string($value) && !is_int($value)) {
+            return null;
+        }
+
+        return trim((string) $value);
+    }
+
+    private function isValidDateFilter(string $date): bool
+    {
+        if ($date === '') {
+            return true;
+        }
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1) {
+            return false;
+        }
+
+        [$year, $month, $day] = array_map('intval', explode('-', $date));
+        return checkdate($month, $day, $year);
     }
 
     public function show(string $id): void
