@@ -33,13 +33,13 @@ class OrderControllerTest extends TestCase
         $this->assertSame(2500.0, (float) $order->getData()['total']);
 
         $line = $db->fetchRow(
-            'SELECT order_id, product_id, quantity, unit_price FROM order_lines WHERE order_id = ?',
+            'SELECT order_id, product_id, quantity, prix_unitaire FROM order_lines WHERE order_id = ?',
             [1]
         );
         self::assertNotNull($line);
         $lineData = $line->getData();
         $this->assertSame(2, (int) $lineData['quantity']);
-        $this->assertSame(1250.0, (float) $lineData['unit_price']);
+        $this->assertSame(1250.0, (float) $lineData['prix_unitaire']);
 
         $product = $db->fetchRow('SELECT stock FROM products WHERE id = ?', [1]);
         self::assertNotNull($product);
@@ -114,7 +114,7 @@ class OrderControllerTest extends TestCase
                 order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
                 product_id INTEGER NOT NULL REFERENCES products(id),
                 quantity INTEGER NOT NULL CHECK(quantity > 0),
-                unit_price DECIMAL(10, 2) NOT NULL
+                prix_unitaire DECIMAL(10, 2) NOT NULL
             )'
         );
         $db->exec("INSERT INTO clients (id, nom, telephone) VALUES (1, 'Client test', '0340000000')");

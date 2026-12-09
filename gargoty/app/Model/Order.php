@@ -85,9 +85,9 @@ class Order extends ActiveRecord
     public function findLines(int $orderId): array
     {
         return $this->db->fetchAll(
-            'SELECT ol.id, ol.quantity AS quantite, ol.unit_price AS prix_unitaire,
+            'SELECT ol.id, ol.quantity AS quantite, ol.prix_unitaire AS prix_unitaire,
                     p.nom AS produit_nom,
-                    (ol.quantity * ol.unit_price) AS sous_total
+                    (ol.quantity * ol.prix_unitaire) AS sous_total
              FROM order_lines ol
              INNER JOIN products p ON p.id = ol.product_id
              WHERE ol.order_id = ?
@@ -113,7 +113,7 @@ class Order extends ActiveRecord
 
             foreach ($lines as $l) {
                 $this->db->runQuery(
-                    'INSERT INTO order_lines (order_id, product_id, quantity, unit_price)
+                    'INSERT INTO order_lines (order_id, product_id, quantity, prix_unitaire)
                      VALUES (?, ?, ?, ?)',
                     [$orderId, $l['product_id'], $l['quantite'], $l['prix_unitaire']]
                 );
