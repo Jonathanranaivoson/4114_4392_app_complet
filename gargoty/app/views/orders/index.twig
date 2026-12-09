@@ -26,7 +26,6 @@
 
     <div class="card order-list-card">
         <div class="table-responsive">
-       
             <table class="table table-hover align-middle order-list-table mb-0">
                 <thead>
                     <tr>
@@ -37,7 +36,6 @@
                         <th class="text-end">Total</th>
                         <th class="text-end">Détail</th>
                         <th class="text-end">Modif</th>
-
                     </tr>
                 </thead>
                 <tbody>
@@ -55,23 +53,25 @@
                                     <span class="badge bg-success">Livrée</span>
                                 {% elseif commande.statut == 'annulee' %}
                                     <span class="badge bg-danger">Annulée</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ commande.statut }}</span>
                                 {% endif %}
                             </td>
                             <td class="text-end text-nowrap">{{ commande.total|number_format(0, ',', ' ') }} Ar</td>
                             <td class="text-end">
                                 <a href="/commandes/{{ commande.id }}" class="btn btn-sm btn-outline-primary">Voir</a>
                             </td>
-                        <td class="text-end">
-                        {% if session.get('user_role') == 'gestionnaire' and commande.statut == 'brouillon' %}
-                            <a href="/commandes/{{ commande.id }}/modifier" class="btn btn-sm btn-warning">Modifier</a>
-                        {% else %}
-                            <span class="text-muted">—</span>
-                        {% endif %}
-                        </td>
+                            <td class="text-end">
+                                {% if session.get('user_role') == 'gestionnaire' and commande.statut == 'brouillon' %}
+                                    <a href="/commandes/{{ commande.id }}/modifier" class="btn btn-sm btn-warning">Modifier</a>
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
                         </tr>
                     {% else %}
                         <tr>
-                            <td colspan="6" class="order-empty-state">
+                            <td colspan="7" class="order-empty-state">
                                 <strong>Aucune commande trouvée</strong>
                                 <span>Créez une commande ou modifiez votre recherche.</span>
                             </td>

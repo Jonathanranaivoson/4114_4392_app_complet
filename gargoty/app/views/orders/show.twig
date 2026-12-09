@@ -13,6 +13,13 @@
         <a href="/commandes" class="btn btn-outline-secondary">Retour aux commandes</a>
     </div>
 
+    {% if flash_success %}
+        <div class="alert alert-success" role="alert">{{ flash_success }}</div>
+    {% endif %}
+    {% if flash_error %}
+        <div class="alert alert-danger" role="alert">{{ flash_error }}</div>
+    {% endif %}
+
     <div class="order-summary-grid">
         <article class="card order-summary-card">
             <span class="order-summary-label">Client</span>
@@ -46,9 +53,7 @@
     {% if session.get('user_role') == 'gestionnaire' %}
         <div class="order-actions mb-3 d-flex gap-2 flex-wrap">
             {% if commande.statut == 'brouillon' %}
-                <a href="/commandes/{{ commande.id }}/modifier" class="btn btn-warning">
-                    Modifier
-                </a>
+                <a href="/commandes/{{ commande.id }}/modifier" class="btn btn-warning">Modifier</a>
                 <form method="post" action="/commandes/{{ commande.id }}/valider" class="d-inline"
                       onsubmit="return confirm('Valider cette commande ? Le stock sera réservé.');">
                     <button type="submit" class="btn btn-primary">Valider</button>
