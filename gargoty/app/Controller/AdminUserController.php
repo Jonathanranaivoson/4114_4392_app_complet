@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Model\User;
 use flight\database\SimplePdo;
 use flight\Engine;
 use flight\Session;
@@ -11,24 +12,20 @@ use flight\Session;
 class AdminUserController
 {
     private Engine $app;
-    private SimplePdo $db;
     private Session $session;
+    private User $users;
 
     public function __construct(Engine $app, SimplePdo $db, Session $session)
     {
         $this->app = $app;
-        $this->db = $db;
         $this->session = $session;
+        $this->users = new User($db);
     }
 
     public function index(): void
     {
-        $users = $this->db->fetchAll(
-            'SELECT id, nom, email, role, created_at FROM users ORDER BY nom ASC, id ASC'
-        );
-
         $this->app->render('admin/users/index', [
-            'users' => $users,
+            'users' => $this->users->findAllForAdmin(),
             'roles' => ['utilisateur', 'gestionnaire', 'administrateur'],
             'currentUserId' => (int) $this->session->get('user_id'),
             'titre_page' => 'Gestion des comptes'
@@ -47,17 +44,13 @@ class AdminUserController
             return;
         }
 
-        $users = $this->db->fetchAll(
-            'SELECT id, role FROM users WHERE id = ?',
-            [$userId]
-        );
-
-        if ($users === []) {
+        $user = $this->users->findRoleById($userId);
+        if ($user === null) {
             $this->app->halt(404, 'Ce compte n’existe pas.');
             return;
         }
 
-        $currentRole = (string) $users[0]['role'];
+        $currentRole = (string) $user['role'];
         $currentUserId = (int) $this->session->get('user_id');
 
         if ($userId === $currentUserId && $requestedRole !== $currentRole) {
@@ -67,22 +60,26 @@ class AdminUserController
         }
 
         if ($currentRole === 'administrateur' && $requestedRole !== 'administrateur') {
-            $adminIds = $this->db->fetchColumn(
-                'SELECT id FROM users WHERE role = ?',
-                ['administrateur']
-            );
-
-            if (count($adminIds) <= 1) {
+            if ($this->users->countAdmins() <= 1) {
                 $this->session->set('flash_error', 'Impossible de rétrograder le dernier administrateur.');
                 $this->app->redirect('/admin/users');
                 return;
             }
         }
 
-        $statement = $this->db->prepare('UPDATE users SET role = ? WHERE id = ?');
-        $statement->execute([$requestedRole, $userId]);
+        $this->users->updateRole($userId, $requestedRole);
 
         $this->session->set('flash_success', 'Le rôle du compte a été mis à jour.');
         $this->app->redirect('/admin/users');
+    }
+
+    public function dashboard(): void
+    {
+        $this->app->render('admin/dashboard/dashboard.twig', [
+            'totalUsers' => $this->users->countAll(),
+            'byRole'     => $this->users->countByRole(),
+            'recent'     => $this->users->findRecent(),
+            'adminCount' => $this->users->countAdmins(),
+        ]);
     }
 }

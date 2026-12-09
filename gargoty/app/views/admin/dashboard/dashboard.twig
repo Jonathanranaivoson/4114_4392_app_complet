@@ -1,0 +1,61 @@
+{% extends 'layout.twig' %}
+
+{% block body %}
+<h1>Tableau de bord — Administration</h1>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <article class="card order-summary-card">
+            <span class="order-summary-label">Comptes employés</span>
+            <strong class="fs-3">{{ totalUsers }}</strong>
+        </article>
+    </div>
+    <div class="col-md-4">
+        <article class="card order-summary-card">
+            <span class="order-summary-label">Administrateurs</span>
+            <strong class="fs-3">{{ adminCount }}</strong>
+            <small class="text-muted">Le dernier ne peut pas être rétrogradé</small>
+        </article>
+    </div>
+    <div class="col-md-4">
+        <article class="card order-summary-card">
+            <span class="order-summary-label">Gestion des comptes</span>
+            <a href="/admin/users" class="btn btn-primary btn-sm mt-2">Ouvrir</a>
+        </article>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-body">
+        <h2 class="h5">Répartition par rôle</h2>
+        <ul class="list-unstyled mb-0">
+            {% for row in byRole %}
+                <li>{{ row.role }} : <strong>{{ row.total }}</strong></li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-body">
+        <h2 class="h5">Derniers comptes créés</h2>
+        <table class="table mb-0">
+            <thead>
+                <tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Créé le</th></tr>
+            </thead>
+            <tbody>
+                {% for u in recent %}
+                    <tr>
+                        <td>{{ u.nom }}</td>
+                        <td>{{ u.email }}</td>
+                        <td>{{ u.role }}</td>
+                        <td>{{ u.created_at|date('d/m/Y H:i') }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="4">Aucun compte.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

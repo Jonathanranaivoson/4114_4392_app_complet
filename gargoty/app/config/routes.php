@@ -11,6 +11,7 @@
 use App\Controller\HomeController;
 use App\Controller\PostController;
 use App\Controller\AuthController;
+use App\Controller\DashboardController;
 use App\Controller\AdminUserController;
 use App\Middleware\AdminMiddleware;
 use App\Middleware\AuthMiddleware;
@@ -45,9 +46,8 @@ $router->group('', function (Router $router) use ($config) {
             $router->post('/@id:[0-9]+/role', [AdminUserController::class, 'updateRole']);
         }, [AdminMiddleware::class]);
 
-        $router->group('/dashboard', function (Router $router) {
-            $router->get('', [AuthController::class, 'dashboard']);
-        }, [AuthMiddleware::class]);
+        $router->get('/dashboard', [DashboardController::class, 'index'])
+            ->addMiddleware(AuthMiddleware::class);
 
         $router->get('/posts', [PostController::class, 'index']);
         $router->get('/posts/@id:[0-9]+', [PostController::class, 'show']);
@@ -126,4 +126,7 @@ $router->group('', function (Router $router) use ($config) {
         ->addMiddleware(ManagerMiddleware::class);
 
 
+    $router->group('/admin', function (Router $router) {
+        $router->get('/dashboard', [AdminUserController::class, 'dashboard']);
+    }, [AuthMiddleware::class, AdminMiddleware::class]);                        
 }, [SecurityHeadersMiddleware::class]);

@@ -150,7 +150,7 @@ On ne peut pas supprimer un client référencé par une commande ni un produit r
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | — | — |
+| Commandes du jour | [x] | 09/12/2026 | ETU004114 |
 | Chiffre d'affaires | [ ] | — | — |
 | Commandes en attente | [ ] | — | — |
 | Choix de la période | [ ] | — | — |

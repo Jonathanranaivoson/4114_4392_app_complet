@@ -1,8 +1,16 @@
 {% extends 'layout.twig' %}
 
-{% block title %}Tableau de bord{% endblock %}
-
 {% block body %}
-<h1>Bienvenue, {{ nom }} !</h1>
-<p>Votre rôle : {{ role }}</p>
+<h1>Tableau de bord</h1>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <article class="card order-summary-card">
+            <span class="order-summary-label">Commandes du jour</span>
+            <strong class="fs-3">{{ ordersToday }}</strong>
+            <small class="text-muted">Commandes validées ou livrées aujourd’hui</small>
+        </article>
+    </div>
+</div>
+
 {% endblock %}

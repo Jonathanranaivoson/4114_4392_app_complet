@@ -92,6 +92,7 @@ L’accès de l’administrateur aux clients et aux produits n’est pas accord�
 - Liste paginée (10 par page) : numéro, date, client, statut, total.
 - Recherche par nom de client.
 - Détail : client, téléphone, statut, total, lignes avec produit, quantité, prix unitaire, sous-total.
+- Le tableau de bord compte les commandes créées aujourd'hui dont le statut est `validee` ou `livree`. Les brouillons et les commandes annulées ne sont pas comptés.
 - Erreur 404 si la commande n'existe pas.
 - Droits : utilisateur et gestionnaire.
 

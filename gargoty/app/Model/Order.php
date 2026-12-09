@@ -43,6 +43,26 @@ class Order extends ActiveRecord
         return $this->countFiltered($filters);
     }
 
+    public function countEngagedOnDate(string $date): int
+    {
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1) {
+            throw new RuntimeException('La date fournie est invalide.');
+        }
+
+        [$year, $month, $day] = array_map('intval', explode('-', $date));
+        if (!checkdate($month, $day, $year)) {
+            throw new RuntimeException('La date fournie est invalide.');
+        }
+
+        return (int) $this->db->fetchField(
+            "SELECT COUNT(*)
+             FROM orders
+             WHERE date(date_commande, 'localtime') = ?
+               AND statut IN (?, ?)",
+            [$date, OrderStatus::VALIDEE, OrderStatus::LIVREE]
+        );
+    }
+
     /**
      * @param array{
      *     search:string,

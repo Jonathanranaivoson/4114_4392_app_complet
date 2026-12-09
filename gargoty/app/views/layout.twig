@@ -19,7 +19,11 @@
         {% endif %}
         {% if session.get('user_id') %}
     <nav>
+        {% if session.get('user_role') == 'utilisateur' or session.get('user_role') == 'gestionnaire' %}
         <a href="/dashboard">Tableau de bord</a> | 
+        {% else %}
+        <a href="/admin/dashboard">Tableau de bord</a> | 
+        {% endif %}
         {% if session.get('user_role') == 'utilisateur' or session.get('user_role') == 'gestionnaire' %}
             <a href="/produits">Liste produit</a> |
         {% endif %}

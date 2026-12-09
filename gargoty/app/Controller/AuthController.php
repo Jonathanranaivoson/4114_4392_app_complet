@@ -29,14 +29,6 @@ class AuthController
         $this->app->render('register');
     }
 
-    public function dashboard(): void
-    {
-        $this->app->render('dashboard', [
-            'nom' => $this->session->get('user_nom'),
-            'role' => $this->session->get('user_role'),
-        ]);
-    }
-
     public function login(): void
     {
         $data = $this->app->request()->data;
@@ -49,10 +41,23 @@ class AuthController
             $this->session->set('user_id', $user->id);
             $this->session->set('user_role', $user->role);
             $this->session->set('user_nom', $user->nom);
-            $this->app->redirect('/dashboard');
-        } else {
-            $this->app->render('login', ['error' => 'Email ou mot de passe incorrect.']);
+
+            if ($user->role === 'administrateur') {
+                $this->app->redirect('/admin/dashboard');
+            } elseif (in_array($user->role, ['utilisateur', 'gestionnaire'], true)) {
+                $this->app->redirect('/dashboard');
+            } else {
+                $this->session->clear();
+                $this->app->render('login', [
+                    'error' => 'Le rôle de ce compte n’est pas reconnu.',
+                ]);
+            }
+            return;
         }
+
+        $this->app->render('login', [
+            'error' => 'Email ou mot de passe incorrect.',
+        ]);
     }
 
     public function register(): void
