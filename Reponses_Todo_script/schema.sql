@@ -17,12 +17,14 @@ CREATE TABLE IF NOT EXISTS clients (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE IF NOT EXISTS plats (
+CREATE TABLE IF NOT EXISTS products (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom VARCHAR(100) NOT NULL,
     description TEXT,
-    prix DECIMAL(10,2) NOT NULL,
-    categorie VARCHAR(50) 
+    prix DECIMAL(10,2) NOT NULL CHECK(prix >= 0), 
+    stock INTEGER NOT NULL DEFAULT 0 CHECK(stock >= 0), 
+    categorie_id INTEGER NOT NULL,
+    FOREIGN KEY (categorie_id) REFERENCES categories(id) ON DELETE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS commandes (
@@ -37,10 +39,14 @@ CREATE TABLE IF NOT EXISTS commandes (
 CREATE TABLE IF NOT EXISTS lignes_commande (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     commande_id INTEGER NOT NULL,
-    plat_id INTEGER NOT NULL,
+    product_id INTEGER NOT NULL, -- On remplace plat_id par product_id
     quantite INTEGER NOT NULL CHECK(quantite > 0),
     prix_unitaire DECIMAL(10,2) NOT NULL,
     FOREIGN KEY (commande_id) REFERENCES commandes(id) ON DELETE CASCADE,
-    FOREIGN KEY (plat_id) REFERENCES plats(id) ON DELETE RESTRICT
+    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE RESTRICT
 );
 
+CREATE TABLE IF NOT EXISTS categories (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom VARCHAR(50) NOT NULL UNIQUE
+);
