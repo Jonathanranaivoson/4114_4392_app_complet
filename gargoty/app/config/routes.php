@@ -88,5 +88,8 @@ $router->group('', function (Router $router) use ($config) {
 
 
     $router->get('/produits', [ProductController::class, 'index'])
-       ->addMiddleware(AuthMiddleware::class);    
+       ->addMiddleware(AuthMiddleware::class);  
+       
+    $router->get('/produits/@id', [ProductController::class, 'show'])
+       ->addMiddleware(AuthMiddleware::class);
 }, [SecurityHeadersMiddleware::class]);

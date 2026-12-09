@@ -24,6 +24,9 @@
                     <td>{{ produit.categorie_nom }}</td>
                     <td>{{ produit.prix }} Ar</td>
                     <td>{{ produit.stock }}</td>
+                    <td>
+                        <a href="/produits/{{ produit.id }}" class="btn btn-sm btn-info">Voir</a>
+                    </td>
                 </tr>
             {% else %}
                 <tr>

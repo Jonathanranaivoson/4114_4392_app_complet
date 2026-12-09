@@ -5,6 +5,7 @@ namespace App\Model;
 
 use flight\ActiveRecord;
 use flight\database\SimplePdo;
+use flight\util\Collection;
 
 /**
  * @property int $id
@@ -13,11 +14,52 @@ use flight\database\SimplePdo;
  * @property float $prix
  * @property int $stock
  * @property int $categorie_id
+ * @property string $categorie_nom
  */
 class Product extends ActiveRecord
 {
+    private SimplePdo $db;
+
     public function __construct(SimplePdo $databaseConnection)
     {
+        $this->db = $databaseConnection;
         parent::__construct($databaseConnection, 'products');
     }
-}
+
+    public function countWithCategory(): int
+    {
+        return (int) $this->db->fetchField(
+            'SELECT COUNT(*)
+             FROM products p
+             INNER JOIN categories c ON c.id = p.categorie_id'
+        );
+    }
+
+    /**
+     * @return array<int, Collection|array<string, mixed>>
+     */
+    public function findPageWithCategory(int $limit, int $offset): array
+    {
+        return $this->db->fetchAll(
+            'SELECT p.id, p.nom, p.description, p.prix, p.stock,
+                    c.nom AS categorie_nom
+             FROM products p
+             INNER JOIN categories c ON c.id = p.categorie_id
+             ORDER BY c.nom ASC, p.nom ASC
+             LIMIT ? OFFSET ?',
+            [$limit, $offset]
+        );
+    }
+
+    public function findWithCategory(int $id): ?Collection
+    {
+        return $this->db->fetchRow(
+            'SELECT p.id, p.nom, p.description, p.prix, p.stock,
+                    p.categorie_id, c.nom AS categorie_nom
+             FROM products p
+             INNER JOIN categories c ON c.id = p.categorie_id
+             WHERE p.id = ?',
+            [$id]
+        );
+    }
+}   
