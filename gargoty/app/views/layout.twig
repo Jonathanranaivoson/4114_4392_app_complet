@@ -26,6 +26,9 @@
         {% if session.get('user_role') == 'utilisateur' or session.get('user_role') == 'gestionnaire' %}
             <a href="/clients">Clients</a> |
         {% endif %}
+        {% if session.get('user_role') == 'utilisateur' or session.get('user_role') == 'gestionnaire' %}
+            <a href="/commandes">Liste des commandes</a> |
+        {% endif %}
         {% if session.get('user_role') == 'administrateur' %}
             <a href="/admin/users">Comptes</a> |
         {% endif %}

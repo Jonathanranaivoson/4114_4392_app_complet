@@ -70,7 +70,7 @@ Pour l'instant on a une table `plats` avec un prix et une catégorie en texte, p
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 08/12/2026 | ETU 4114 (schéma SQL seulement) |
-| Création d'une commande avec plusieurs lignes | [ ] | — | — |
+| Création d'une commande avec plusieurs lignes | [x] | 09/12/2026 | ETU004114 |
 | Prix unitaire copié dans la ligne (`unit_price`) | [ ] | — | — |
 | Total de la commande recalculé à chaque modification des lignes | [ ] | — | — |
 | Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | — | — |

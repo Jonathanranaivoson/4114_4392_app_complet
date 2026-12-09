@@ -80,4 +80,20 @@ class Product extends ActiveRecord
             [$id]
         ) > 0;
     }
+
+            public function findById(int $id): ?\flight\util\Collection
+        {
+            return $this->db->fetchRow(
+                'SELECT id, nom, prix, stock FROM products WHERE id = ?',
+                [$id]
+            );
+        }
+
+        public function decrementStock(int $id, int $qte): void
+        {
+            $this->db->runQuery(
+                'UPDATE products SET stock = stock - ? WHERE id = ? AND stock >= ?',
+                [$qte, $id, $qte]
+            );
+        }
 }

@@ -12,11 +12,11 @@ use Tracy\Debugger;
  */
 class SecurityHeadersMiddleware
 {
-    /** @var Engine<object> */
+    /** @var Engine */
     private $app;
 
     /**
-     * @param Engine<object> $app
+     * @param Engine $app
      */
     public function __construct(Engine $app)
     {
@@ -31,9 +31,9 @@ class SecurityHeadersMiddleware
         $nonce = (string) $this->app->get('csp_nonce');
 
         // Tracy debug bar injects inline CSS in development
-        $styleSrc = "'self' 'nonce-{$nonce}'";
+        $styleSrc = "'self' 'nonce-{$nonce}' https://cdn.jsdelivr.net";
         if (class_exists(Debugger::class) && Debugger::$showBar === true) {
-            $styleSrc = "'self' 'unsafe-inline'";
+            $styleSrc = "'self' 'unsafe-inline' https://cdn.jsdelivr.net";
         }
 
         $csp = "default-src 'self'; "

@@ -1,0 +1,144 @@
+{% extends 'layout.twig' %}
+
+{% block body %}
+<section class="order-page">
+    <div class="order-page-heading">
+        <div>
+            <p class="order-eyebrow">Ventes</p>
+            <h1>Nouvelle commande</h1>
+            <p class="order-intro">Choisissez un client et ajoutez les produits souhaités.</p>
+        </div>
+        <a href="/commandes" class="btn btn-outline-secondary">Retour aux commandes</a>
+    </div>
+
+    {% if errors.lines %}<div class="alert alert-danger" role="alert">{{ errors.lines }}</div>{% endif %}
+
+<form method="post" action="/commandes/creer" class="card order-form" id="order-form">
+    <div class="mb-4">
+        <label for="client_id" class="form-label">Client *</label>
+        <select id="client_id" name="client_id"
+                class="form-select {{ errors.client_id ? 'is-invalid' : '' }}" required>
+            <option value="">-- Choisir un client --</option>
+            {% for c in clients %}
+                <option value="{{ c.id }}" {{ old.client_id == c.id ? 'selected' : '' }}>
+                    {{ c.nom }}
+                </option>
+            {% endfor %}
+        </select>
+        {% if errors.client_id %}<div class="invalid-feedback">{{ errors.client_id }}</div>{% endif %}
+    </div>
+
+    <div class="order-lines-heading">
+        <div>
+            <h2>Lignes de commande</h2>
+            <p>Le prix est repris du catalogue. Le stock est vérifié lors de l’enregistrement.</p>
+        </div>
+        <button type="button" class="btn btn-outline-primary" id="add-line">+ Ajouter un produit</button>
+    </div>
+
+    <div class="table-responsive order-lines-table-wrap">
+        <table class="table align-middle order-lines-table" id="lines-table">
+            <thead>
+                <tr>
+                    <th>Produit</th>
+                    <th class="quantity-column">Quantité</th>
+                    <th class="price-column">Sous-total</th>
+                    <th class="remove-column"><span class="visually-hidden">Action</span></th>
+                </tr>
+            </thead>
+            <tbody id="lines-body">
+                {% set oldLines = old.lines ?? [{}] %}
+                {% for i, line in oldLines %}
+                    <tr class="line-row">
+                        <td>
+                            <select name="lines[{{ i }}][product_id]" class="form-select product-select" required>
+                                <option value="">-- Choisir un produit --</option>
+                                {% for p in produits %}
+                                    <option value="{{ p.id }}" data-prix="{{ p.prix }}"
+                                            {{ line.product_id == p.id ? 'selected' : '' }}>
+                                        {{ p.nom }} (stock : {{ p.stock }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            {% if errors['lines.' ~ i ~ '.product_id'] %}
+                                <div class="text-danger small mt-1">{{ errors['lines.' ~ i ~ '.product_id'] }}</div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <input type="number" min="1" name="lines[{{ i }}][quantite]"
+                                   class="form-control line-qte" value="{{ line.quantite ?? 1 }}" required>
+                            {% if errors['lines.' ~ i ~ '.quantite'] %}
+                                <div class="text-danger small mt-1">{{ errors['lines.' ~ i ~ '.quantite'] }}</div>
+                            {% endif %}
+                        </td>
+                        <td class="line-prix">0 Ar</td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-outline-danger remove-line"
+                                    aria-label="Retirer ce produit">×</button>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="order-form-footer">
+        <p class="order-total">Total estimé <strong id="total">0 Ar</strong></p>
+        <div class="order-form-actions">
+            <a href="/commandes" class="btn btn-outline-secondary">Annuler</a>
+            <button type="submit" class="btn btn-primary">Enregistrer la commande</button>
+        </div>
+    </div>
+</form>
+</section>
+
+<script nonce="{{ csp_nonce }}">
+(function () {
+    const body = document.getElementById('lines-body');
+    let nextIndex = body.querySelectorAll('.line-row').length;
+
+    function recalc() {
+        let total = 0;
+        body.querySelectorAll('.line-row').forEach(row => {
+            const sel = row.querySelector('.product-select');
+            const qte = parseInt(row.querySelector('.line-qte').value || '0', 10);
+            const prix = parseFloat(sel.selectedOptions[0]?.dataset.prix || '0');
+            const sousTotal = (isNaN(qte) ? 0 : qte) * (isNaN(prix) ? 0 : prix);
+            row.querySelector('.line-prix').textContent = new Intl.NumberFormat('fr-FR').format(sousTotal) + ' Ar';
+            total += sousTotal;
+        });
+        document.getElementById('total').textContent = new Intl.NumberFormat('fr-FR').format(total) + ' Ar';
+    }
+
+    function bindRow(row) {
+        row.querySelector('.product-select').addEventListener('change', recalc);
+        row.querySelector('.line-qte').addEventListener('input', recalc);
+        row.querySelector('.remove-line').addEventListener('click', function () {
+            if (body.querySelectorAll('.line-row').length > 1) {
+                row.remove();
+                recalc();
+            }
+        });
+    }
+
+    document.getElementById('add-line').addEventListener('click', function () {
+        const first = body.querySelector('.line-row');
+        if (!first) return;
+        const clone = first.cloneNode(true);
+        clone.querySelectorAll('select, input').forEach(el => {
+            el.name = el.name.replace(/lines\[\d+\]/, 'lines[' + nextIndex + ']');
+            if (el.tagName === 'SELECT') el.selectedIndex = 0;
+            if (el.type === 'number') el.value = 1;
+        });
+        clone.querySelector('.line-prix').textContent = '0 Ar';
+        body.appendChild(clone);
+        bindRow(clone);
+        nextIndex++;
+        recalc();
+    });
+
+    body.querySelectorAll('.line-row').forEach(bindRow);
+    recalc();
+})();
+</script>
+{% endblock %}

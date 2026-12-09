@@ -71,3 +71,19 @@ L’accès de l’administrateur aux clients et aux produits n’est pas accord�
 - L’administration liste les comptes et permet de modifier leur rôle, avec interdiction d’auto-rétrogradation et protection du dernier administrateur.
 - La liste des produits avec leur catégorie est portée par `ProductController::index()` ; le modèle `Product` exécute la jointure avec `categories` ; la vue `products/index.twig` ne fait qu’afficher.
 - Les commandes, les filtres/recherches avancés et la validation HTTP des refus d’accès restent à réaliser.
+
+
+## Regle de gestion commandes et ligne de commandes :
+* Une commande possède un client (obligatoire, doit exister) et au moins une ligne.
+
+* Chaque ligne référence un produit existant et une quantité > 0.
+
+* Le prix unitaire est lu en base au moment de la création : on ne fait jamais confiance au prix envoyé par le formulaire.
+
+* Le total est calculé côté serveur : Σ(quantite × prix_unitaire).
+
+* Tout est exécuté dans une transaction : si une ligne échoue, la commande entière est annulée.
+
+* Le stock est décrémenté dans la même transaction. Si stock insuffisant → refus.
+
+* Droits : utilisateur et gestionnaire peuvent créer, l’administrateur et le visiteur non.

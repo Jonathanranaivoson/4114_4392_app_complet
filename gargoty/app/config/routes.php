@@ -18,6 +18,7 @@ use App\Middleware\ClientAccessMiddleware;
 use App\Middleware\ManagerMiddleware;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
+use App\Controller\OrderController;
 use flight\net\Router;
 use App\Controller\ProductController;
 
@@ -99,4 +100,14 @@ $router->group('', function (Router $router) use ($config) {
         ->addMiddleware(AuthMiddleware::class);
     $router->get('/produits/@id:[0-9]+', [ProductController::class, 'show'])
         ->addMiddleware(AuthMiddleware::class);
+    $router->get('/commandes/creer', [OrderController::class, 'create'])
+        ->addMiddleware(AuthMiddleware::class);
+    $router->post('/commandes/creer', [OrderController::class, 'store'])
+        ->addMiddleware(AuthMiddleware::class);
+    $router->get('/commandes', [OrderController::class, 'index'])
+        ->addMiddleware(AuthMiddleware::class);
+    $router->get('/commandes/@id:[0-9]+', [OrderController::class, 'show'])
+        ->addMiddleware(AuthMiddleware::class);
+
+
 }, [SecurityHeadersMiddleware::class]);
