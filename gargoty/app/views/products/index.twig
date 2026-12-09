@@ -3,9 +3,13 @@
 {% block body %}
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1>Liste des produits</h1>
+   
 </div>
 
 <div class="table-responsive">
+ {% if session.get('user_role') == 'gestionnaire' %}
+    <a href="/produits/creer" class="btn btn-primary">+ Nouveau produit</a>
+    {% endif %} 
     <table class="table table-striped table-hover">
         <thead>
             <tr>

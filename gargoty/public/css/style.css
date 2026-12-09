@@ -1,0 +1,84 @@
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: #f8f9fa;
+  color: #212529;
+}
+
+
+header {
+  background: #fff;
+  border-bottom: 1px solid #dee2e6;
+  padding: 1rem 1.5rem;
+}
+
+header p {
+  margin: 0 0 .5rem;
+  color: #6c757d;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  font-size: .95rem;
+}
+
+nav a {
+  color: #0d6efd;
+  text-decoration: none;
+}
+
+nav a:hover {
+  text-decoration: underline;
+}
+
+
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+
+main > form label {
+  display: block;
+  margin-bottom: .5rem;
+  font-weight: 500;
+}
+
+main > form input {
+  width: 100%;
+  max-width: 320px;
+  padding: .5rem .75rem;
+  border: 1px solid #ced4da;
+  border-radius: .375rem;
+  font: inherit;
+}
+
+main > form input:focus {
+  outline: none;
+  border-color: #86b7fe;
+  box-shadow: 0 0 0 .2rem rgba(13, 110, 253, .25);
+}
+
+main > form button {
+  margin-top: .75rem;
+  padding: .5rem 1rem;
+  background: #0d6efd;
+  color: #fff;
+  border: none;
+  border-radius: .375rem;
+  cursor: pointer;
+  font: inherit;
+}
+
+main > form button:hover {
+  background: #0b5ed7;
+}
+
+
+.error {
+  color: #dc3545;
+  font-weight: 500;
+}

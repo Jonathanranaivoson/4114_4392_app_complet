@@ -1,0 +1,45 @@
+<div class="mb-3">
+    <label for="nom" class="form-label">Nom *</label>
+    <input type="text" id="nom" name="nom"
+           class="form-control {{ errors.nom ? 'is-invalid' : '' }}"
+           value="{{ old.nom ?? (produit.nom ?? '') }}">
+    {% if errors.nom %}<div class="invalid-feedback">{{ errors.nom }}</div>{% endif %}
+</div>
+
+<div class="mb-3">
+    <label for="description" class="form-label">Description</label>
+    <textarea id="description" name="description" class="form-control">{{ old.description ?? (produit.description ?? '') }}</textarea>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label for="prix" class="form-label">Prix (Ar) *</label>
+        <input type="number" step="0.01" min="0" id="prix" name="prix"
+               class="form-control {{ errors.prix ? 'is-invalid' : '' }}"
+               value="{{ old.prix ?? (produit.prix ?? '') }}">
+        {% if errors.prix %}<div class="invalid-feedback">{{ errors.prix }}</div>{% endif %}
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <label for="stock" class="form-label">Stock *</label>
+        <input type="number" min="0" id="stock" name="stock"
+               class="form-control {{ errors.stock ? 'is-invalid' : '' }}"
+               value="{{ old.stock ?? (produit.stock ?? '') }}">
+        {% if errors.stock %}<div class="invalid-feedback">{{ errors.stock }}</div>{% endif %}
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <label for="categorie_id" class="form-label">Catégorie *</label>
+        {% set selectedId = old.categorie_id ?? (produit.categorie_id ?? null) %}
+        <select id="categorie_id" name="categorie_id"
+                class="form-select {{ errors.categorie_id ? 'is-invalid' : '' }}">
+            <option value="">-- Choisir --</option>
+            {% for cat in categories %}
+                <option value="{{ cat.id }}" {{ selectedId == cat.id ? 'selected' : '' }}>
+                    {{ cat.nom }}
+                </option>
+            {% endfor %}
+        </select>
+        {% if errors.categorie_id %}<div class="invalid-feedback">{{ errors.categorie_id }}</div>{% endif %}
+    </div>
+</div>

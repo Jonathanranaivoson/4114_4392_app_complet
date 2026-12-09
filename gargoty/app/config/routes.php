@@ -88,8 +88,15 @@ $router->group('', function (Router $router) use ($config) {
 
 
     $router->get('/produits', [ProductController::class, 'index'])
-       ->addMiddleware(AuthMiddleware::class);  
-       
-    $router->get('/produits/@id', [ProductController::class, 'show'])
-       ->addMiddleware(AuthMiddleware::class);
+        ->addMiddleware(AuthMiddleware::class);
+    $router->get('/produits/creer', [ProductController::class, 'create'])
+        ->addMiddleware(AuthMiddleware::class);
+    $router->post('/produits/creer', [ProductController::class, 'store'])
+        ->addMiddleware(AuthMiddleware::class);
+    $router->get('/produits/@id/modifier', [ProductController::class, 'edit'])
+        ->addMiddleware(AuthMiddleware::class);
+    $router->post('/produits/@id/modifier', [ProductController::class, 'update'])
+        ->addMiddleware(AuthMiddleware::class);
+    $router->get('/produits/@id:[0-9]+', [ProductController::class, 'show'])
+        ->addMiddleware(AuthMiddleware::class);
 }, [SecurityHeadersMiddleware::class]);

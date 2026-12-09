@@ -1,0 +1,13 @@
+{% extends 'layout.twig' %}
+
+{% block body %}
+<h1>Nouveau produit</h1>
+
+<form method="post" action="/produits/creer" class="card p-4 mt-3">
+    {% include 'products/form.twig' %}
+    <div class="mt-3">
+        <a href="/produits" class="btn btn-secondary">Annuler</a>
+        <button type="submit" class="btn btn-success">Enregistrer</button>
+    </div>
+</form>
+{% endblock %}

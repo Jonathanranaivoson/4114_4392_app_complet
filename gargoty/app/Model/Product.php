@@ -62,4 +62,22 @@ class Product extends ActiveRecord
             [$id]
         );
     }
-}   
+
+    /**
+     * @return array<int, Collection|array<string, mixed>>
+     */
+    public function findAllCategories(): array
+    {
+        return $this->db->fetchAll(
+            'SELECT id, nom FROM categories ORDER BY nom ASC'
+        );
+    }
+
+    public function categoryExists(int $id): bool
+    {
+        return (int) $this->db->fetchField(
+            'SELECT COUNT(*) FROM categories WHERE id = ?',
+            [$id]
+        ) > 0;
+    }
+}

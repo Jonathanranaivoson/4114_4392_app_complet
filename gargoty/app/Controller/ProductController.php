@@ -13,14 +13,15 @@ class ProductController
     private Engine $app;
     private Product $products;
     private Session $session;
+    private SimplePdo $db;
 
-    public function __construct(Engine $app, SimplePdo $db, Session $session)
-    {
-        $this->app = $app;
-        $this->products = new Product($db);
-        $this->session = $session;
-    }
-
+   public function __construct(Engine $app, SimplePdo $db, Session $session)
+{
+    $this->app = $app;
+    $this->db = $db;
+    $this->products = new Product($db);
+    $this->session = $session;
+}
     public function index(): void
     {
      
@@ -68,4 +69,166 @@ class ProductController
             'produit' => $produit,
         ]);
     }
+
+
+    private function requireGestionnaire(): void
+{
+    if ($this->session->get('user_role') !== 'gestionnaire') {
+        $this->app->halt(403, 'Accès non autorisé.');
+    }
+}
+
+/**
+ * @param array<string, mixed> $data
+ * @return array{
+ *     0: array{nom: string, description: string|null, prix: float, stock: int, categorie_id: int},
+ *     1: array<string, string>
+ * }
+ */
+private function validateProduct(array $data): array
+{
+    $nom = trim((string) ($data['nom'] ?? ''));
+    $description = trim((string) ($data['description'] ?? ''));
+    $prixRaw = (string) ($data['prix'] ?? '');
+    $stockRaw = (string) ($data['stock'] ?? '');
+    $categorieId = (int) ($data['categorie_id'] ?? 0);
+
+    $errors = [];
+
+    if ($nom === '') {
+        $errors['nom'] = 'Le nom est obligatoire.';
+    }
+
+    if ($prixRaw === '' || filter_var($prixRaw, FILTER_VALIDATE_FLOAT) === false) {
+        $errors['prix'] = 'Le prix doit être un nombre.';
+    } elseif ((float) $prixRaw < 0) {
+        $errors['prix'] = 'Le prix doit être positif ou nul.';
+    }
+
+    if ($stockRaw === '' || filter_var($stockRaw, FILTER_VALIDATE_INT) === false) {
+        $errors['stock'] = 'Le stock doit être un entier.';
+    } elseif ((int) $stockRaw < 0) {
+        $errors['stock'] = 'Le stock doit être positif ou nul.';
+    }
+
+    if ($categorieId <= 0 || !$this->products->categoryExists($categorieId)) {
+        $errors['categorie_id'] = 'La catégorie est obligatoire et doit exister.';
+    }
+
+    return [
+        [
+            'nom' => $nom,
+            'description' => $description !== '' ? $description : null,
+            'prix' => (float) $prixRaw,
+            'stock' => (int) $stockRaw,
+            'categorie_id' => $categorieId,
+        ],
+        $errors,
+    ];
+}
+
+public function create(): void
+{
+    $this->requireGestionnaire();
+
+    $this->app->render('products/create.twig', [
+        'categories' => $this->products->findAllCategories(),
+        'errors' => [],
+        'old' => [],
+    ]);
+}
+
+public function store(): void
+{
+    $this->requireGestionnaire();
+
+    $data = $this->app->request()->data->getData();
+    [$values, $errors] = $this->validateProduct($data);
+
+    if ($errors !== []) {
+        $this->app->render('products/create.twig', [
+            'categories' => $this->products->findAllCategories(),
+            'errors' => $errors,
+            'old' => $data,
+        ]);
+        return;
+    }
+
+    $product = new Product($this->db);
+    $product->nom = $values['nom'];
+    $product->description = $values['description'];
+    $product->prix = $values['prix'];
+    $product->stock = $values['stock'];
+    $product->categorie_id = $values['categorie_id'];
+    $product->save();
+
+    $this->app->redirect('/produits');
+}
+
+public function edit(string $id): void
+{
+    $this->requireGestionnaire();
+
+    $productId = (int) $id;
+    if ($productId <= 0) {
+        $this->app->halt(404, 'Produit introuvable.');
+        return;
+    }
+
+    $produit = $this->products->findWithCategory($productId);
+    if ($produit === null) {
+        $this->app->halt(404, 'Produit introuvable.');
+        return;
+    }
+
+    $this->app->render('products/edit.twig', [
+        'produit' => $produit,
+        'categories' => $this->products->findAllCategories(),
+        'errors' => [],
+        'old' => [],
+    ]);
+}
+
+public function update(string $id): void
+{
+    $this->requireGestionnaire();
+
+    $productId = (int) $id;
+    if ($productId <= 0) {
+        $this->app->halt(404, 'Produit introuvable.');
+        return;
+    }
+
+    $existing = $this->products->findWithCategory($productId);
+    if ($existing === null) {
+        $this->app->halt(404, 'Produit introuvable.');
+        return;
+    }
+
+    $data = $this->app->request()->data->getData();
+    [$values, $errors] = $this->validateProduct($data);
+
+    if ($errors !== []) {
+        $this->app->render('products/edit.twig', [
+            'produit' => $existing,
+            'categories' => $this->products->findAllCategories(),
+            'errors' => $errors,
+            'old' => $data,
+        ]);
+        return;
+    }
+
+    $product = new Product($this->db);
+    $product->find($productId);
+    $product->nom = $values['nom'];
+    $product->description = $values['description'];
+    $product->prix = $values['prix'];
+    $product->stock = $values['stock'];
+    $product->categorie_id = $values['categorie_id'];
+    $product->save();
+
+    $this->app->redirect('/produits/' . $productId);
+}
+
+
 }
