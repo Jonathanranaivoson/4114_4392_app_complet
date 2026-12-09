@@ -176,6 +176,108 @@ class OrderControllerTest extends TestCase
         $this->assertSame(4, (int) $db->fetchField('SELECT stock FROM products WHERE id = ?', [1]));
     }
 
+    public function testFilteredOrderListCombinesSearchStatusDatesAndProductCategory(): void
+    {
+        $db = $this->createOrdersDatabase();
+        $db->exec("INSERT INTO categories (id, nom) VALUES (2, 'Boisson')");
+        $db->exec("INSERT INTO clients (id, nom, telephone) VALUES (2, 'Marie Randria', '0341111111')");
+        $db->exec(
+            "INSERT INTO products (id, nom, prix, stock, categorie_id)
+             VALUES (2, 'Jus', 2000, 5, 2)"
+        );
+
+        $orders = new Order($db);
+        $matchingOrderId = $orders->createWithLines(1, [
+            ['product_id' => 1, 'quantite' => 2, 'prix_unitaire' => 1250.0],
+        ], 2500.0);
+        $otherOrderId = $orders->createWithLines(2, [
+            ['product_id' => 2, 'quantite' => 1, 'prix_unitaire' => 2000.0],
+        ], 2000.0);
+        $db->runQuery(
+            'UPDATE orders SET date_commande = ?, statut = ? WHERE id = ?',
+            ['2026-12-01 12:00:00', OrderStatus::BROUILLON, $matchingOrderId]
+        );
+        $db->runQuery(
+            'UPDATE orders SET date_commande = ?, statut = ? WHERE id = ?',
+            ['2026-12-02 12:00:00', OrderStatus::VALIDEE, $otherOrderId]
+        );
+
+        $filters = [
+            'search' => 'Client',
+            'status' => OrderStatus::BROUILLON,
+            'date_from' => '2026-12-01',
+            'date_to' => '2026-12-01',
+            'category_id' => 1,
+            'sort' => 'date',
+            'direction' => 'desc',
+        ];
+
+        $this->assertSame(1, $orders->countFiltered($filters));
+        $results = $orders->findPageFiltered(10, 0, $filters);
+        $this->assertCount(1, $results);
+        $this->assertSame($matchingOrderId, (int) $results[0]['id']);
+
+        $filters['search'] = '';
+        $filters['status'] = '';
+        $filters['date_from'] = '';
+        $filters['date_to'] = '';
+        $filters['category_id'] = 0;
+        $filters['sort'] = 'total';
+        $filters['direction'] = 'desc';
+        $sortedResults = $orders->findPageFiltered(10, 0, $filters);
+        $this->assertSame($matchingOrderId, (int) $sortedResults[0]['id']);
+    }
+
+    public function testOrderListKeepsFiltersInSortingAndPaginationLinks(): void
+    {
+        $db = $this->createOrdersDatabase();
+        $orderId = (new Order($db))->createWithLines(1, [
+            ['product_id' => 1, 'quantite' => 1, 'prix_unitaire' => 1250.0],
+        ], 1250.0);
+        $db->runQuery(
+            'UPDATE orders SET date_commande = ? WHERE id = ?',
+            ['2026-12-01 12:00:00', $orderId]
+        );
+
+        $query = [
+            'search' => 'Client',
+            'status' => OrderStatus::BROUILLON,
+            'date_from' => '2026-12-01',
+            'date_to' => '2026-12-01',
+            'category_id' => '1',
+            'sort' => 'date',
+            'direction' => 'desc',
+            'page' => '1',
+        ];
+        $app = $this->createEngine([], $query);
+        $app->expects($this->once())
+            ->method('render')
+            ->with(
+                'orders/index.twig',
+                $this->callback(static function (array $data): bool {
+                    if (count($data['paginationUrls']) !== 1) {
+                        return false;
+                    }
+
+                    parse_str((string) parse_url($data['paginationUrls'][0]['url'], PHP_URL_QUERY), $pageQuery);
+                    parse_str((string) parse_url($data['sortUrls']['total'], PHP_URL_QUERY), $sortQuery);
+
+                    return $data['filters']['search'] === 'Client'
+                        && $data['filters']['category_id'] === 1
+                        && $pageQuery['search'] === 'Client'
+                        && $pageQuery['status'] === OrderStatus::BROUILLON
+                        && $pageQuery['date_from'] === '2026-12-01'
+                        && $pageQuery['date_to'] === '2026-12-01'
+                        && $pageQuery['category_id'] === '1'
+                        && $sortQuery['search'] === 'Client'
+                        && $sortQuery['status'] === OrderStatus::BROUILLON
+                        && $sortQuery['category_id'] === '1';
+                })
+            );
+
+        (new OrderController($app, $db, $this->createStaffSession()))->index();
+    }
+
     private function createOrdersDatabase(): SimplePdo
     {
         $db = new SimplePdo('sqlite::memory:', null, null, [
@@ -190,11 +292,18 @@ class OrderControllerTest extends TestCase
             )'
         );
         $db->exec(
+            'CREATE TABLE categories (
+                id INTEGER PRIMARY KEY,
+                nom TEXT NOT NULL
+            )'
+        );
+        $db->exec(
             'CREATE TABLE products (
                 id INTEGER PRIMARY KEY,
                 nom TEXT NOT NULL,
                 prix DECIMAL(10, 2) NOT NULL,
-                stock INTEGER NOT NULL CHECK(stock >= 0)
+                stock INTEGER NOT NULL CHECK(stock >= 0),
+                categorie_id INTEGER NOT NULL REFERENCES categories(id)
             )'
         );
         $db->exec(
@@ -217,7 +326,11 @@ class OrderControllerTest extends TestCase
             )'
         );
         $db->exec("INSERT INTO clients (id, nom, telephone) VALUES (1, 'Client test', '0340000000')");
-        $db->exec("INSERT INTO products (id, nom, prix, stock) VALUES (1, 'Produit test', 1250, 5)");
+        $db->exec("INSERT INTO categories (id, nom) VALUES (1, 'Plat principal')");
+        $db->exec(
+            "INSERT INTO products (id, nom, prix, stock, categorie_id)
+             VALUES (1, 'Produit test', 1250, 5, 1)"
+        );
 
         return $db;
     }
@@ -226,7 +339,7 @@ class OrderControllerTest extends TestCase
      * @param array<string, mixed> $data
      * @return \PHPUnit\Framework\MockObject\MockObject&Engine
      */
-    private function createEngine(array $data): Engine
+    private function createEngine(array $data, array $query = []): Engine
     {
         $app = $this->getMockBuilder(Engine::class)
             ->disableOriginalConstructor()
@@ -234,6 +347,7 @@ class OrderControllerTest extends TestCase
             ->getMock();
         $app->method('request')->willReturn((object) [
             'data' => new Collection($data),
+            'query' => new Collection($query),
         ]);
 
         return $app;
