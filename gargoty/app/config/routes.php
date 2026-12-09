@@ -87,6 +87,10 @@ $router->group('', function (Router $router) use ($config) {
         ->addMiddleware(ClientAccessMiddleware::class)
         ->addMiddleware(ManagerMiddleware::class);
 
+    $router->post('/clients/@id:[0-9]+/restore', [\App\Controller\ClientController::class, 'restore'])
+        ->addMiddleware(AuthMiddleware::class)
+        ->addMiddleware(ClientAccessMiddleware::class)
+        ->addMiddleware(ManagerMiddleware::class);
 
     $router->get('/produits', [ProductController::class, 'index'])
         ->addMiddleware(AuthMiddleware::class);

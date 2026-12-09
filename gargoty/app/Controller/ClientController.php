@@ -205,19 +205,28 @@ class ClientController
         $client = new Client($this->db);
         $client->find((int) $id);
 
-        if (!$client->isHydrated()) {
+        if (!$client->isHydrated() || $client->deleted_at !== null) {
             $this->app->halt(404, 'Client introuvable.');
             return;
         }
 
-        try {
-            $client->delete();
-            $this->session->set('flash_success', 'Le client a été supprimé avec succès.');
-            
-        } catch (\Exception $e) {     
-            $this->session->set('flash_error', 'Impossible de supprimer ce client car il possède des commandes enregistrées. Vous devez d\'abord supprimer ses commandes.');
+        $client->softDelete();
+        $this->session->set('flash_success', 'Le client a été supprimé avec succès.');
+        $this->app->redirect('/clients');
+    }
+
+    public function restore(string $id): void
+    {
+        $client = new Client($this->db);
+        $client->find((int) $id);
+
+        if (!$client->isHydrated() || $client->deleted_at === null) {
+            $this->app->halt(404, 'Client supprimé introuvable.');
+            return;
         }
 
+        $client->restore();
+        $this->session->set('flash_success', 'Le client a été restauré avec succès.');
         $this->app->redirect('/clients');
     }
 

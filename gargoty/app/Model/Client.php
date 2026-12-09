@@ -15,19 +15,46 @@ use flight\database\SimplePdo;
  * @property string $email
  * @property string $telephone
  * @property string $created_at
+ * @property ?string $deleted_at
  */
 class Client extends ActiveRecord
 {
-   private SimplePdo $db;
+    private SimplePdo $db;
 
     public function __construct(SimplePdo $databaseConnection)
     {
         $this->db = $databaseConnection;
         parent::__construct($databaseConnection, 'clients');
     }
-     public function findByEmail(string $email): self
+
+    public function softDelete(): void
     {
-        $this->eq('email', $email);
+        $this->deleted_at = date('Y-m-d H:i:s');
+        $this->save();
+    }
+
+    public function restore(): void
+    {
+        $this->deleted_at = null;
+        $this->save();
+    }
+
+    public function isDeleted(): bool
+    {
+        return $this->deleted_at !== null;
+    }
+
+    /**
+     * @return self[]
+     */
+    public function findAllActifs(): array
+    {
+        return $this->isNull('deleted_at')->findAll();
+    }
+
+    public function findByEmail(string $email): self
+    {
+        $this->eq('email', $email)->isNull('deleted_at');
 
         /** @var self $client */
         $client = $this->find();
@@ -35,10 +62,10 @@ class Client extends ActiveRecord
     }
 
     public function findById(int $id): ?\flight\util\Collection
-{
-    return $this->db->fetchRow(
-        'SELECT id, nom FROM clients WHERE id = ?',
-        [$id]
-    );
-}
+    {
+        return $this->db->fetchRow(
+            'SELECT id, nom FROM clients WHERE id = ? AND deleted_at IS NULL',
+            [$id]
+        );
+    }
 }
