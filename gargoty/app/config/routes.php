@@ -19,6 +19,12 @@ use App\Middleware\ManagerMiddleware;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
+use App\Controller\ProductController;
+
+
+
+
+
 
 $router->group('', function (Router $router) use ($config) {
     $router->get('/', [HomeController::class, 'index']);
@@ -80,4 +86,7 @@ $router->group('', function (Router $router) use ($config) {
         ->addMiddleware(ClientAccessMiddleware::class)
         ->addMiddleware(ManagerMiddleware::class);
 
+
+    $router->get('/produits', [ProductController::class, 'index'])
+       ->addMiddleware(AuthMiddleware::class);    
 }, [SecurityHeadersMiddleware::class]);

@@ -1,0 +1,46 @@
+{% extends 'layout.twig' %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Liste des produits</h1>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Produit</th>
+                <th>Catégorie</th>
+                <th>Prix</th>
+                <th>Stock</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for produit in produits %}
+                <tr>
+                    <td>{{ produit.id }}</td>
+                    <td>{{ produit.nom }}</td>
+                    <td>{{ produit.categorie_nom }}</td>
+                    <td>{{ produit.prix }} Ar</td>
+                    <td>{{ produit.stock }}</td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="5" class="text-center">Aucun produit trouvé.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<nav>
+    <ul class="pagination">
+        {% for i in 1..totalPages %}
+            <li class="page-item {{ page == i ? 'active' : '' }}">
+                <a class="page-link" href="/produits?page={{ i }}">{{ i }}</a>
+            </li>
+        {% endfor %}
+    </ul>
+</nav>
+{% endblock %}
