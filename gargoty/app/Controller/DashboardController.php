@@ -52,17 +52,32 @@ class DashboardController
             'pendingOrders'   => $this->orders->countPending(),
         ];
 
-            
-                if ($role === 'gestionnaire') {
-            $data['revenueInPeriod'] = $this->orders->sumRevenueBetween($start, $end);
+        if ($role === 'gestionnaire') {
+        $data['revenueInPeriod'] = $this->orders->sumRevenueBetween($start, $end);
 
-            $evolution = $this->orders->dailyEvolutionBetween($start, $end);
-            $data['chartLabels']    = json_encode(array_column($evolution, 'jour'));
-            $data['chartRevenue']   = json_encode(array_column($evolution, 'ca'));
-            $data['chartOrders']    = json_encode(array_column($evolution, 'commandes'));
-        }
+        $evolution = $this->orders->dailyEvolutionBetween($start, $end);
+        $data['chartLabels']    = json_encode(array_column($evolution, 'jour'));
+        $data['chartRevenue']   = json_encode(array_column($evolution, 'ca'));
+        $data['chartOrders']    = json_encode(array_column($evolution, 'commandes'));
+    }
 
-        $this->app->render('dashboard.twig', $data);
+        if ($role === 'gestionnaire') {
+        $filters = [
+            'search'      => '',
+            'status'      => 'engages',
+            'date_from'   => $start,
+            'date_to'     => $end,
+            'category_id' => 0,
+            'sort'        => 'date',
+            'direction'   => 'desc',
+        ];
+
+        $data['ordersInPeriod']  = $this->orders->countFiltered($filters);
+        $data['revenueInPeriod'] = $this->orders->sumFiltered($filters); // à ajouter
+        $data['listUrl']         = '/commandes?' . http_build_query(array_filter($filters, fn($v) => $v !== '' && $v !== 0));
+    }
+
+      $this->app->render('dashboard.twig', $data);
 
     }
 

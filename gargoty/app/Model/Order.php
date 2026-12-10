@@ -154,18 +154,28 @@ class Order extends ActiveRecord
             $conditions[] = 'c.nom LIKE ?';
             $params[] = '%' . $filters['search'] . '%';
         }
+       
         if ($filters['status'] !== '') {
+        if ($filters['status'] === 'engages') {
+            $conditions[] = 'o.statut IN (?, ?)';
+            $params[] = OrderStatus::VALIDEE;
+            $params[] = OrderStatus::LIVREE;
+        } else {
             $conditions[] = 'o.statut = ?';
             $params[] = $filters['status'];
         }
-        if ($filters['date_from'] !== '') {
-            $conditions[] = 'date(o.date_commande) >= ?';
-            $params[] = $filters['date_from'];
-        }
-        if ($filters['date_to'] !== '') {
-            $conditions[] = 'date(o.date_commande) <= ?';
-            $params[] = $filters['date_to'];
-        }
+    }
+    if ($filters['date_from'] !== '') {
+        $conditions[] = "date(o.date_commande, 'localtime') >= ?";
+        $params[] = $filters['date_from'];
+    }
+    if ($filters['date_to'] !== '') {
+        $conditions[] = "date(o.date_commande, 'localtime') <= ?";
+        $params[] = $filters['date_to'];
+    }
+
+
+
         if ($filters['category_id'] > 0) {
             $conditions[] = 'EXISTS (
                 SELECT 1
@@ -522,6 +532,18 @@ class Order extends ActiveRecord
                 $cursor = $cursor->modify('+1 day');
             }
             return $result;
+        }
+
+        public function sumFiltered(array $filters): float
+        {
+            [$where, $params] = $this->buildListWhere($filters);
+
+            return (float) $this->db->fetchField(
+                'SELECT COALESCE(SUM(o.total), 0)
+                FROM orders o
+                INNER JOIN clients c ON c.id = o.client_id' . $where,
+                $params
+            );
         }
 
 }

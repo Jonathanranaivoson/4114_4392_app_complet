@@ -142,7 +142,7 @@ class OrderController
         $direction = $direction === '' ? 'desc' : strtolower($direction);
         if (
             strlen($search) > 150
-            || ($status !== '' && !array_key_exists($status, OrderStatus::LABELS))
+            || ($status !== '' && !array_key_exists($status, OrderStatus::LABELS) && $status !== 'engages')
             || !in_array($sort, self::SORT_FIELDS, true)
             || !in_array($direction, ['asc', 'desc'], true)
             || !$this->isValidDateFilter($dateFrom)
@@ -177,6 +177,7 @@ class OrderController
             'sort' => $sort,
             'direction' => $direction,
         ];
+
     }
 
     private function readQueryValue(string $key): ?string

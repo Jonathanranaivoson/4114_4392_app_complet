@@ -52,11 +52,13 @@
             <article class="card order-summary-card order-summary-total">
                 <span class="order-summary-label">Chiffre d’affaires sur la période</span>
                 <strong class="fs-3">{{ revenueInPeriod|number_format(0, ',', ' ') }} Ar</strong>
+                <a href="{{ listUrl }}" class="small">Voir le détail</a>
             </article>
         </div>
     {% endif %}
+</div>
 
-        {% if revenueInPeriod is defined %}
+    {% if chartLabels is defined %}
         <div class="card mt-4">
             <div class="card-body">
                 <h2 class="h5 mb-3">Évolution sur la période</h2>
@@ -75,34 +77,20 @@
                 data: {
                     labels: labels,
                     datasets: [
-                        {
-                            type: 'line',
-                            label: 'Chiffre d’affaires (Ar)',
-                            data: revenue,
-                            borderColor: 'rgba(25, 135, 84, 1)',
-                            backgroundColor: 'rgba(25, 135, 84, 0.15)',
-                            tension: 0.25,
-                            fill: true,
-                            yAxisID: 'y'
-                        },
-                        {
-                            type: 'bar',
-                            label: 'Commandes',
-                            data: orders,
-                            backgroundColor: 'rgba(13, 110, 253, 0.35)',
-                            yAxisID: 'y1'
-                        }
+                        { type: 'line', label: 'Chiffre d’affaires (Ar)', data: revenue,
+                        borderColor: 'rgba(25, 135, 84, 1)',
+                        backgroundColor: 'rgba(25, 135, 84, 0.15)',
+                        tension: 0.25, fill: true, yAxisID: 'y' },
+                        { type: 'bar', label: 'Commandes', data: orders,
+                        backgroundColor: 'rgba(13, 110, 253, 0.35)', yAxisID: 'y1' }
                     ]
                 },
                 options: {
                     responsive: true,
                     interaction: { mode: 'index', intersect: false },
                     scales: {
-                        y:  { beginAtZero: true, position: 'left',
-                            title: { display: true, text: 'CA (Ar)' } },
-                        y1: { beginAtZero: true, position: 'right',
-                            grid: { drawOnChartArea: false },
-                            title: { display: true, text: 'Commandes' } }
+                        y:  { beginAtZero: true, position: 'left',  title: { display: true, text: 'CA (Ar)' } },
+                        y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Commandes' } }
                     }
                 }
             });
