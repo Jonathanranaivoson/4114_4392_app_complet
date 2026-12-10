@@ -434,28 +434,46 @@ class Order extends ActiveRecord
     }
 
      
+    public function countEngagedBetween(string $start, string $end): int
+    {
+        $this->assertValidPeriod($start, $end);
 
+        return (int) $this->db->fetchField(
+            "SELECT COUNT(*)
+            FROM orders
+            WHERE date(date_commande, 'localtime') BETWEEN ? AND ?
+            AND statut IN (?, ?)",
+            [$start, $end, OrderStatus::VALIDEE, OrderStatus::LIVREE]
+        );
+    }
+
+    public function sumRevenueBetween(string $start, string $end): float
+    {
+        $this->assertValidPeriod($start, $end);
+
+        return (float) $this->db->fetchField(
+            "SELECT COALESCE(SUM(total), 0)
+            FROM orders
+            WHERE date(date_commande, 'localtime') BETWEEN ? AND ?
+            AND statut IN (?, ?)",
+            [$start, $end, OrderStatus::VALIDEE, OrderStatus::LIVREE]
+        );
+    }
+
+    private function assertValidPeriod(string $start, string $end): void
+    {
+        foreach ([$start, $end] as $d) {
+            if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) !== 1) {
+                throw new RuntimeException('Date invalide : ' . $d);
+            }
+            [$y, $m, $day] = array_map('intval', explode('-', $d));
+            if (!checkdate($m, $day, $y)) {
+                throw new RuntimeException('Date invalide : ' . $d);
+            }
+        }
+        if ($start > $end) {
+            throw new RuntimeException('La date de début doit être antérieure ou égale à la date de fin.');
+        }
+    }
        
-
-    public function sumRevenueOnDate(string $date): float
-    {
-        return (float) $this->db->fetchField(
-            "SELECT COALESCE(SUM(total), 0)
-            FROM orders
-            WHERE DATE(date_commande) = ?
-            AND statut IN ('validee', 'livree')",
-            [$date]
-        );
-    }
-
-    public function sumRevenueForMonth(string $yearMonth): float
-    {
-        return (float) $this->db->fetchField(
-            "SELECT COALESCE(SUM(total), 0)
-            FROM orders
-            WHERE strftime('%Y-%m', date_commande) = ?
-            AND statut IN ('validee', 'livree')",
-            [$yearMonth]
-        );
-    }
 }

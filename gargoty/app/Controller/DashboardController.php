@@ -25,30 +25,71 @@ class DashboardController
     {
         $role = $this->session->get('user_role');
 
-
         if ($role === 'administrateur') {
             $this->app->redirect('/admin/dashboard');
             return;
         }
-
         if (!in_array($role, ['utilisateur', 'gestionnaire'], true)) {
             $this->app->halt(403, 'Accès non autorisé.');
             return;
         }
 
         $today = date('Y-m-d');
+        $errors = [];
+
+        if ($role === 'gestionnaire') {
+            [$start, $end, $errors] = $this->resolvePeriod($today);
+        } else {
+            $start = $end = $today;
+        }
 
         $data = [
-            'ordersToday' => $this->orders->countEngagedOnDate($today),
-            'pendingOrders' => $this->orders->countPending(),
+            'start'           => $start,
+            'end'             => $end,
+            'errors'          => $errors,
+            'canChoosePeriod' => $role === 'gestionnaire',
+            'ordersInPeriod'  => $this->orders->countEngagedBetween($start, $end),
+            'pendingOrders'   => $this->orders->countPending(),
         ];
 
-    
         if ($role === 'gestionnaire') {
-            $data['revenueToday'] = $this->orders->sumRevenueOnDate($today);
-            $data['revenueMonth'] = $this->orders->sumRevenueForMonth(date('Y-m'));
+            $data['revenueInPeriod'] = $this->orders->sumRevenueBetween($start, $end);
         }
 
         $this->app->render('dashboard.twig', $data);
+    }
+
+    /**
+     * @return array{0:string, 1:string, 2:array<string,string>}
+     */
+    private function resolvePeriod(string $today): array
+    {
+        $startRaw = trim((string) ($this->app->request()->query['start'] ?? ''));
+        $endRaw   = trim((string) ($this->app->request()->query['end'] ?? ''));
+
+        $start = $startRaw !== '' ? $startRaw : $today;
+        $end   = $endRaw   !== '' ? $endRaw   : $today;
+
+        $errors = [];
+        if (!$this->isValidDate($start)) $errors['start'] = 'Date de début invalide.';
+        if (!$this->isValidDate($end))   $errors['end']   = 'Date de fin invalide.';
+
+        if ($errors === [] && $start > $end) {
+            $errors['end'] = 'La date de fin doit être après la date de début.';
+        }
+        if ($errors === [] && (strtotime($end) - strtotime($start)) > 366 * 86400) {
+            $errors['end'] = 'La période ne peut pas dépasser un an.';
+        }
+
+        if ($errors !== []) {
+            return [$today, $today, $errors];
+        }
+        return [$start, $end, []];
+    }
+
+    private function isValidDate(string $value): bool
+    {
+        $d = \DateTimeImmutable::createFromFormat('Y-m-d', $value);
+        return $d !== false && $d->format('Y-m-d') === $value;
     }
 }

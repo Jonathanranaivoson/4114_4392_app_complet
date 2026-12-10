@@ -153,7 +153,7 @@ On ne peut pas supprimer un client référencé par une commande ni un produit r
 | Commandes du jour | [x] | 09/12/2026 | ETU004114 |
 | Chiffre d'affaires | [x] | 09/12/2026 | ETU004114 |
 | Commandes en attente | [x] | 09/12/2026 | ETU004114 |
-| Choix de la période | [ ] | — | — |
+| Choix de la période | [x] | 10/12/2026 | ETU004114 |
 | Graphique d'évolution adapté à la donnée | [ ] | — | — |
 | Totaux identiques à ceux des listes | [ ] | — | — |
 
