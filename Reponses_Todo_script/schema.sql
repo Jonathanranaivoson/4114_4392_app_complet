@@ -14,7 +14,8 @@ CREATE TABLE IF NOT EXISTS clients (
     nom VARCHAR(100) NOT NULL,
     email VARCHAR(150) UNIQUE,
     telephone VARCHAR(20) NOT NULL,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    deleted_at DATETIME NULL
 );
 
 CREATE TABLE IF NOT EXISTS products (
@@ -24,6 +25,7 @@ CREATE TABLE IF NOT EXISTS products (
     prix DECIMAL(10,2) NOT NULL CHECK(prix >= 0), 
     stock INTEGER NOT NULL DEFAULT 0 CHECK(stock >= 0), 
     categorie_id INTEGER NOT NULL,
+    deleted_at DATETIME NULL,
     FOREIGN KEY (categorie_id) REFERENCES categories(id) ON DELETE RESTRICT
 );
 
@@ -51,5 +53,6 @@ CREATE TABLE IF NOT EXISTS order_lines (
 
 CREATE TABLE IF NOT EXISTS categories (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    nom VARCHAR(50) NOT NULL UNIQUE
+    nom VARCHAR(50) NOT NULL UNIQUE,
+    deleted_at DATETIME NULL
 );

@@ -13,32 +13,28 @@
 <body>
     <header>
         {% if session.get('user_id') %}
-            <p>Bonjour, {{ session.get('user_nom') }} !</p>
+            <div class="header-brand">
+                <a href="/" class="header-logo">
+                    <img src="/img/logo.png" alt="Gargoty">
+                </a>
+                <p>Bonjour, {{ session.get('user_nom') }} !</p>
+            </div>
+            <nav class="site-nav">
+                {% if session.get('user_role') == 'utilisateur' or session.get('user_role') == 'gestionnaire' %}
+                    <a href="/dashboard">Tableau de bord</a>
+                    <a href="/produits">Liste produit</a>
+                    <a href="/clients">Clients</a>
+                    <a href="/commandes">Liste des commandes</a>
+                {% else %}
+                    <a href="/admin/dashboard">Tableau de bord</a>
+                    <a href="/admin/users">Comptes</a>
+                    <a href="/admin/trash">Corbeille</a>
+                {% endif %}
+                <a href="/logout">Déconnexion</a>
+            </nav>
         {% else %}
-            <p><a href="/login">Connexion</a> | <a href="/register">Inscription</a></p>
+            <p class="header-auth"><a href="/login">Connexion</a><span aria-hidden="true">·</span><a href="/register">Inscription</a></p>
         {% endif %}
-        {% if session.get('user_id') %}
-    <nav>
-        {% if session.get('user_role') == 'utilisateur' or session.get('user_role') == 'gestionnaire' %}
-        <a href="/dashboard">Tableau de bord</a> | 
-        {% else %}
-        <a href="/admin/dashboard">Tableau de bord</a> | 
-        {% endif %}
-        {% if session.get('user_role') == 'utilisateur' or session.get('user_role') == 'gestionnaire' %}
-            <a href="/produits">Liste produit</a> |
-        {% endif %}
-        {% if session.get('user_role') == 'utilisateur' or session.get('user_role') == 'gestionnaire' %}
-            <a href="/clients">Clients</a> |
-        {% endif %}
-        {% if session.get('user_role') == 'utilisateur' or session.get('user_role') == 'gestionnaire' %}
-            <a href="/commandes">Liste des commandes</a> |
-        {% endif %}
-        {% if session.get('user_role') == 'administrateur' %}
-            <a href="/admin/users">Comptes</a> |
-        {% endif %}
-        <a href="/logout">Déconnexion</a>
-    </nav>
-{% endif %}
     </header>
     <main>
    

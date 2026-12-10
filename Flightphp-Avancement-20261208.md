@@ -134,15 +134,15 @@ La recherche se déclenche après 300 ms ; les liens de tri et de pagination con
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
+- [x] Champ `deleted_at` présent sur les entités concernées (`clients`, `products`, `categories`)
+- [x] L'archivage des clients et produits remplit `deleted_at` au lieu d'effacer la ligne
+- [x] Les listes, détails et choix de formulaire ignorent les clients, produits et catégories archivés
+- [x] La corbeille et la suppression définitive sont réservées à l'administrateur
 - [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée pour les clients et les relations SQL existantes
 
 **Règle choisie pour les données liées et justification :**
 
-On ne peut pas supprimer un client référencé par une commande ni un produit référencé par une ligne de commande (`ON DELETE RESTRICT`). Supprimer une commande supprime ses lignes (`ON DELETE CASCADE`). Ces règles sont dans le schéma. L'application n'a pas de `deleted_at` ni de corbeille ; la suppression des clients est définitive et réservée au gestionnaire. Le bouton de suppression produit est affiché, mais aucune route de suppression n'est déclarée.
+L'archivage d'un client est refusé tant qu'il possède une commande en brouillon ou validée ; l'archivage d'un produit est refusé tant qu'il est utilisé par une commande en brouillon ou validée. Les clients et produits archivés disparaissent des listes et des formulaires, mais leurs données restent en base pour préserver l'historique. La corbeille `/admin/trash`, visible aux administrateurs, permet de restaurer un élément ou de le supprimer définitivement. La suppression définitive reste soumise aux clés étrangères : un client ou un produit encore référencé ne peut pas être effacé ; supprimer une commande supprime ses lignes (`ON DELETE CASCADE`). Les catégories ont un champ `deleted_at` et sont filtrées des sélections et listes, mais l'interface actuelle ne propose pas encore de commande pour les archiver. Les catégories déjà archivées apparaissent néanmoins dans la corbeille.
 
 ---
 
@@ -157,12 +157,22 @@ On ne peut pas supprimer un client référencé par une commande ni un produit r
 | Graphique d'évolution adapté à la donnée | [x] | 10/12/2026 | ETU004114 |
 | Totaux identiques à ceux des listes | [x] | 10/12/2026 | ETU004114 |
 
-**Type de graphique choisi et justification :** pas encore choisi. Le tableau de bord affiche le nombre de commandes du jour, les commandes en attente et, pour le gestionnaire, le chiffre d'affaires du jour et du mois.
+**Type de graphique choisi et justification :** graphique combiné par jour, avec une courbe pour le chiffre d'affaires et des barres pour le nombre de commandes validées ou livrées. La courbe rend visible la tendance du chiffre d'affaires, tandis que les barres facilitent la comparaison des volumes de commandes d'un jour à l'autre. Deux axes verticaux sont utilisés, car les montants en ariary et les nombres de commandes n'ont pas la même unité. Le graphique porte sur la période choisie par le gestionnaire (aujourd'hui par défaut) ; les jours sans commande sont affichés à zéro. Les brouillons et les commandes annulées sont exclus des séries, comme des totaux des commandes engagées. La bibliothèque Chart.js est servie localement pour ne pas dépendre du CDN externe et respecter la politique CSP de l'application.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
-```
+```sql
+
 SELECT COUNT(*) FROM orders WHERE statut = 'brouillon';
+
+SELECT date(date_commande, 'localtime') AS jour,
+       COUNT(*) AS commandes,
+       COALESCE(SUM(total), 0) AS ca
+FROM orders
+WHERE date(date_commande, 'localtime') BETWEEN ? AND ?
+  AND statut IN (?, ?)
+GROUP BY jour
+ORDER BY jour ASC;
 ```
 
 ---

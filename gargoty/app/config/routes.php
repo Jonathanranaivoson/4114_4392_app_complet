@@ -13,6 +13,7 @@ use App\Controller\PostController;
 use App\Controller\AuthController;
 use App\Controller\DashboardController;
 use App\Controller\AdminUserController;
+use App\Controller\AdminTrashController;
 use App\Middleware\AdminMiddleware;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\ClientAccessMiddleware;
@@ -128,5 +129,16 @@ $router->group('', function (Router $router) use ($config) {
 
     $router->group('/admin', function (Router $router) {
         $router->get('/dashboard', [AdminUserController::class, 'dashboard']);
-    }, [AuthMiddleware::class, AdminMiddleware::class]);                        
+    }, [AuthMiddleware::class, AdminMiddleware::class]);     
+    
+    $router->group('/admin/trash', function (Router $router) {
+        $router->get('', [AdminTrashController::class, 'index']);
+        $router->post('/@type:[a-z]+/@id:[0-9]+/restore', [AdminTrashController::class, 'restore']);
+        $router->post('/@type:[a-z]+/@id:[0-9]+/delete', [AdminTrashController::class, 'hardDelete']);
+    }, [AuthMiddleware::class, AdminMiddleware::class]);
+
+    $router->post('/produits/@id:[0-9]+/supprimer', [ProductController::class, 'delete'])
+        ->addMiddleware(AuthMiddleware::class)
+        ->addMiddleware(ManagerMiddleware::class);
+
 }, [SecurityHeadersMiddleware::class]);

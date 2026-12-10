@@ -19,13 +19,15 @@ class OrderControllerTest extends TestCase
     public function testDashboardShowsEngagedOrdersTodayAndAllPendingOrders(): void
     {
         $db = $this->createOrdersDatabase();
+        $today = date('Y-m-d');
+        $yesterday = date('Y-m-d', strtotime('-1 day'));
         foreach ([
-            ['2026-12-09 08:00:00', OrderStatus::BROUILLON],
-            ['2026-12-09 09:00:00', OrderStatus::VALIDEE],
-            ['2026-12-09 10:00:00', OrderStatus::LIVREE],
-            ['2026-12-09 11:00:00', OrderStatus::ANNULEE],
-            ['2026-12-08 12:00:00', OrderStatus::VALIDEE],
-            ['2026-12-01 12:00:00', OrderStatus::BROUILLON],
+            [$today . ' 08:00:00', OrderStatus::BROUILLON],
+            [$today . ' 09:00:00', OrderStatus::VALIDEE],
+            [$today . ' 10:00:00', OrderStatus::LIVREE],
+            [$today . ' 11:00:00', OrderStatus::ANNULEE],
+            [$yesterday . ' 12:00:00', OrderStatus::VALIDEE],
+            [$yesterday . ' 13:00:00', OrderStatus::BROUILLON],
         ] as [$date, $status]) {
             $db->runQuery(
                 'INSERT INTO orders (client_id, user_id, date_commande, statut, total)
@@ -41,7 +43,7 @@ class OrderControllerTest extends TestCase
                 'dashboard.twig',
                 $this->callback(
                     static fn (array $data): bool =>
-                        $data['ordersToday'] === 2 && $data['pendingOrders'] === 2
+                        $data['ordersInPeriod'] === 2 && $data['pendingOrders'] === 2
                 )
             );
 
@@ -401,13 +403,15 @@ class OrderControllerTest extends TestCase
             'CREATE TABLE clients (
                 id INTEGER PRIMARY KEY,
                 nom TEXT NOT NULL,
-                telephone TEXT NOT NULL
+                telephone TEXT NOT NULL,
+                deleted_at DATETIME NULL
             )'
         );
         $db->exec(
             'CREATE TABLE categories (
                 id INTEGER PRIMARY KEY,
-                nom TEXT NOT NULL
+                nom TEXT NOT NULL,
+                deleted_at DATETIME NULL
             )'
         );
         $db->exec(
@@ -416,7 +420,8 @@ class OrderControllerTest extends TestCase
                 nom TEXT NOT NULL,
                 prix DECIMAL(10, 2) NOT NULL,
                 stock INTEGER NOT NULL CHECK(stock >= 0),
-                categorie_id INTEGER NOT NULL REFERENCES categories(id)
+                categorie_id INTEGER NOT NULL REFERENCES categories(id),
+                deleted_at DATETIME NULL
             )'
         );
         $db->exec(

@@ -29,12 +29,12 @@ class ClientController
         $limite = 5; 
         $offset = ($page - 1) * $limite;
         $clientModel = new Client($this->db);
-        $totalClients = $clientModel->count();
+        $totalClients = $clientModel->countActive();
         
        
         $totalPages = (int) ceil($totalClients / $limite);
 
-        $clients = $clientModel->limit($limite)->offset($offset)->findAll();
+        $clients = $clientModel->findActivePage($limite, $offset);
 
       
         $this->app->render('clients/index', [
@@ -49,8 +49,7 @@ class ClientController
     public function show(string $id): void
     {
        
-        $client = new Client($this->db);
-        $client->find((int) $id);
+        $client = (new Client($this->db))->findActiveById((int) $id);
 
         if (!$client->isHydrated()) {
             $this->app->halt(404, 'Désolé, ce client n\'existe pas.');
@@ -107,7 +106,7 @@ class ClientController
             return;
         }
 
-           if ($email !== '' && (new Client($this->db))->findByEmail($email)->isHydrated()) {
+           if ($email !== '' && (new Client($this->db))->emailExists($email)) {
             $this->app->render('clients/create', [
                 'titre_page' => 'Ajouter un client',
                 'errors' => ['email' => 'Cette adresse email est déjà utilisée.'],
@@ -131,8 +130,7 @@ class ClientController
        
     public function edit(string $id): void
     {
-        $client = new Client($this->db);
-        $client->find((int) $id);
+        $client = (new Client($this->db))->findActiveById((int) $id);
 
         if (!$client->isHydrated()) {
             $this->app->halt(404, 'Client introuvable.');
@@ -148,8 +146,7 @@ class ClientController
    
     public function update(string $id): void
     {
-        $client = new Client($this->db);
-        $client->find((int) $id);
+        $client = (new Client($this->db))->findActiveById((int) $id);
 
         if (!$client->isHydrated()) {
             $this->app->halt(404, 'Client introuvable.');
@@ -202,22 +199,35 @@ class ClientController
 
     public function delete(string $id): void
     {
-        $client = new Client($this->db);
-        $client->find((int) $id);
+        $client = (new Client($this->db))->findActiveById((int) $id);
 
         if (!$client->isHydrated()) {
             $this->app->halt(404, 'Client introuvable.');
             return;
         }
 
-        try {
-            $client->delete();
-            $this->session->set('flash_success', 'Le client a été supprimé avec succès.');
-            
-        } catch (\Exception $e) {     
-            $this->session->set('flash_error', 'Impossible de supprimer ce client car il possède des commandes enregistrées. Vous devez d\'abord supprimer ses commandes.');
+        // Vérification métier : commandes actives ?
+        $hasActiveOrders = (int) $this->db->fetchField(
+            "SELECT COUNT(*) FROM orders
+            WHERE client_id = ? AND statut IN ('brouillon', 'validee')",
+            [(int) $id]
+        ) > 0;
+
+        if ($hasActiveOrders) {
+            $this->session->set(
+                'flash_error',
+                'Impossible de supprimer ce client : il a des commandes en cours ou validées.'
+            );
+            $this->app->redirect('/clients');
+            return;
         }
 
+        if (!(new Client($this->db))->softDelete((int) $id)) {
+            $this->app->halt(404, 'Client introuvable.');
+            return;
+        }
+
+        $this->session->set('flash_success', 'Le client a été archivé.');
         $this->app->redirect('/clients');
     }
 

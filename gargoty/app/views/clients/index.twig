@@ -34,8 +34,8 @@
                         {% if session.get('user_role') == 'gestionnaire' %}
                             <a href="/clients/{{ client.id }}/edit" class="btn btn-sm btn-warning">Modifier</a>
                             <form method="POST" action="/clients/{{ client.id }}/delete" class="d-inline"
-                                  onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer définitivement le client {{ client.nom }} ? Cette action est irréversible.');">
-                                <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                                  onsubmit="return confirm('Archiver le client {{ client.nom }} ? Il pourra être restauré par un administrateur.');">
+                                <button type="submit" class="btn btn-sm btn-danger">Archiver</button>
                             </form>
                         {% endif %}
                     </td>
