@@ -247,3 +247,5 @@ L'utilisateur peut créer un brouillon, mais seul le gestionnaire peut le valide
 7. **Statuts comptabilisés :** uniquement `validee` et `livree`.
 
 8. **Vue :** affiche uniquement les données transmises par le contrôleur. Aucune requête SQL dans la vue.
+
+

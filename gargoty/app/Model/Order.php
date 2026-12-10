@@ -476,4 +476,52 @@ class Order extends ActiveRecord
         }
     }
        
+
+            /**
+         * Retourne [['jour' => '2026-12-01', 'commandes' => 3, 'ca' => 15000.0], ...]
+         * avec tous les jours de la période, y compris ceux à 0.
+         *
+         * @return array<int, array{jour:string, commandes:int, ca:float}>
+         */
+        public function dailyEvolutionBetween(string $start, string $end): array
+        {
+            $this->assertValidPeriod($start, $end);
+
+            $rows = $this->db->fetchAll(
+                "SELECT date(date_commande, 'localtime') AS jour,
+                        COUNT(*) AS commandes,
+                        COALESCE(SUM(total), 0) AS ca
+                FROM orders
+                WHERE date(date_commande, 'localtime') BETWEEN ? AND ?
+                AND statut IN (?, ?)
+                GROUP BY jour
+                ORDER BY jour ASC",
+                [$start, $end, OrderStatus::VALIDEE, OrderStatus::LIVREE]
+            );
+
+            $byDay = [];
+            foreach ($rows as $r) {
+                $data = $r instanceof Collection ? $r->getData() : $r;
+                $byDay[(string) $data['jour']] = [
+                    'commandes' => (int) $data['commandes'],
+                    'ca'        => (float) $data['ca'],
+                ];
+            }
+
+            // Compléter les jours manquants avec 0
+            $result = [];
+            $cursor = new \DateTimeImmutable($start);
+            $last   = new \DateTimeImmutable($end);
+            while ($cursor <= $last) {
+                $d = $cursor->format('Y-m-d');
+                $result[] = [
+                    'jour'      => $d,
+                    'commandes' => $byDay[$d]['commandes'] ?? 0,
+                    'ca'        => $byDay[$d]['ca'] ?? 0.0,
+                ];
+                $cursor = $cursor->modify('+1 day');
+            }
+            return $result;
+        }
+
 }

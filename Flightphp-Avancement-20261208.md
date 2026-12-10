@@ -154,7 +154,7 @@ On ne peut pas supprimer un client référencé par une commande ni un produit r
 | Chiffre d'affaires | [x] | 09/12/2026 | ETU004114 |
 | Commandes en attente | [x] | 09/12/2026 | ETU004114 |
 | Choix de la période | [x] | 10/12/2026 | ETU004114 |
-| Graphique d'évolution adapté à la donnée | [ ] | — | — |
+| Graphique d'évolution adapté à la donnée | [x] | 10/12/2026 | ETU004114 |
 | Totaux identiques à ceux des listes | [ ] | — | — |
 
 **Type de graphique choisi et justification :** pas encore choisi. Le tableau de bord affiche le nombre de commandes du jour, les commandes en attente et, pour le gestionnaire, le chiffre d'affaires du jour et du mois.

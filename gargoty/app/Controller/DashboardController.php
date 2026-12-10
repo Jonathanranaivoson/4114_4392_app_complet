@@ -52,11 +52,18 @@ class DashboardController
             'pendingOrders'   => $this->orders->countPending(),
         ];
 
-        if ($role === 'gestionnaire') {
+            
+                if ($role === 'gestionnaire') {
             $data['revenueInPeriod'] = $this->orders->sumRevenueBetween($start, $end);
+
+            $evolution = $this->orders->dailyEvolutionBetween($start, $end);
+            $data['chartLabels']    = json_encode(array_column($evolution, 'jour'));
+            $data['chartRevenue']   = json_encode(array_column($evolution, 'ca'));
+            $data['chartOrders']    = json_encode(array_column($evolution, 'commandes'));
         }
 
         $this->app->render('dashboard.twig', $data);
+
     }
 
     /**
