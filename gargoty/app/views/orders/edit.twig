@@ -14,6 +14,7 @@
     {% if errors.lines %}<div class="alert alert-danger" role="alert">{{ errors.lines }}</div>{% endif %}
 
     <form method="post" action="/commandes/{{ commande.id }}/modifier" class="card order-form" id="order-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <div class="mb-4">
             <label for="client_id" class="form-label">Client *</label>
             <select id="client_id" name="client_id"

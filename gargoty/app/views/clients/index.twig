@@ -26,32 +26,20 @@
             {% for client in clients %}
                 <tr>
                     <td>{{ client.id }}</td>
-                    <td>
-                        {{ client.nom }}
-                        {% if client.isDeleted() %}
-                            <span class="badge bg-secondary">Supprimé</span>
-                        {% endif %}
-                    </td>
+                    <td>{{ client.nom }}</td>
                     <td>{{ client.getData.email ?? 'Non renseigné' }}</td>
                     <td>{{ client.telephone }}</td>
                     <td>
                         {% if session.get('user_role') == 'gestionnaire' %}
-                            {% if client.isDeleted() %}
-                                <form method="POST" action="/clients/{{ client.id }}/restore" class="d-inline">
-                                    <button type="submit" class="btn btn-sm btn-success">Restaurer</button>
-                                </form>
-                            {% else %}
-                                <a href="/clients/{{ client.id }}" class="btn btn-sm btn-info">Voir</a>
-                                <a href="/clients/{{ client.id }}/edit" class="btn btn-sm btn-warning">Modifier</a>
-                                <form method="POST" action="/clients/{{ client.id }}/delete" class="d-inline"
-                                      onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer le client {{ client.nom }} ?');">
-                                    <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
-                                </form>
-                            {% endif %}
+                            <a href="/clients/{{ client.id }}" class="btn btn-sm btn-info">Voir</a>
+                            <a href="/clients/{{ client.id }}/edit" class="btn btn-sm btn-warning">Modifier</a>
+                            <form method="POST" action="/clients/{{ client.id }}/delete" class="d-inline"
+                                  onsubmit="return confirm('Archiver le client {{ client.nom }} ? Il pourra être restauré par un administrateur.');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <button type="submit" class="btn btn-sm btn-danger">Archiver</button>
+                            </form>
                         {% else %}
-                            {% if not client.isDeleted() %}
-                                <a href="/clients/{{ client.id }}" class="btn btn-sm btn-info">Voir</a>
-                            {% endif %}
+                            <a href="/clients/{{ client.id }}" class="btn btn-sm btn-info">Voir</a>
                         {% endif %}
                     </td>
                 </tr>

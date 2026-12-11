@@ -1,0 +1,19 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Confirmer l’adresse e-mail{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h1>Confirmer l’adresse e-mail</h1>
+    {% if error or not tokenUsable %}
+        <div class="alert alert-danger">{{ error }}</div>
+        <a class="btn btn-link" href="/verify-email">Demander un nouveau lien</a>
+    {% else %}
+        <p>Confirmez cette adresse pour activer le compte ou terminer le changement d’adresse.</p>
+        <form method="post" action="/verify-email/{{ token }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn btn-primary">Confirmer l’adresse</button>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

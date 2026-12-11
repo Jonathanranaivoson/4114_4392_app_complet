@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\User;
+use App\Model\AuditLog;
 use flight\database\SimplePdo;
 use flight\Engine;
 use flight\Session;
@@ -14,12 +15,14 @@ class AdminUserController
     private Engine $app;
     private Session $session;
     private User $users;
+    private AuditLog $auditLog;
 
     public function __construct(Engine $app, SimplePdo $db, Session $session)
     {
         $this->app = $app;
         $this->session = $session;
         $this->users = new User($db);
+        $this->auditLog = new AuditLog($db);
     }
 
     public function index(): void
@@ -68,6 +71,13 @@ class AdminUserController
         }
 
         $this->users->updateRole($userId, $requestedRole);
+        $this->auditLog->record(
+            (int) $this->session->get('user_id'),
+            'user_role_changed',
+            'user',
+            $userId,
+            ['old_role' => $currentRole, 'new_role' => $requestedRole]
+        );
 
         $this->session->set('flash_success', 'Le rôle du compte a été mis à jour.');
         $this->app->redirect('/admin/users');

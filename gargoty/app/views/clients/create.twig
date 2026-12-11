@@ -15,7 +15,7 @@
                 <div class="card-body">
                     
                     <form method="POST" action="/clients/store" id="form-client">
-                        
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                         <div class="mb-3">
                             <label for="nom" class="form-label">Nom complet *</label>
                             <input type="text" 

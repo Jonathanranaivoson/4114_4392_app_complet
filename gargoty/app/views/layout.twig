@@ -22,15 +22,21 @@
             <nav class="site-nav">
                 {% if session.get('user_role') == 'utilisateur' or session.get('user_role') == 'gestionnaire' %}
                     <a href="/dashboard">Tableau de bord</a>
+                    <a href="/profile">Mon profil</a>
                     <a href="/produits">Liste produit</a>
                     <a href="/clients">Clients</a>
                     <a href="/commandes">Liste des commandes</a>
                 {% else %}
                     <a href="/admin/dashboard">Tableau de bord</a>
+                    <a href="/profile">Mon profil</a>
                     <a href="/admin/users">Comptes</a>
                     <a href="/admin/trash">Corbeille</a>
+                    <a href="/admin/journal">Journal</a>
                 {% endif %}
-                <a href="/logout">Déconnexion</a>
+                <form method="post" action="/logout" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button type="submit" class="btn btn-link">Déconnexion</button>
+                </form>
             </nav>
         {% else %}
             <p class="header-auth"><a href="/login">Connexion</a><span aria-hidden="true">·</span><a href="/register">Inscription</a></p>

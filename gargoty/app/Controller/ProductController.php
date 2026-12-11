@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\Product;
+use App\Model\AuditLog;
 use flight\Engine;
 use flight\database\SimplePdo;
 use flight\Session;
@@ -14,6 +15,7 @@ class ProductController
     private Product $products;
     private Session $session;
     private SimplePdo $db;
+    private AuditLog $auditLog;
 
    public function __construct(Engine $app, SimplePdo $db, Session $session)
 {
@@ -21,6 +23,7 @@ class ProductController
     $this->db = $db;
     $this->products = new Product($db);
     $this->session = $session;
+    $this->auditLog = new AuditLog($db);
 }
     public function index(): void
     {
@@ -253,6 +256,12 @@ public function update(string $id): void
             return;
         }
 
+        $this->auditLog->record(
+            (int) $this->session->get('user_id'),
+            'item_soft_deleted',
+            'products',
+            $productId
+        );
         $this->session->set('flash_success', 'Le produit a été archivé.');
         $this->app->redirect('/produits');
     }

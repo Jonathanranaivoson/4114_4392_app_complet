@@ -24,10 +24,12 @@
                             <td>{{ item.deleted_at|date('d/m/Y H:i') }}</td>
                             <td class="d-flex gap-2">
                                 <form method="post" action="/admin/trash/{{ section }}/{{ item.id }}/restore">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                                     <button class="btn btn-sm btn-success">Restaurer</button>
                                 </form>
                                 <form method="post" action="/admin/trash/{{ section }}/{{ item.id }}/delete"
                                       onsubmit="return confirm('Suppression définitive. Confirmer ?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                                     <button class="btn btn-sm btn-danger">Supprimer définitivement</button>
                                 </form>
                             </td>

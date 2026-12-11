@@ -220,10 +220,12 @@ class OrderController
         }
 
         $lignes = $this->orders->findLines($orderId);
+        $statusHistory = $this->orders->findStatusHistory($orderId);
 
         $this->app->render('orders/show.twig', [
             'commande' => $commande,
             'lignes' => $lignes,
+            'statusHistory' => $statusHistory,
         ]);
     }
 
@@ -486,7 +488,7 @@ class OrderController
         }
 
         try {
-            $this->orders->changeStatus($orderId, $status);
+            $this->orders->changeStatus($orderId, $status, $this->authenticatedUserId());
         } catch (RuntimeException $e) {
             $this->session->set('flash_error', $e->getMessage());
             $this->app->redirect('/commandes/' . $orderId);

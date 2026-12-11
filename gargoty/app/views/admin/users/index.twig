@@ -30,6 +30,7 @@
                                 <span>Compte administrateur actuel</span>
                             {% else %}
                                 <form method="POST" action="/admin/users/{{ user.id }}/role" class="d-flex gap-2">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                                     <label class="visually-hidden" for="role-{{ user.id }}">Rôle de {{ user.nom }}</label>
                                     <select class="form-select" id="role-{{ user.id }}" name="role">
                                         {% for role in roles %}

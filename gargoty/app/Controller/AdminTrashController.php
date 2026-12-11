@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Model\AuditLog;
 use flight\Engine;
 use flight\database\SimplePdo;
 use flight\Session;
@@ -13,12 +14,14 @@ class AdminTrashController
     private Engine $app;
     private SimplePdo $db;
     private Session $session;
+    private AuditLog $auditLog;
 
     public function __construct(Engine $app, SimplePdo $db, Session $session)
     {
         $this->app = $app;
         $this->db = $db;
         $this->session = $session;
+        $this->auditLog = new AuditLog($db);
     }
 
     private function requireAdmin(): void
@@ -70,6 +73,12 @@ class AdminTrashController
             return;
         }
 
+        $this->auditLog->record(
+            (int) $this->session->get('user_id'),
+            'item_restored',
+            $type,
+            $recordId
+        );
         $this->session->set('flash_success', 'Élément restauré.');
         $this->app->redirect('/admin/trash');
     }
@@ -109,6 +118,12 @@ class AdminTrashController
             return;
         }
 
+        $this->auditLog->record(
+            (int) $this->session->get('user_id'),
+            'item_hard_deleted',
+            $type,
+            $recordId
+        );
         $this->session->set('flash_success', 'Élément supprimé définitivement.');
         $this->app->redirect('/admin/trash');
     }

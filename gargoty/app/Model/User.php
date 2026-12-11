@@ -15,6 +15,7 @@ use flight\util\Collection;
  * @property string $password
  * @property string $role
  * @property string|null $created_at
+ * @property ?string $email_verified_at
  */
 class User extends ActiveRecord
 {

@@ -18,6 +18,7 @@
                 {% endif %}
 
                 <form method="POST" action="/register">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                     <div class="mb-3">
                         <label for="nom" class="form-label">Nom complet *</label>
                         <input type="text" class="form-control" id="nom" name="nom" required>

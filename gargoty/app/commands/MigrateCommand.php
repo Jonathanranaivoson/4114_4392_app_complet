@@ -217,7 +217,7 @@ class MigrateCommand extends AbstractBaseCommand
             // Split on semicolons at end of lines for multi-statement files
             $statements = $this->splitSql($sql);
             foreach ($statements as $statement) {
-                $db->exec($statement);
+                $this->executeMigrationStatement($db, $statement);
             }
 
             $stmt = $db->prepare(
@@ -234,6 +234,43 @@ class MigrateCommand extends AbstractBaseCommand
             }
             throw $e;
         }
+    }
+
+    private function executeMigrationStatement(SimplePdo $db, string $statement): void
+    {
+        if (preg_match(
+            '/^ALTER\s+TABLE\s+([A-Za-z_][A-Za-z0-9_]*)\s+ADD\s+COLUMN\s+([A-Za-z_][A-Za-z0-9_]*)\s+.+$/is',
+            trim($statement),
+            $matches
+        ) === 1 && $this->columnExists($db, $matches[1], $matches[2])) {
+            return;
+        }
+
+        $db->exec($statement);
+    }
+
+    private function columnExists(SimplePdo $db, string $table, string $column): bool
+    {
+        $driver = $db->getAttribute(\PDO::ATTR_DRIVER_NAME);
+        if ($driver === 'sqlite') {
+            foreach ($db->fetchAll('PRAGMA table_info("' . $table . '")') as $definition) {
+                if (($definition['name'] ?? null) === $column) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        if ($driver === 'mysql') {
+            return (int) $db->fetchField(
+                'SELECT COUNT(*) FROM information_schema.columns
+                 WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?',
+                [$table, $column]
+            ) > 0;
+        }
+
+        return false;
     }
 
     /**

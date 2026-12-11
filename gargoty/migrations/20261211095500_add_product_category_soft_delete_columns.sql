@@ -1,0 +1,2 @@
+ALTER TABLE products ADD COLUMN deleted_at DATETIME NULL;
+ALTER TABLE categories ADD COLUMN deleted_at DATETIME NULL;

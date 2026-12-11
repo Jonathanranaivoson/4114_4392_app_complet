@@ -1,14 +1,35 @@
-# Flight PHP Skeleton
+# Gargoty
 
-Official starter for [Flight PHP](https://docs.flightphp.com) — a fast, simple, extensible micro-framework.
+Application de gestion pour gargote, réalisée avec [Flight PHP](https://docs.flightphp.com) et SQLite.
 
-This repository is what you get from:
+## Lancement de l’application
 
-```bash
-composer create-project flightphp/skeleton cool-project-name
+Depuis la racine du dépôt :
+
+```sh
+cd gargoty
+composer install
+php runway migrate
+composer start
 ```
 
-It is built so **you can write every line yourself**, following one clear application pattern, and so **AI coding tools succeed** when you choose to use them. Same codebase either way.
+Ouvre ensuite <http://localhost:8000>. Le serveur de développement sert l’application sur le port 8000.
+
+Les nouveaux comptes doivent vérifier leur adresse avant de se connecter. L’envoi d’e-mails est simulé localement : les liens de vérification, de changement d’adresse et de réinitialisation sont écrits dans `app/log/development-mail/outbox.log`. Ce fichier est ignoré par Git, se trouve hors de `public/` et n’est pas un service d’envoi réel. Les jetons expirent après 60 minutes; une adresse est limitée à trois demandes par période de 15 minutes.
+
+Pour obtenir un compte administrateur de démonstration, inscris-toi, vérifie l’adresse en ouvrant le lien de la boîte locale, puis attribue le rôle en local :
+
+```sh
+sqlite3 database.sqlite "UPDATE users SET role = 'administrateur' WHERE email = 'ton-adresse@example.test';"
+```
+
+Déconnecte-toi puis reconnecte-toi pour charger le nouveau rôle. Aucun mot de passe administrateur commun n’est fourni dans le dépôt.
+
+L’application applique ses changements de base avec les migrations de `migrations/`. Elles mettent aussi à niveau les anciennes bases, notamment en ajoutant les colonnes `deleted_at` manquantes aux produits et catégories et `user_id` aux commandes historiques. Le créateur de ces anciennes commandes reste inconnu; leur `user_id` est donc laissé à `NULL`. Les scripts de référence `schema.sql` et `seed.sql` sont conservés dans le dossier `../Reponses_Todo_script/`.
+
+## Socle Flight PHP
+
+Ce projet utilise le squelette officiel [Flight PHP](https://docs.flightphp.com), un micro-framework PHP rapide, simple et extensible.
 
 ---
 

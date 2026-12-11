@@ -1,7 +1,10 @@
 <?php
 namespace App\Controller;
 
+use App\Model\AuditLog;
 use App\Model\User;
+use App\Utils\AccountSecurityService;
+use App\Utils\CsrfToken;
 use flight\database\SimplePdo;
 use flight\Engine;
 use flight\Session;
@@ -11,12 +14,24 @@ class AuthController
     private Engine $app;
     private Session $session;
     private SimplePdo $db;
+    private AccountSecurityService $accountSecurity;
+    private AuditLog $auditLog;
+    private CsrfToken $csrfToken;
 
-    public function __construct(Engine $app, Session $session, SimplePdo $db)
-    {
+    public function __construct(
+        Engine $app,
+        Session $session,
+        SimplePdo $db,
+        AccountSecurityService $accountSecurity,
+        AuditLog $auditLog,
+        CsrfToken $csrfToken
+    ) {
         $this->app = $app;
         $this->session = $session;
         $this->db = $db;
+        $this->accountSecurity = $accountSecurity;
+        $this->auditLog = $auditLog;
+        $this->csrfToken = $csrfToken;
     }
 
     public function showLogin(): void
@@ -31,13 +46,28 @@ class AuthController
 
     public function login(): void
     {
+        if (!$this->hasValidCsrfToken()) {
+            $this->app->halt(403, 'Le formulaire a expiré. Rechargez la page et réessayez.');
+            return;
+        }
+
         $data = $this->app->request()->data;
-        $email = trim((string) ($data['email'] ?? ''));
+        $email = AccountSecurityService::normalizeEmail((string) ($data['email'] ?? ''));
         $password = (string) ($data['password'] ?? '');
 
         $user = (new User($this->db))->findByEmail($email);
 
         if ($user->isHydrated() && password_verify($password, (string) $user->password)) {
+            if ($user->email_verified_at === null) {
+                $this->auditLog->record((int) $user->id, 'login_blocked_unverified', 'user', (int) $user->id);
+                $this->app->render('login', [
+                    'error' => 'Vérifiez votre adresse e-mail avant de vous connecter.',
+                    'email' => $email,
+                ]);
+                return;
+            }
+
+            $this->session->regenerate();
             $this->session->set('user_id', $user->id);
             $this->session->set('user_role', $user->role);
             $this->session->set('user_nom', $user->nom);
@@ -55,16 +85,28 @@ class AuthController
             return;
         }
 
+        $this->auditLog->record(
+            $user->isHydrated() ? (int) $user->id : null,
+            'login_failed',
+            $user->isHydrated() ? 'user' : null,
+            $user->isHydrated() ? (int) $user->id : null
+        );
         $this->app->render('login', [
             'error' => 'Email ou mot de passe incorrect.',
+            'email' => $email,
         ]);
     }
 
     public function register(): void
     {
+        if (!$this->hasValidCsrfToken()) {
+            $this->app->halt(403, 'Le formulaire a expiré. Rechargez la page et réessayez.');
+            return;
+        }
+
         $data = $this->app->request()->data;
         $nom = trim((string) ($data['nom'] ?? ''));
-        $email = trim((string) ($data['email'] ?? ''));
+        $email = AccountSecurityService::normalizeEmail((string) ($data['email'] ?? ''));
         $password = (string) ($data['password'] ?? '');
 
         if ($nom === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false || strlen($password) < 6) {
@@ -84,14 +126,34 @@ class AuthController
         $user->email = $email;
         $user->password = password_hash($password, PASSWORD_DEFAULT);
         $user->role = 'utilisateur';
+        $user->email_verified_at = null;
         $user->save();
 
-        $this->app->redirect('/login');
+        try {
+            $this->accountSecurity->sendInitialVerification((int) $user->id, $email);
+        } catch (\RuntimeException $exception) {
+            $this->session->set(
+                'flash_error',
+                'Compte créé, mais le lien local n’a pas pu être écrit : ' . $exception->getMessage()
+            );
+        }
+
+        $this->app->redirect('/verify-email');
     }
 
     public function logout(): void
     {
+        if (!$this->hasValidCsrfToken()) {
+            $this->app->halt(403, 'Le formulaire a expiré. Rechargez la page et réessayez.');
+            return;
+        }
+
         $this->session->clear();
         $this->app->redirect('/login');
+    }
+
+    private function hasValidCsrfToken(): bool
+    {
+        return $this->csrfToken->isValid($this->app->request()->data['csrf_token'] ?? null);
     }
 }
