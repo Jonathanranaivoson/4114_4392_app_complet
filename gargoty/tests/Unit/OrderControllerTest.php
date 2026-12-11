@@ -368,7 +368,8 @@ class OrderControllerTest extends TestCase
             'CREATE TABLE clients (
                 id INTEGER PRIMARY KEY,
                 nom TEXT NOT NULL,
-                telephone TEXT NOT NULL
+                telephone TEXT NOT NULL,
+                deleted_at DATETIME DEFAULT NULL
             )'
         );
         $db->exec(

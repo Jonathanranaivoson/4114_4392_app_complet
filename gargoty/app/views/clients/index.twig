@@ -26,17 +26,32 @@
             {% for client in clients %}
                 <tr>
                     <td>{{ client.id }}</td>
-                    <td>{{ client.nom }}</td>
-                    <td>{{ client.email ?? 'Non renseigné' }}</td>
+                    <td>
+                        {{ client.nom }}
+                        {% if client.isDeleted() %}
+                            <span class="badge bg-secondary">Supprimé</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ client.getData.email ?? 'Non renseigné' }}</td>
                     <td>{{ client.telephone }}</td>
                     <td>
-                        <a href="/clients/{{ client.id }}" class="btn btn-sm btn-info">Voir</a>
                         {% if session.get('user_role') == 'gestionnaire' %}
-                            <a href="/clients/{{ client.id }}/edit" class="btn btn-sm btn-warning">Modifier</a>
-                            <form method="POST" action="/clients/{{ client.id }}/delete" class="d-inline"
-                                  onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer définitivement le client {{ client.nom }} ? Cette action est irréversible.');">
-                                <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
-                            </form>
+                            {% if client.isDeleted() %}
+                                <form method="POST" action="/clients/{{ client.id }}/restore" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-success">Restaurer</button>
+                                </form>
+                            {% else %}
+                                <a href="/clients/{{ client.id }}" class="btn btn-sm btn-info">Voir</a>
+                                <a href="/clients/{{ client.id }}/edit" class="btn btn-sm btn-warning">Modifier</a>
+                                <form method="POST" action="/clients/{{ client.id }}/delete" class="d-inline"
+                                      onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer le client {{ client.nom }} ?');">
+                                    <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                                </form>
+                            {% endif %}
+                        {% else %}
+                            {% if not client.isDeleted() %}
+                                <a href="/clients/{{ client.id }}" class="btn btn-sm btn-info">Voir</a>
+                            {% endif %}
                         {% endif %}
                     </td>
                 </tr>
