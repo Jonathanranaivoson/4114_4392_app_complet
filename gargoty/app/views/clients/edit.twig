@@ -25,7 +25,8 @@
             <div class="card shadow">
                 <div class="card-body">
                     
-                    <form method="POST" action="/clients/{{ client.id }}/update">
+                    <form method="POST" action="/clients/{{ client.id }}/update" id="form-client">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                         <input type="hidden" name="return_page" value="{{ returnPage }}">
                         
                         <div class="mb-3">

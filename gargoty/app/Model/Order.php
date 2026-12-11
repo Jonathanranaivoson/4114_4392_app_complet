@@ -12,7 +12,7 @@ use RuntimeException;
 /**
  * @property int $id
  * @property int $client_id
- * @property int $user_id
+ * @property int|null $user_id
  * @property string $date_commande
  * @property string $statut
  * @property float $total
@@ -246,6 +246,21 @@ class Order extends ActiveRecord
     }
 
     /**
+     * @return array<int, Collection|array<string, mixed>>
+     */
+    public function findStatusHistory(int $orderId): array
+    {
+        return $this->db->fetchAll(
+            'SELECT h.old_status, h.new_status, h.changed_at, u.nom AS changed_by
+             FROM order_status_history h
+             INNER JOIN users u ON u.id = h.changed_by_user_id
+             WHERE h.order_id = ?
+             ORDER BY h.changed_at ASC, h.id ASC',
+            [$orderId]
+        );
+    }
+
+    /**
      *
      * @param array<int, array{product_id:int, quantite:int, prix_unitaire:float}> $lines
      * @return int l'ID de la commande créée
@@ -352,8 +367,12 @@ class Order extends ActiveRecord
         }
     }
 
-    public function changeStatus(int $orderId, string $newStatus): void
+    public function changeStatus(int $orderId, string $newStatus, int $changedByUserId): void
     {
+        if ($changedByUserId < 1) {
+            throw new RuntimeException('Utilisateur de la transition invalide.');
+        }
+
         $this->db->beginTransaction();
         try {
             $order = $this->db->fetchRow('SELECT statut FROM orders WHERE id = ?', [$orderId]);
@@ -433,6 +452,13 @@ class Order extends ActiveRecord
             if ($updated->rowCount() !== 1) {
                 throw new RuntimeException('La commande a été modifiée pendant cette opération.');
             }
+
+            $this->db->runQuery(
+                'INSERT INTO order_status_history
+                    (order_id, old_status, new_status, changed_by_user_id)
+                 VALUES (?, ?, ?, ?)',
+                [$orderId, $current, $newStatus, $changedByUserId]
+            );
 
             $this->db->commit();
         } catch (\Throwable $e) {
@@ -534,6 +560,17 @@ class Order extends ActiveRecord
             return $result;
         }
 
+        /**
+         * @param array{
+         *     search:string,
+         *     status:string,
+         *     date_from:string,
+         *     date_to:string,
+         *     category_id:int,
+         *     sort:string,
+         *     direction:string
+         * } $filters
+         */
         public function sumFiltered(array $filters): float
         {
             [$where, $params] = $this->buildListWhere($filters);

@@ -14,9 +14,12 @@ use App\Controller\AuthController;
 use App\Controller\DashboardController;
 use App\Controller\AdminUserController;
 use App\Controller\AdminTrashController;
+use App\Controller\AdminJournalController;
+use App\Controller\AccountController;
 use App\Middleware\AdminMiddleware;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\ClientAccessMiddleware;
+use App\Middleware\CsrfMiddleware;
 use App\Middleware\ManagerMiddleware;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
@@ -41,12 +44,25 @@ $router->group('', function (Router $router) use ($config) {
         $router->post('/login', [AuthController::class, 'login']);
         $router->get('/register', [AuthController::class, 'showRegister']);
         $router->post('/register', [AuthController::class, 'register']);
-        $router->get('/logout', [AuthController::class, 'logout']);
+        $router->post('/logout', [AuthController::class, 'logout']);
+
+        $router->get('/forgot-password', [AccountController::class, 'showForgotPassword']);
+        $router->post('/forgot-password', [AccountController::class, 'requestPasswordReset']);
+        $router->get('/reset-password/@token:[a-f0-9]+', [AccountController::class, 'showResetPassword']);
+        $router->post('/reset-password/@token:[a-f0-9]+', [AccountController::class, 'resetPassword']);
+        $router->get('/verify-email', [AccountController::class, 'showVerification']);
+        $router->post('/verify-email/resend', [AccountController::class, 'resendVerification']);
+        $router->get('/verify-email/@token:[a-f0-9]+', [AccountController::class, 'showEmailVerification']);
+        $router->post('/verify-email/@token:[a-f0-9]+', [AccountController::class, 'confirmEmailVerification']);
+        $router->get('/profile', [AccountController::class, 'showProfile'])
+            ->addMiddleware(AuthMiddleware::class);
+        $router->post('/profile/email', [AccountController::class, 'requestEmailChange'])
+            ->addMiddleware(AuthMiddleware::class);
 
         $router->group('/admin/users', function (Router $router) {
             $router->get('', [AdminUserController::class, 'index']);
             $router->post('/@id:[0-9]+/role', [AdminUserController::class, 'updateRole']);
-        }, [AdminMiddleware::class]);
+        }, [AuthMiddleware::class, AdminMiddleware::class]);
 
         $router->get('/dashboard', [DashboardController::class, 'index'])
             ->addMiddleware(AuthMiddleware::class);
@@ -89,18 +105,6 @@ $router->group('', function (Router $router) use ($config) {
         ->addMiddleware(ClientAccessMiddleware::class)
         ->addMiddleware(ManagerMiddleware::class);
 
-    $router->post('/clients/@id:[0-9]+/restore', [\App\Controller\ClientController::class, 'restore'])
-        ->addMiddleware(AuthMiddleware::class)
-        ->addMiddleware(ClientAccessMiddleware::class)
-        ->addMiddleware(ManagerMiddleware::class);
-
-    $router->get('/profile', [ProfileController::class, 'edit'])
-        ->addMiddleware(AuthMiddleware::class);
-    $router->post('/profile', [ProfileController::class, 'update'])
-        ->addMiddleware(AuthMiddleware::class);
-    $router->post('/profile/password', [ProfileController::class, 'changePassword'])
-        ->addMiddleware(AuthMiddleware::class);
-
     $router->get('/produits', [ProductController::class, 'index'])
         ->addMiddleware(AuthMiddleware::class);
     $router->get('/produits/creer', [ProductController::class, 'create'])
@@ -141,6 +145,7 @@ $router->group('', function (Router $router) use ($config) {
 
     $router->group('/admin', function (Router $router) {
         $router->get('/dashboard', [AdminUserController::class, 'dashboard']);
+        $router->get('/journal', [AdminJournalController::class, 'index']);
     }, [AuthMiddleware::class, AdminMiddleware::class]);     
     
     $router->group('/admin/trash', function (Router $router) {
@@ -153,4 +158,4 @@ $router->group('', function (Router $router) use ($config) {
         ->addMiddleware(AuthMiddleware::class)
         ->addMiddleware(ManagerMiddleware::class);
 
-}, [SecurityHeadersMiddleware::class]);
+}, [SecurityHeadersMiddleware::class, CsrfMiddleware::class]);

@@ -52,6 +52,7 @@
         <a href="/produits/{{ produit.id }}/modifier?page={{ returnPage }}" class="btn btn-warning">Modifier</a>
         <form action="/produits/{{ produit.id }}/supprimer" method="POST" class="d-inline"
               onsubmit="return confirm('Archiver ce produit ? Il pourra être restauré par un administrateur.');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <input type="hidden" name="return_page" value="{{ returnPage }}">
             <button type="submit" class="btn btn-danger">Archiver</button>
         </form>

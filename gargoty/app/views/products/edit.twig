@@ -17,6 +17,7 @@
 <h1>Modifier le produit</h1>
 
 <form method="post" action="/produits/{{ produit.id }}/modifier" class="card p-4 mt-3">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     {% include 'products/form.twig' %}
     <div class="mt-3">
         <input type="hidden" name="return_page" value="{{ returnPage }}">

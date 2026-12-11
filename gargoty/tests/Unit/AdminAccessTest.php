@@ -82,6 +82,18 @@ class AdminAccessTest extends TestCase
         $user = $db->fetchRow('SELECT role FROM users WHERE id = ?', [2]);
         self::assertNotNull($user);
         $this->assertSame('gestionnaire', $user->getData()['role']);
+        $this->assertSame(
+            'user_role_changed',
+            $db->fetchField('SELECT action FROM audit_logs WHERE entity_id = 2')
+        );
+        $details = json_decode(
+            (string) $db->fetchField('SELECT details FROM audit_logs WHERE entity_id = 2'),
+            true,
+            512,
+            JSON_THROW_ON_ERROR
+        );
+        $this->assertSame('utilisateur', $details['old_role']);
+        $this->assertSame('gestionnaire', $details['new_role']);
     }
 
     public function testAdministratorCannotChangeOwnRole(): void
@@ -137,6 +149,17 @@ class AdminAccessTest extends TestCase
             "INSERT INTO users (id, nom, email, role, created_at) VALUES
             (1, 'Admin', 'admin@example.test', 'administrateur', '2026-12-08 10:00:00'),
             (2, 'Employee', 'employee@example.test', 'utilisateur', '2026-12-08 10:00:00')"
+        );
+        $db->exec(
+            'CREATE TABLE audit_logs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                actor_user_id INTEGER NULL,
+                action TEXT NOT NULL,
+                entity_type TEXT NULL,
+                entity_id INTEGER NULL,
+                details TEXT NULL,
+                created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )'
         );
 
         return $db;

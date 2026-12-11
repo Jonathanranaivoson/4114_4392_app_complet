@@ -16,6 +16,7 @@
 
 use App\Utils\Config;
 use App\Utils\DatabaseFactory;
+use App\Utils\CsrfToken;
 use Dice\Dice;
 use flight\database\SimplePdo;
 use flight\debug\tracy\TracyExtensionLoader;
@@ -109,6 +110,8 @@ if (PHP_SAPI === 'cli') {
 }
 $session = new Session($sessionOptions);
 $twig->addGlobal('session', $session);
+$csrfToken = new CsrfToken($session);
+$twig->addGlobal('csrf_token', $csrfToken->token());
 
 // ---------------------------------------------------------------------------
 // Dice + Engine substitutions (required — see Flight DI docs)
@@ -121,6 +124,7 @@ $substitutions = [
     Config::class => $config,
     Environment::class => $twig,
     Session::class => $session,
+    CsrfToken::class => $csrfToken,
 ];
 
 if ($db instanceof SimplePdo) {
@@ -135,6 +139,7 @@ $container = $container->addRule('*', [
 $container = $container->addRule(Config::class, ['shared' => true]);
 $container = $container->addRule(Environment::class, ['shared' => true]);
 $container = $container->addRule(Session::class, ['shared' => true]);
+$container = $container->addRule(CsrfToken::class, ['shared' => true]);
 if ($db instanceof SimplePdo) {
     $container = $container->addRule(SimplePdo::class, ['shared' => true]);
 }

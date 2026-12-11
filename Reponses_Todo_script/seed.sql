@@ -1,7 +1,7 @@
-INSERT OR IGNORE INTO users (nom, email, password, role) 
+INSERT OR IGNORE INTO users (nom, email, password, role, email_verified_at)
 VALUES ('Admin Gargote', 'admin2@gargote.com',
         '$2y$12$P0b6KHELMXnOcxksa6ZZaexNOj6bAAqUgyjz1fu3wc52xAQ6tLo..',
-        'administrateur');
+        'administrateur', CURRENT_TIMESTAMP);
 
 INSERT OR IGNORE INTO clients (nom, email, telephone) VALUES 
 ('Rakoto Jean', 'rakoto@email.com', '0341122334'),

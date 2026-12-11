@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\Client;
+use App\Model\AuditLog;
 use flight\database\SimplePdo;
 use flight\Engine;
 use flight\session;
@@ -14,12 +15,14 @@ class ClientController
     private Engine $app;
     private SimplePdo $db;
     private Session $session; 
+    private AuditLog $auditLog;
 
     public function __construct(Engine $app, SimplePdo $db, Session $session)
     {
         $this->app = $app;
         $this->db = $db;
         $this->session = $session;
+        $this->auditLog = new AuditLog($db);
     }
 
      public function index(): void
@@ -236,6 +239,12 @@ class ClientController
             return;
         }
 
+        $this->auditLog->record(
+            (int) $this->session->get('user_id'),
+            'item_soft_deleted',
+            'clients',
+            (int) $id
+        );
         $this->session->set('flash_success', 'Le client a été archivé.');
         $this->app->redirect('/clients' . $this->pageQuery($returnPage));
     }

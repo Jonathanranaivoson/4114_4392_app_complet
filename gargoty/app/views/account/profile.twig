@@ -1,0 +1,33 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Mon profil{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h1>Mon profil</h1>
+    {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+    {% if message %}
+        <div class="alert alert-info">{{ message }}</div>
+    {% endif %}
+    <dl class="row">
+        <dt class="col-sm-3">Nom</dt>
+        <dd class="col-sm-9">{{ user.nom }}</dd>
+        <dt class="col-sm-3">Adresse e-mail actuelle</dt>
+        <dd class="col-sm-9">{{ user.getData.email }}</dd>
+        <dt class="col-sm-3">Vérification</dt>
+        <dd class="col-sm-9">{{ user.getData.email_verified_at ? 'Vérifiée' : 'À vérifier' }}</dd>
+    </dl>
+    <h2 class="h4 mt-4">Changer d’adresse e-mail</h2>
+    <p>L’adresse actuelle reste active tant que la nouvelle adresse n’est pas confirmée.</p>
+    <form method="post" action="/profile/email" class="col-md-6">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="mb-3">
+            <label for="email" class="form-label">Nouvelle adresse e-mail</label>
+            <input type="email" class="form-control" id="email" name="email" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Envoyer la confirmation</button>
+    </form>
+</div>
+{% endblock %}
