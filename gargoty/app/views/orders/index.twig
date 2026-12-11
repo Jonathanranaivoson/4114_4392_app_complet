@@ -23,11 +23,15 @@
         <div class="col-md-2">
             <label for="order-status" class="form-label">Statut</label>
             <select id="order-status" name="status" class="form-select">
+            <option value="engages" {{ filters.status == 'engages' ? 'selected' : '' }}>
+                Validées + livrées
+            </option>
                 <option value="">Tous les statuts</option>
                 {% for value, label in constant('App\\Utils\\OrderStatus::LABELS') %}
                     <option value="{{ value }}" {{ filters.status == value ? 'selected' : '' }}>{{ label }}</option>
                 {% endfor %}
             </select>
+
         </div>
         <div class="col-md-2">
             <label for="order-date-from" class="form-label">Du</label>

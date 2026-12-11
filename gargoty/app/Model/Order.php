@@ -43,6 +43,34 @@ class Order extends ActiveRecord
         return $this->countFiltered($filters);
     }
 
+    public function countEngagedOnDate(string $date): int
+    {
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1) {
+            throw new RuntimeException('La date fournie est invalide.');
+        }
+
+        [$year, $month, $day] = array_map('intval', explode('-', $date));
+        if (!checkdate($month, $day, $year)) {
+            throw new RuntimeException('La date fournie est invalide.');
+        }
+
+        return (int) $this->db->fetchField(
+            "SELECT COUNT(*)
+             FROM orders
+             WHERE date(date_commande, 'localtime') = ?
+               AND statut IN (?, ?)",
+            [$date, OrderStatus::VALIDEE, OrderStatus::LIVREE]
+        );
+    }
+
+    public function countPending(): int
+    {
+        return (int) $this->db->fetchField(
+            'SELECT COUNT(*) FROM orders WHERE statut = ?',
+            [OrderStatus::BROUILLON]
+        );
+    }
+
     /**
      * @param array{
      *     search:string,
@@ -126,18 +154,28 @@ class Order extends ActiveRecord
             $conditions[] = 'c.nom LIKE ?';
             $params[] = '%' . $filters['search'] . '%';
         }
+       
         if ($filters['status'] !== '') {
+        if ($filters['status'] === 'engages') {
+            $conditions[] = 'o.statut IN (?, ?)';
+            $params[] = OrderStatus::VALIDEE;
+            $params[] = OrderStatus::LIVREE;
+        } else {
             $conditions[] = 'o.statut = ?';
             $params[] = $filters['status'];
         }
-        if ($filters['date_from'] !== '') {
-            $conditions[] = 'date(o.date_commande) >= ?';
-            $params[] = $filters['date_from'];
-        }
-        if ($filters['date_to'] !== '') {
-            $conditions[] = 'date(o.date_commande) <= ?';
-            $params[] = $filters['date_to'];
-        }
+    }
+    if ($filters['date_from'] !== '') {
+        $conditions[] = "date(o.date_commande, 'localtime') >= ?";
+        $params[] = $filters['date_from'];
+    }
+    if ($filters['date_to'] !== '') {
+        $conditions[] = "date(o.date_commande, 'localtime') <= ?";
+        $params[] = $filters['date_to'];
+    }
+
+
+
         if ($filters['category_id'] > 0) {
             $conditions[] = 'EXISTS (
                 SELECT 1
@@ -404,4 +442,108 @@ class Order extends ActiveRecord
             throw $e;
         }
     }
+
+     
+    public function countEngagedBetween(string $start, string $end): int
+    {
+        $this->assertValidPeriod($start, $end);
+
+        return (int) $this->db->fetchField(
+            "SELECT COUNT(*)
+            FROM orders
+            WHERE date(date_commande, 'localtime') BETWEEN ? AND ?
+            AND statut IN (?, ?)",
+            [$start, $end, OrderStatus::VALIDEE, OrderStatus::LIVREE]
+        );
+    }
+
+    public function sumRevenueBetween(string $start, string $end): float
+    {
+        $this->assertValidPeriod($start, $end);
+
+        return (float) $this->db->fetchField(
+            "SELECT COALESCE(SUM(total), 0)
+            FROM orders
+            WHERE date(date_commande, 'localtime') BETWEEN ? AND ?
+            AND statut IN (?, ?)",
+            [$start, $end, OrderStatus::VALIDEE, OrderStatus::LIVREE]
+        );
+    }
+
+    private function assertValidPeriod(string $start, string $end): void
+    {
+        foreach ([$start, $end] as $d) {
+            if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) !== 1) {
+                throw new RuntimeException('Date invalide : ' . $d);
+            }
+            [$y, $m, $day] = array_map('intval', explode('-', $d));
+            if (!checkdate($m, $day, $y)) {
+                throw new RuntimeException('Date invalide : ' . $d);
+            }
+        }
+        if ($start > $end) {
+            throw new RuntimeException('La date de début doit être antérieure ou égale à la date de fin.');
+        }
+    }
+       
+
+            /**
+         * Retourne [['jour' => '2026-12-01', 'commandes' => 3, 'ca' => 15000.0], ...]
+         * avec tous les jours de la période, y compris ceux à 0.
+         *
+         * @return array<int, array{jour:string, commandes:int, ca:float}>
+         */
+        public function dailyEvolutionBetween(string $start, string $end): array
+        {
+            $this->assertValidPeriod($start, $end);
+
+            $rows = $this->db->fetchAll(
+                "SELECT date(date_commande, 'localtime') AS jour,
+                        COUNT(*) AS commandes,
+                        COALESCE(SUM(total), 0) AS ca
+                FROM orders
+                WHERE date(date_commande, 'localtime') BETWEEN ? AND ?
+                AND statut IN (?, ?)
+                GROUP BY jour
+                ORDER BY jour ASC",
+                [$start, $end, OrderStatus::VALIDEE, OrderStatus::LIVREE]
+            );
+
+            $byDay = [];
+            foreach ($rows as $r) {
+                $data = $r instanceof Collection ? $r->getData() : $r;
+                $byDay[(string) $data['jour']] = [
+                    'commandes' => (int) $data['commandes'],
+                    'ca'        => (float) $data['ca'],
+                ];
+            }
+
+            // Compléter les jours manquants avec 0
+            $result = [];
+            $cursor = new \DateTimeImmutable($start);
+            $last   = new \DateTimeImmutable($end);
+            while ($cursor <= $last) {
+                $d = $cursor->format('Y-m-d');
+                $result[] = [
+                    'jour'      => $d,
+                    'commandes' => $byDay[$d]['commandes'] ?? 0,
+                    'ca'        => $byDay[$d]['ca'] ?? 0.0,
+                ];
+                $cursor = $cursor->modify('+1 day');
+            }
+            return $result;
+        }
+
+        public function sumFiltered(array $filters): float
+        {
+            [$where, $params] = $this->buildListWhere($filters);
+
+            return (float) $this->db->fetchField(
+                'SELECT COALESCE(SUM(o.total), 0)
+                FROM orders o
+                INNER JOIN clients c ON c.id = o.client_id' . $where,
+                $params
+            );
+        }
+
 }

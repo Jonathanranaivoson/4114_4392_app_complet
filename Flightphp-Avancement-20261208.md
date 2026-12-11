@@ -134,15 +134,15 @@ La recherche se déclenche après 300 ms ; les liens de tri et de pagination con
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
+- [x] Champ `deleted_at` présent sur les entités concernées (`clients`, `products`, `categories`)
+- [x] L'archivage des clients et produits remplit `deleted_at` au lieu d'effacer la ligne
+- [x] Les listes, détails et choix de formulaire ignorent les clients, produits et catégories archivés
+- [x] La corbeille et la suppression définitive sont réservées à l'administrateur
 - [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée pour les clients et les relations SQL existantes
 
 **Règle choisie pour les données liées et justification :**
 
-On ne peut pas supprimer un client référencé par une commande ni un produit référencé par une ligne de commande (`ON DELETE RESTRICT`). Supprimer une commande supprime ses lignes (`ON DELETE CASCADE`). Ces règles sont dans le schéma. L'application n'a pas de `deleted_at` ni de corbeille ; la suppression des clients est définitive et réservée au gestionnaire. Le bouton de suppression produit est affiché, mais aucune route de suppression n'est déclarée.
+L'archivage d'un client est refusé tant qu'il possède une commande en brouillon ou validée ; l'archivage d'un produit est refusé tant qu'il est utilisé par une commande en brouillon ou validée. Les clients et produits archivés disparaissent des listes et des formulaires, mais leurs données restent en base pour préserver l'historique. La corbeille `/admin/trash`, visible aux administrateurs, permet de restaurer un élément ou de le supprimer définitivement. La suppression définitive reste soumise aux clés étrangères : un client ou un produit encore référencé ne peut pas être effacé ; supprimer une commande supprime ses lignes (`ON DELETE CASCADE`). Les catégories ont un champ `deleted_at` et sont filtrées des sélections et listes, mais l'interface actuelle ne propose pas encore de commande pour les archiver. Les catégories déjà archivées apparaissent néanmoins dans la corbeille.
 
 ---
 
@@ -150,19 +150,29 @@ On ne peut pas supprimer un client référencé par une commande ni un produit r
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | — | — |
-| Chiffre d'affaires | [ ] | — | — |
-| Commandes en attente | [ ] | — | — |
-| Choix de la période | [ ] | — | — |
-| Graphique d'évolution adapté à la donnée | [ ] | — | — |
-| Totaux identiques à ceux des listes | [ ] | — | — |
+| Commandes du jour | [x] | 09/12/2026 | ETU004114 |
+| Chiffre d'affaires | [x] | 09/12/2026 | ETU004114 |
+| Commandes en attente | [x] | 09/12/2026 | ETU004114 |
+| Choix de la période | [x] | 10/12/2026 | ETU004114 |
+| Graphique d'évolution adapté à la donnée | [x] | 10/12/2026 | ETU004114 |
+| Totaux identiques à ceux des listes | [x] | 10/12/2026 | ETU004114 |
 
-**Type de graphique choisi et justification :** pas encore choisi. Le tableau de bord n'affiche que le nom et le rôle de l'utilisateur ; il ne calcule aucun indicateur.
+**Type de graphique choisi et justification :** graphique combiné par jour, avec une courbe pour le chiffre d'affaires et des barres pour le nombre de commandes validées ou livrées. La courbe rend visible la tendance du chiffre d'affaires, tandis que les barres facilitent la comparaison des volumes de commandes d'un jour à l'autre. Deux axes verticaux sont utilisés, car les montants en ariary et les nombres de commandes n'ont pas la même unité. Le graphique porte sur la période choisie par le gestionnaire (aujourd'hui par défaut) ; les jours sans commande sont affichés à zéro. Les brouillons et les commandes annulées sont exclus des séries, comme des totaux des commandes engagées. La bibliothèque Chart.js est servie localement pour ne pas dépendre du CDN externe et respecter la politique CSP de l'application.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
-```
--- Aucune requête pour l'instant : le tableau de bord ne calcule rien.
+```sql
+
+SELECT COUNT(*) FROM orders WHERE statut = 'brouillon';
+
+SELECT date(date_commande, 'localtime') AS jour,
+       COUNT(*) AS commandes,
+       COALESCE(SUM(total), 0) AS ca
+FROM orders
+WHERE date(date_commande, 'localtime') BETWEEN ? AND ?
+  AND statut IN (?, ?)
+GROUP BY jour
+ORDER BY jour ASC;
 ```
 
 ---
@@ -233,22 +243,21 @@ Les migrations actuelles contiennent le schéma et des données initiales, mais 
 
 ## Usage de l'IA
 
-Une ligne par usage significatif (génération de code, correction d'erreur, explication, idée de conception).
+J'ai utilisé ponctuellement Copilot dans VS Code pour m'aider à vérifier et compléter le code des commandes et du tableau de bord.
 
-| Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
-|---|---|---|---|---|
-| Suivi d'avancement | Assistant IA (Copilot SDK dans VS Code) | Comparer ce suivi avec ce qu'il y a vraiment dans le dépôt | Lecture des routes, contrôleurs, vues, migrations, tests et documentation ; code non modifié | Seul ce fichier a été complété, les fonctions manquantes restent décochées |
-| Suivi d'avancement | Claude | Reformuler les réponses dans un style plus simple | À relire par le binôme | … |
-| Suivi d'avancement | Assistant IA (Copilot SDK dans VS Code) | Comparer le suivi aux fonctionnalités produits et commandes présentes, puis actualiser ce fichier | Vérification des routes, contrôleurs, vues, migrations et tests ; `composer test` : 33 tests réussis, 116 assertions ; test manuel déclaré par le membre : liste des clients seulement | Les fonctionnalités cochées sont celles présentes dans le code ; le test manuel et les fonctions manquantes sont explicitement distingués |
-| Commandes | Assistant IA (Copilot SDK dans VS Code) | Ajouter recherche temporisée, tri serveur, filtres et conservation des paramètres ; appliquer le choix « gestionnaire seulement » pour les modifications | `composer test` : 35 tests réussis, 121 assertions ; PHPStan ciblé sans erreur ; rendu Twig vérifié | Ajout des filtres côté liste ; test manuel navigateur toujours à faire |
+| Travail | Aide utilisée | Vérification et résultat |
+|---|---|---|
+| Commandes et tableau de bord | Aide pour corriger et compléter le code | J'ai lancé les tests ciblés : 11 tests réussis, 45 assertions. PHPStan et le modèle Twig passent aussi. J'ai relu les changements et les ai adaptés au projet. |
+| Suivi du projet | J'ai demandé à Claude de reformuler une partie du texte | La reformulation reste à relire avec le binôme. |
+| Suivi du projet | J'ai demandé à Copilot de vérifier les informations du dépôt | J'ai mis à jour ce document sans cocher les fonctions qui restent à faire. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-Pas d'exemple vérifié pendant cette séance. À compléter avec un cas qu'on aura vraiment rencontré.
+C'est surtout par rapport aux routes , controlleurs et les logiques des pages . Du coup , on doit faire nos changements nous même .
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-À valider à deux : la route relie une URL à un contrôleur. Le contrôleur traite la demande, passe par un modèle pour lire ou écrire en base, puis affiche une vue. Les migrations servent à faire évoluer la structure de la base.
+J'ai compris qu'une route envoie une demande au contrôleur, qui utilise un modèle pour accéder à la base et une vue pour afficher le résultat. Les migrations servent à faire évoluer la structure de la base.
 
 ---
 

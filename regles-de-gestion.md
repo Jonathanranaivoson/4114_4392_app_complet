@@ -92,6 +92,8 @@ L’accès de l’administrateur aux clients et aux produits n’est pas accord�
 - Liste paginée (10 par page) : numéro, date, client, statut, total.
 - Recherche par nom de client.
 - Détail : client, téléphone, statut, total, lignes avec produit, quantité, prix unitaire, sous-total.
+- Le tableau de bord compte les commandes créées aujourd'hui dont le statut est `validee` ou `livree`. Les brouillons et les commandes annulées ne sont pas comptés.
+- Le tableau de bord affiche aussi les commandes en attente : toutes les commandes au statut `brouillon`, quelle que soit leur date. Les commandes validées, livrées ou annulées ne sont pas comptées comme en attente.
 - Erreur 404 si la commande n'existe pas.
 - Droits : utilisateur et gestionnaire.
 
@@ -149,12 +151,12 @@ En base, `orders.statut` contient le code interne (`brouillon`, `validee`, `livr
 
 | Depuis | Vers | Autorisé ? |
 |---|---|:---:|
-| `brouillon` | `validee` | ✅ Oui |
-| `brouillon` | `annulee` | ✅ Oui |
-| `validee` | `livree` | ✅ Oui |
-| `validee` | `annulee` | ✅ Oui |
-| `livree` | — | ❌ Aucune (commande figée) |
-| `annulee` | — | ❌ Aucune (commande figée) |
+| `brouillon` | `validee` |  Oui |
+| `brouillon` | `annulee` |  Oui |
+| `validee` | `livree` |  Oui |
+| `validee` | `annulee` |  Oui |
+| `livree` | — |  Aucune (commande figée) |
+| `annulee` | — |  Aucune (commande figée) |
 
 Toute autre transition est refusée côté serveur avec un message clair : « Transition de statut non autorisée. »
 
@@ -173,10 +175,10 @@ Toutes ces opérations sont transactionnelles : statut + stock changent ensemble
 
 | Statut de la commande | Lignes modifiables ? | Client modifiable ? |
 |---|:---:|:---:|
-| `brouillon` | ✅ Oui | ✅ Oui |
-| `validee` | ❌ Non | ❌ Non |
-| `livree` | ❌ Non | ❌ Non |
-| `annulee` | ❌ Non | ❌ Non |
+| `brouillon` |  Oui |  Oui |
+| `validee` |  Non |  Non |
+| `livree` |  Non |  Non |
+| `annulee` |  Non |  Non |
 
 Une fois la commande validée, seules les actions de statut sont possibles. Pour corriger une commande validée, il faut d'abord l'annuler.
 
@@ -223,3 +225,27 @@ Si le stock est insuffisant, la validation est refusée et la commande reste en 
 | Annuler | Non | Non | Oui | Non |
 
 L'utilisateur peut créer un brouillon, mais seul le gestionnaire peut le valider, le livrer ou l'annuler.
+
+
+# periode (Tableau de bord )
+
+1. **Accès :** le sélecteur de période est réservé au gestionnaire. L'utilisateur voit uniquement ses commandes du jour.
+
+2. **Dates :** `date_debut` et `date_fin` sont obligatoires si l'une des deux est fournie.
+
+3. **Format :** `YYYY-MM-DD` (input type `date`).
+
+4. **Validation serveur :**
+   - Format valide avec `DateTime::createFromFormat('Y-m-d', ...)`.
+   - `date_debut <= date_fin`.
+   - Période maximale : 1 an.
+
+5. **Valeurs par défaut :** aujourd'hui pour les deux dates si aucun filtre n'est fourni.
+
+6. **Calculs :** indicateurs recalculés côté serveur avec `BETWEEN` (dates inclusives).
+
+7. **Statuts comptabilisés :** uniquement `validee` et `livree`.
+
+8. **Vue :** affiche uniquement les données transmises par le contrôleur. Aucune requête SQL dans la vue.
+
+

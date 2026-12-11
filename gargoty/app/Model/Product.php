@@ -31,7 +31,8 @@ class Product extends ActiveRecord
         return (int) $this->db->fetchField(
             'SELECT COUNT(*)
              FROM products p
-             INNER JOIN categories c ON c.id = p.categorie_id'
+             INNER JOIN categories c ON c.id = p.categorie_id
+             WHERE p.deleted_at IS NULL AND c.deleted_at IS NULL'
         );
     }
 
@@ -45,6 +46,7 @@ class Product extends ActiveRecord
                     c.nom AS categorie_nom
              FROM products p
              INNER JOIN categories c ON c.id = p.categorie_id
+             WHERE p.deleted_at IS NULL AND c.deleted_at IS NULL
              ORDER BY c.nom ASC, p.nom ASC
              LIMIT ? OFFSET ?',
             [$limit, $offset]
@@ -58,7 +60,7 @@ class Product extends ActiveRecord
                     p.categorie_id, c.nom AS categorie_nom
              FROM products p
              INNER JOIN categories c ON c.id = p.categorie_id
-             WHERE p.id = ?',
+             WHERE p.id = ? AND p.deleted_at IS NULL AND c.deleted_at IS NULL',
             [$id]
         );
     }
@@ -69,14 +71,14 @@ class Product extends ActiveRecord
     public function findAllCategories(): array
     {
         return $this->db->fetchAll(
-            'SELECT id, nom FROM categories ORDER BY nom ASC'
+            'SELECT id, nom FROM categories WHERE deleted_at IS NULL ORDER BY nom ASC'
         );
     }
 
     public function categoryExists(int $id): bool
     {
         return (int) $this->db->fetchField(
-            'SELECT COUNT(*) FROM categories WHERE id = ?',
+            'SELECT COUNT(*) FROM categories WHERE id = ? AND deleted_at IS NULL',
             [$id]
         ) > 0;
     }
@@ -84,7 +86,10 @@ class Product extends ActiveRecord
             public function findById(int $id): ?\flight\util\Collection
             {
                 return $this->db->fetchRow(
-                    'SELECT id, nom, prix, stock FROM products WHERE id = ?',
+                    'SELECT p.id, p.nom, p.prix, p.stock
+                     FROM products p
+                     INNER JOIN categories c ON c.id = p.categorie_id
+                     WHERE p.id = ? AND p.deleted_at IS NULL AND c.deleted_at IS NULL',
                     [$id]
                 );
             }
@@ -95,7 +100,11 @@ class Product extends ActiveRecord
             public function findAllForOrderForm(): array
             {
                 return $this->db->fetchAll(
-                    'SELECT id, nom, prix, stock FROM products ORDER BY nom ASC'
+                    'SELECT p.id, p.nom, p.prix, p.stock
+                     FROM products p
+                     INNER JOIN categories c ON c.id = p.categorie_id
+                     WHERE p.deleted_at IS NULL AND c.deleted_at IS NULL
+                     ORDER BY p.nom ASC'
                 );
             }
 
@@ -106,4 +115,33 @@ class Product extends ActiveRecord
                     [$qte, $id, $qte]
                 );
             }
+
+        public function softDelete(int $id): bool
+        {
+            return $this->db->runQuery(
+                'UPDATE products SET deleted_at = CURRENT_TIMESTAMP
+                 WHERE id = ? AND deleted_at IS NULL',
+                [$id]
+            )->rowCount() === 1;
+        }
+
+        public function restore(int $id): void
+        {
+            $this->db->runQuery(
+                'UPDATE products SET deleted_at = NULL WHERE id = ?',
+                [$id]
+            );
+        }
+
+        public function hasActiveOrderLines(int $productId): bool
+        {
+            return (int) $this->db->fetchField(
+                "SELECT COUNT(*)
+                FROM order_lines ol
+                INNER JOIN orders o ON o.id = ol.order_id
+                WHERE ol.product_id = ?
+                AND o.statut IN ('brouillon', 'validee')",
+                [$productId]
+            ) > 0;
+        }
 }

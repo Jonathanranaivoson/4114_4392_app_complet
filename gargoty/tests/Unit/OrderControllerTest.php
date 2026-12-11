@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Controller\OrderController;
+use App\Controller\DashboardController;
 use App\Model\Order;
 use App\Utils\OrderStatus;
 use flight\database\SimplePdo;
@@ -15,6 +16,40 @@ use PHPUnit\Framework\TestCase;
 
 class OrderControllerTest extends TestCase
 {
+    public function testDashboardShowsEngagedOrdersTodayAndAllPendingOrders(): void
+    {
+        $db = $this->createOrdersDatabase();
+        $today = date('Y-m-d');
+        $yesterday = date('Y-m-d', strtotime('-1 day'));
+        foreach ([
+            [$today . ' 08:00:00', OrderStatus::BROUILLON],
+            [$today . ' 09:00:00', OrderStatus::VALIDEE],
+            [$today . ' 10:00:00', OrderStatus::LIVREE],
+            [$today . ' 11:00:00', OrderStatus::ANNULEE],
+            [$yesterday . ' 12:00:00', OrderStatus::VALIDEE],
+            [$yesterday . ' 13:00:00', OrderStatus::BROUILLON],
+        ] as [$date, $status]) {
+            $db->runQuery(
+                'INSERT INTO orders (client_id, user_id, date_commande, statut, total)
+                 VALUES (?, ?, ?, ?, ?)',
+                [1, 1, $date, $status, 1000]
+            );
+        }
+
+        $app = $this->createEngine([]);
+        $app->expects($this->once())
+            ->method('render')
+            ->with(
+                'dashboard.twig',
+                $this->callback(
+                    static fn (array $data): bool =>
+                        $data['ordersInPeriod'] === 2 && $data['pendingOrders'] === 2
+                )
+            );
+
+        (new DashboardController($app, $this->createStaffSession(), $db))->index();
+    }
+
     public function testStoreCreatesDraftOrderLinesWithoutDecrementingStock(): void
     {
         $db = $this->createOrdersDatabase();
@@ -369,13 +404,15 @@ class OrderControllerTest extends TestCase
                 id INTEGER PRIMARY KEY,
                 nom TEXT NOT NULL,
                 telephone TEXT NOT NULL,
-                deleted_at DATETIME DEFAULT NULL
+                deleted_at DATETIME DEFAULT NULL,
+                deleted_at DATETIME NULL
             )'
         );
         $db->exec(
             'CREATE TABLE categories (
                 id INTEGER PRIMARY KEY,
-                nom TEXT NOT NULL
+                nom TEXT NOT NULL,
+                deleted_at DATETIME NULL
             )'
         );
         $db->exec(
@@ -384,7 +421,8 @@ class OrderControllerTest extends TestCase
                 nom TEXT NOT NULL,
                 prix DECIMAL(10, 2) NOT NULL,
                 stock INTEGER NOT NULL CHECK(stock >= 0),
-                categorie_id INTEGER NOT NULL REFERENCES categories(id)
+                categorie_id INTEGER NOT NULL REFERENCES categories(id),
+                deleted_at DATETIME NULL
             )'
         );
         $db->exec(
@@ -439,15 +477,15 @@ class OrderControllerTest extends TestCase
     /**
      * @return \PHPUnit\Framework\MockObject\MockObject&Session
      */
-    private function createStaffSession(int $userId = 1): Session
+    private function createStaffSession(int $userId = 1, string $role = 'utilisateur'): Session
     {
         $session = $this->getMockBuilder(Session::class)
             ->disableOriginalConstructor()
             ->onlyMethods(['get'])
             ->getMock();
-        $session->method('get')->willReturnCallback(static function (string $key) use ($userId): mixed {
+        $session->method('get')->willReturnCallback(static function (string $key) use ($userId, $role): mixed {
             if ($key === 'user_role') {
-                return 'utilisateur';
+                return $role;
             }
             if ($key === 'user_id') {
                 return $userId;

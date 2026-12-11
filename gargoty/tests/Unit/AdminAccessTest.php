@@ -13,6 +13,28 @@ use PHPUnit\Framework\TestCase;
 
 class AdminAccessTest extends TestCase
 {
+    public function testAdminUserIndexLoadsAccountsFromUserModel(): void
+    {
+        $db = $this->createUsersDatabase();
+        $session = $this->createSession(['user_id' => 1]);
+        $app = $this->createEngine();
+        $app->expects($this->once())
+            ->method('render')
+            ->with(
+                'admin/users/index',
+                $this->callback(static function (array $data): bool {
+                    if (count($data['users']) !== 2) {
+                        return false;
+                    }
+
+                    return $data['users'][0]['nom'] === 'Admin'
+                        && $data['currentUserId'] === 1;
+                })
+            );
+
+        (new AdminUserController($app, $db, $session))->index();
+    }
+
     public function testAdminMiddlewareAllowsAdministrator(): void
     {
         $session = $this->createSession(['user_id' => 1, 'user_role' => 'administrateur']);
@@ -127,7 +149,7 @@ class AdminAccessTest extends TestCase
     {
         $app = $this->getMockBuilder(Engine::class)
             ->disableOriginalConstructor()
-            ->addMethods(['redirect', 'halt', 'request'])
+            ->addMethods(['redirect', 'halt', 'request', 'render'])
             ->getMock();
 
         if ($request !== null) {

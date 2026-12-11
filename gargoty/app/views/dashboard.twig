@@ -1,8 +1,101 @@
 {% extends 'layout.twig' %}
 
-{% block title %}Tableau de bord{% endblock %}
-
 {% block body %}
-<h1>Bienvenue, {{ nom }} !</h1>
-<p>Votre rôle : {{ role }}</p>
+<h1>Tableau de bord</h1>
+
+{% if canChoosePeriod %}
+    <form method="get" action="/dashboard" class="card p-3 mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label for="start" class="form-label">Du</label>
+                <input type="date" id="start" name="start"
+                       class="form-control {{ errors.start ? 'is-invalid' : '' }}"
+                       value="{{ start }}" max="{{ 'now'|date('Y-m-d') }}">
+                {% if errors.start %}<div class="invalid-feedback">{{ errors.start }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+                <label for="end" class="form-label">Au</label>
+                <input type="date" id="end" name="end"
+                       class="form-control {{ errors.end ? 'is-invalid' : '' }}"
+                       value="{{ end }}" max="{{ 'now'|date('Y-m-d') }}">
+                {% if errors.end %}<div class="invalid-feedback">{{ errors.end }}</div>{% endif %}
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Appliquer</button>
+                <a href="/dashboard" class="btn btn-outline-secondary">Aujourd’hui</a>
+            </div>
+        </div>
+    </form>
+{% endif %}
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <article class="card order-summary-card">
+            <span class="order-summary-label">
+                Commandes
+                {% if start == end %}du {{ start|date('d/m/Y') }}{% else %}du {{ start|date('d/m/Y') }} au {{ end|date('d/m/Y') }}{% endif %}
+            </span>
+            <strong class="fs-3">{{ ordersInPeriod }}</strong>
+        </article>
+    </div>
+
+    <div class="col-md-4">
+        <article class="card order-summary-card">
+            <span class="order-summary-label">Brouillons en attente</span>
+            <strong class="fs-3">{{ pendingOrders }}</strong>
+            <a href="/commandes?status=brouillon" class="small">Voir les brouillons</a>
+        </article>
+    </div>
+
+    {% if revenueInPeriod is defined %}
+        <div class="col-md-4">
+            <article class="card order-summary-card order-summary-total">
+                <span class="order-summary-label">Chiffre d’affaires sur la période</span>
+                <strong class="fs-3">{{ revenueInPeriod|number_format(0, ',', ' ') }} Ar</strong>
+                <a href="{{ listUrl }}" class="small">Voir le détail</a>
+            </article>
+        </div>
+    {% endif %}
+</div>
+
+    {% if chartLabels is defined %}
+        <div class="card mt-4">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Évolution sur la période</h2>
+                <canvas id="evolutionChart" height="110"></canvas>
+            </div>
+        </div>
+
+        <script src="/graph/chart.umd.min.js" nonce="{{ csp_nonce }}"></script>
+        <script nonce="{{ csp_nonce }}">
+        (function () {
+            const labels  = {{ chartLabels|raw }};
+            const revenue = {{ chartRevenue|raw }};
+            const orders  = {{ chartOrders|raw }};
+
+            new Chart(document.getElementById('evolutionChart'), {
+                data: {
+                    labels: labels,
+                    datasets: [
+                        { type: 'line', label: 'Chiffre d’affaires (Ar)', data: revenue,
+                        borderColor: 'rgba(25, 135, 84, 1)',
+                        backgroundColor: 'rgba(25, 135, 84, 0.15)',
+                        tension: 0.25, fill: true, yAxisID: 'y' },
+                        { type: 'bar', label: 'Commandes', data: orders,
+                        backgroundColor: 'rgba(13, 110, 253, 0.35)', yAxisID: 'y1' }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    interaction: { mode: 'index', intersect: false },
+                    scales: {
+                        y:  { beginAtZero: true, position: 'left',  title: { display: true, text: 'CA (Ar)' } },
+                        y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Commandes' } }
+                    }
+                }
+            });
+        })();
+        </script>
+    {% endif %}
+</div>
 {% endblock %}

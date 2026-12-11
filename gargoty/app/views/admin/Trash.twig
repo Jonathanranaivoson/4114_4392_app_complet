@@ -1,0 +1,44 @@
+{% extends 'layout.twig' %}
+
+{% block body %}
+<h1>Corbeille — Administration</h1>
+
+{% for section, items in {'clients': clients, 'products': products, 'categories': categories} %}
+    <div class="card mt-4">
+        <div class="card-body">
+            <h2 class="h5">
+                {% if section == 'clients' %}Clients
+                {% elseif section == 'products' %}Produits
+                {% else %}Catégories{% endif %}
+            </h2>
+            {% if items %}
+                <table class="table mb-0">
+                    <thead>
+                        <tr><th>ID</th><th>Nom</th><th>Supprimé le</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                    {% for item in items %}
+                        <tr>
+                            <td>{{ item.id }}</td>
+                            <td>{{ item.nom }}</td>
+                            <td>{{ item.deleted_at|date('d/m/Y H:i') }}</td>
+                            <td class="d-flex gap-2">
+                                <form method="post" action="/admin/trash/{{ section }}/{{ item.id }}/restore">
+                                    <button class="btn btn-sm btn-success">Restaurer</button>
+                                </form>
+                                <form method="post" action="/admin/trash/{{ section }}/{{ item.id }}/delete"
+                                      onsubmit="return confirm('Suppression définitive. Confirmer ?');">
+                                    <button class="btn btn-sm btn-danger">Supprimer définitivement</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="text-muted mb-0">Aucun élément supprimé.</p>
+            {% endif %}
+        </div>
+    </div>
+{% endfor %}
+{% endblock %}

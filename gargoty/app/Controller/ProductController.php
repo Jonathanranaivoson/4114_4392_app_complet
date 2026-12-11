@@ -71,13 +71,6 @@ class ProductController
     }
 
 
-    private function requireGestionnaire(): void
-{
-    if ($this->session->get('user_role') !== 'gestionnaire') {
-        $this->app->halt(403, 'Accès non autorisé.');
-    }
-}
-
 /**
  * @param array<string, mixed> $data
  * @return array{
@@ -230,5 +223,45 @@ public function update(string $id): void
     $this->app->redirect('/produits/' . $productId);
 }
 
+    public function delete(string $id): void
+    {
+        $this->requireGestionnaire();
+
+        $productId = (int) $id;
+        if ($productId <= 0) {
+            $this->app->halt(404, 'Produit introuvable.');
+            return;
+        }
+
+        $produit = $this->products->findWithCategory($productId);
+        if ($produit === null) {
+            $this->app->halt(404, 'Produit introuvable.');
+            return;
+        }
+
+        if ($this->products->hasActiveOrderLines($productId)) {
+            $this->session->set(
+                'flash_error',
+                'Impossible d’archiver ce produit : il est utilisé dans des commandes en cours ou validées.'
+            );
+            $this->app->redirect('/produits');
+            return;
+        }
+
+        if (!$this->products->softDelete($productId)) {
+            $this->app->halt(404, 'Produit introuvable.');
+            return;
+        }
+
+        $this->session->set('flash_success', 'Le produit a été archivé.');
+        $this->app->redirect('/produits');
+    }
+
+    private function requireGestionnaire(): void
+    {
+        if ($this->session->get('user_role') !== 'gestionnaire') {
+            $this->app->halt(403, 'Accès non autorisé.');
+        }
+    }
 
 }

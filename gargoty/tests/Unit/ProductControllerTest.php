@@ -70,7 +70,13 @@ class ProductControllerTest extends TestCase
     private function createProductsDatabase(): SimplePdo
     {
         $db = new SimplePdo('sqlite::memory:');
-        $db->exec('CREATE TABLE categories (id INTEGER PRIMARY KEY, nom TEXT NOT NULL)');
+        $db->exec(
+            'CREATE TABLE categories (
+                id INTEGER PRIMARY KEY,
+                nom TEXT NOT NULL,
+                deleted_at DATETIME NULL
+            )'
+        );
         $db->exec(
             'CREATE TABLE products (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -78,7 +84,8 @@ class ProductControllerTest extends TestCase
                 description TEXT NULL,
                 prix DECIMAL(10, 2) NOT NULL,
                 stock INTEGER NOT NULL,
-                categorie_id INTEGER NOT NULL REFERENCES categories(id)
+                categorie_id INTEGER NOT NULL REFERENCES categories(id),
+                deleted_at DATETIME NULL
             )'
         );
         $db->exec("INSERT INTO categories (id, nom) VALUES (1, 'Boisson')");
