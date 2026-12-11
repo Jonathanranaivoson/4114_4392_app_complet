@@ -70,40 +70,24 @@
             {% if commande.statut == 'brouillon' %}
                 <form method="post" action="/commandes/{{ commande.id }}/valider" class="d-inline"
                       onsubmit="return confirm('Valider cette commande ? Le stock sera réservé.');">
-<<<<<<< HEAD
                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                    <button type="submit" class="btn btn-primary">Valider</button>
-                </form>
-                <form method="post" action="/commandes/{{ commande.id }}/annuler" class="d-inline"
-                      onsubmit="return confirm('Annuler cette commande ?');">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                    <button type="submit" class="btn btn-outline-danger">Annuler</button>
-=======
                     <button type="submit" class="btn btn-primary" data-loading-label="Validation…">Valider</button>
                 </form>
                 <form method="post" action="/commandes/{{ commande.id }}/annuler" class="d-inline"
                       onsubmit="return confirm('Annuler cette commande ?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                     <button type="submit" class="btn btn-outline-danger" data-loading-label="Annulation…">Annuler</button>
->>>>>>> 38450ce091637e36b7552e3ce54a79a0a07c1b24
                 </form>
             {% elseif commande.statut == 'validee' %}
                 <form method="post" action="/commandes/{{ commande.id }}/livrer" class="d-inline"
                       onsubmit="return confirm('Marquer cette commande comme livrée ?');">
-<<<<<<< HEAD
                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                    <button type="submit" class="btn btn-success">Marquer livrée</button>
-                </form>
-                <form method="post" action="/commandes/{{ commande.id }}/annuler" class="d-inline"
-                      onsubmit="return confirm('Annuler cette commande ? Le stock sera restauré.');">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                    <button type="submit" class="btn btn-outline-danger">Annuler</button>
-=======
                     <button type="submit" class="btn btn-success" data-loading-label="Mise à jour…">Marquer livrée</button>
                 </form>
                 <form method="post" action="/commandes/{{ commande.id }}/annuler" class="d-inline"
                       onsubmit="return confirm('Annuler cette commande ? Le stock sera restauré.');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                     <button type="submit" class="btn btn-outline-danger" data-loading-label="Annulation…">Annuler</button>
->>>>>>> 38450ce091637e36b7552e3ce54a79a0a07c1b24
                 </form>
             {% endif %}
         </div>

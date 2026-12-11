@@ -62,11 +62,8 @@
                 <a href="/clients/{{ client.id }}/edit?page={{ returnPage }}" class="btn btn-warning">Modifier ce client</a>
                 <form method="POST" action="/clients/{{ client.id }}/delete"
                       onsubmit="return confirm('Archiver ce client ? Il pourra être restauré par un administrateur.');">
-<<<<<<< HEAD
                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-=======
                     <input type="hidden" name="return_page" value="{{ returnPage }}">
->>>>>>> 38450ce091637e36b7552e3ce54a79a0a07c1b24
                     <button type="submit" class="btn btn-danger">Archiver</button>
                 </form>
             </div>

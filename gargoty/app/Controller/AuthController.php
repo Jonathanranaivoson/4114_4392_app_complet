@@ -130,7 +130,6 @@ class AuthController
         $user->email_verified_at = null;
         $user->save();
 
-<<<<<<< HEAD
         try {
             $this->accountSecurity->sendInitialVerification((int) $user->id, $email);
         } catch (\RuntimeException $exception) {
@@ -141,10 +140,6 @@ class AuthController
         }
 
         $this->app->redirect('/verify-email');
-=======
-        $this->session->set('flash_success', 'Votre compte a été créé. Vous pouvez vous connecter.');
-        $this->app->redirect('/login');
->>>>>>> 38450ce091637e36b7552e3ce54a79a0a07c1b24
     }
 
     public function logout(): void

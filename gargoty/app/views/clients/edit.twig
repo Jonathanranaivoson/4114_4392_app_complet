@@ -25,14 +25,10 @@
             <div class="card shadow">
                 <div class="card-body">
                     
-<<<<<<< HEAD
                     <form method="POST" action="/clients/{{ client.id }}/update" id="form-client">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-=======
-                    <form method="POST" action="/clients/{{ client.id }}/update">
                         <input type="hidden" name="return_page" value="{{ returnPage }}">
                         
->>>>>>> 38450ce091637e36b7552e3ce54a79a0a07c1b24
                         <div class="mb-3">
                             <label for="nom" class="form-label">Nom complet *</label>
                             <input type="text" 

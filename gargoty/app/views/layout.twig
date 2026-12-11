@@ -23,12 +23,8 @@
             <nav class="site-nav">
                 {% if session.get('user_role') == 'utilisateur' or session.get('user_role') == 'gestionnaire' %}
                     <a href="/dashboard">Tableau de bord</a>
-<<<<<<< HEAD
                     <a href="/profile">Mon profil</a>
-                    <a href="/produits">Liste produit</a>
-=======
                     <a href="/produits">Produits</a>
->>>>>>> 38450ce091637e36b7552e3ce54a79a0a07c1b24
                     <a href="/clients">Clients</a>
                     <a href="/commandes">Commandes</a>
                 {% else %}
@@ -38,15 +34,10 @@
                     <a href="/admin/trash">Corbeille</a>
                     <a href="/admin/journal">Journal</a>
                 {% endif %}
-<<<<<<< HEAD
                 <form method="post" action="/logout" class="d-inline">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                     <button type="submit" class="btn btn-link">Déconnexion</button>
                 </form>
-=======
-                <a href="/profile">Mon profil</a>
-                <a href="/logout" class="nav-logout">Déconnexion</a>
->>>>>>> 38450ce091637e36b7552e3ce54a79a0a07c1b24
             </nav>
         {% else %}
             <p class="header-auth"><a href="/login">Connexion</a><span aria-hidden="true">·</span><a href="/register">Inscription</a></p>
