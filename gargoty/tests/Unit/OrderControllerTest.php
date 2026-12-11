@@ -103,7 +103,7 @@ class OrderControllerTest extends TestCase
         ], 7500.0, 1);
 
         try {
-            $orders->changeStatus($orderId, OrderStatus::VALIDEE);
+            $orders->changeStatus($orderId, OrderStatus::VALIDEE, 1);
             self::fail('Validation should fail when stock is insufficient.');
         } catch (\RuntimeException $e) {
             self::assertStringContainsString('Stock insuffisant', $e->getMessage());
@@ -125,7 +125,7 @@ class OrderControllerTest extends TestCase
         ], 2000.0, 1);
         $db->runQuery('UPDATE products SET prix = ? WHERE id = ?', [1500, 1]);
 
-        $orders->changeStatus($orderId, OrderStatus::VALIDEE);
+        $orders->changeStatus($orderId, OrderStatus::VALIDEE, 1);
 
         $order = $db->fetchRow('SELECT statut, total FROM orders WHERE id = ?', [$orderId]);
         self::assertNotNull($order);
@@ -145,10 +145,10 @@ class OrderControllerTest extends TestCase
             ['product_id' => 1, 'quantite' => 2, 'prix_unitaire' => 1250.0],
         ], 2500.0, 1);
 
-        $orders->changeStatus($orderId, OrderStatus::VALIDEE);
+        $orders->changeStatus($orderId, OrderStatus::VALIDEE, 1);
         $this->assertSame(3, (int) $db->fetchField('SELECT stock FROM products WHERE id = ?', [1]));
 
-        $orders->changeStatus($orderId, OrderStatus::ANNULEE);
+        $orders->changeStatus($orderId, OrderStatus::ANNULEE, 1);
         $this->assertSame(5, (int) $db->fetchField('SELECT stock FROM products WHERE id = ?', [1]));
         $this->assertSame(
             OrderStatus::ANNULEE,
@@ -172,7 +172,7 @@ class OrderControllerTest extends TestCase
             (int) $db->fetchField('SELECT quantity FROM order_lines WHERE order_id = ?', [$orderId])
         );
 
-        $orders->changeStatus($orderId, OrderStatus::VALIDEE);
+        $orders->changeStatus($orderId, OrderStatus::VALIDEE, 1);
         try {
             $orders->updateWithLines($orderId, 1, [
                 ['product_id' => 1, 'quantite' => 1, 'prix_unitaire' => 1250.0],
@@ -258,10 +258,10 @@ class OrderControllerTest extends TestCase
             ['product_id' => 1, 'quantite' => 1, 'prix_unitaire' => 1250.0],
         ], 1250.0, 1);
 
-        $orders->changeStatus($orderId, OrderStatus::VALIDEE);
-        $orders->changeStatus($orderId, OrderStatus::LIVREE);
+        $orders->changeStatus($orderId, OrderStatus::VALIDEE, 1);
+        $orders->changeStatus($orderId, OrderStatus::LIVREE, 1);
         try {
-            $orders->changeStatus($orderId, OrderStatus::ANNULEE);
+            $orders->changeStatus($orderId, OrderStatus::ANNULEE, 1);
             self::fail('A delivered order must not be cancellable.');
         } catch (\RuntimeException $e) {
             self::assertSame('Transition de statut non autorisée.', $e->getMessage());
@@ -272,6 +272,31 @@ class OrderControllerTest extends TestCase
             $db->fetchField('SELECT statut FROM orders WHERE id = ?', [$orderId])
         );
         $this->assertSame(4, (int) $db->fetchField('SELECT stock FROM products WHERE id = ?', [1]));
+        $this->assertSame(
+            2,
+            (int) $db->fetchField('SELECT COUNT(*) FROM order_status_history WHERE order_id = ?', [$orderId])
+        );
+    }
+
+    public function testStatusChangesAreRecordedWithActorInChronologicalOrder(): void
+    {
+        $db = $this->createOrdersDatabase();
+        $orders = new Order($db);
+        $orderId = $orders->createWithLines(1, [
+            ['product_id' => 1, 'quantite' => 1, 'prix_unitaire' => 1250.0],
+        ], 1250.0, 1);
+
+        $orders->changeStatus($orderId, OrderStatus::VALIDEE, 2);
+        $orders->changeStatus($orderId, OrderStatus::LIVREE, 1);
+
+        $history = $orders->findStatusHistory($orderId);
+        $this->assertCount(2, $history);
+        $this->assertSame(OrderStatus::BROUILLON, $history[0]['old_status']);
+        $this->assertSame(OrderStatus::VALIDEE, $history[0]['new_status']);
+        $this->assertSame('User 2', $history[0]['changed_by']);
+        $this->assertSame(OrderStatus::VALIDEE, $history[1]['old_status']);
+        $this->assertSame(OrderStatus::LIVREE, $history[1]['new_status']);
+        $this->assertSame('User 1', $history[1]['changed_by']);
     }
 
     public function testFilteredOrderListCombinesSearchStatusDatesAndProductCategory(): void
@@ -404,7 +429,6 @@ class OrderControllerTest extends TestCase
                 id INTEGER PRIMARY KEY,
                 nom TEXT NOT NULL,
                 telephone TEXT NOT NULL,
-                deleted_at DATETIME DEFAULT NULL,
                 deleted_at DATETIME NULL
             )'
         );
@@ -443,6 +467,16 @@ class OrderControllerTest extends TestCase
                 product_id INTEGER NOT NULL REFERENCES products(id),
                 quantity INTEGER NOT NULL CHECK(quantity > 0),
                 prix_unitaire DECIMAL(10, 2) NOT NULL
+            )'
+        );
+        $db->exec(
+            'CREATE TABLE order_status_history (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+                old_status TEXT NOT NULL,
+                new_status TEXT NOT NULL,
+                changed_by_user_id INTEGER NOT NULL REFERENCES users(id),
+                changed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
             )'
         );
         $db->exec("INSERT INTO clients (id, nom, telephone) VALUES (1, 'Client test', '0340000000')");

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Command\MigrateCommand;
+use App\Model\Order;
+use App\Model\Product;
 use App\Utils\Config;
 use App\Utils\DatabaseFactory;
 use flight\database\SimplePdo;
@@ -128,6 +130,85 @@ class MigrateCommandTest extends TestCase
         // Second run should not re-apply (simulate tracking check)
         $names = $db->fetchAll('SELECT name FROM _migrations');
         $this->assertCount(2, $names);
+    }
+
+    public function testLegacyMigrationsAddMissingColumnsWithoutInventingOrderOwners(): void
+    {
+        $db = DatabaseFactory::create(new Config([
+            'database' => [
+                'driver' => 'sqlite',
+                'file_path' => $this->dbPath,
+            ],
+        ]));
+        $db->exec(
+            'CREATE TABLE categories (
+                id INTEGER PRIMARY KEY,
+                nom TEXT NOT NULL,
+                deleted_at DATETIME NULL
+            )'
+        );
+        $db->exec(
+            'CREATE TABLE products (
+                id INTEGER PRIMARY KEY,
+                nom TEXT NOT NULL,
+                description TEXT NULL,
+                prix DECIMAL(10, 2) NOT NULL,
+                stock INTEGER NOT NULL,
+                categorie_id INTEGER NOT NULL
+            )'
+        );
+        $db->exec("INSERT INTO categories (id, nom) VALUES (1, 'Boisson')");
+        $db->exec(
+            "INSERT INTO products (id, nom, prix, stock, categorie_id)
+             VALUES (1, 'Jus', 1000, 5, 1)"
+        );
+        $db->exec(
+            'CREATE TABLE clients (
+                id INTEGER PRIMARY KEY,
+                nom TEXT NOT NULL
+            )'
+        );
+        $db->exec(
+            'CREATE TABLE orders (
+                id INTEGER PRIMARY KEY,
+                client_id INTEGER NOT NULL,
+                date_commande DATETIME NOT NULL,
+                statut TEXT NOT NULL,
+                total DECIMAL(10, 2) NOT NULL
+            )'
+        );
+        $db->exec("INSERT INTO clients (id, nom) VALUES (1, 'Client historique')");
+        $db->exec(
+            "INSERT INTO orders (id, client_id, date_commande, statut, total)
+             VALUES (1, 1, '2026-12-11 09:00:00', 'brouillon', 1000)"
+        );
+
+        $command = new MigrateCommand([]);
+        $executeStatement = new \ReflectionMethod(MigrateCommand::class, 'executeMigrationStatement');
+        $executeStatement->setAccessible(true);
+        $migrationPaths = [
+            __DIR__ . '/../../migrations/20261211095500_add_product_category_soft_delete_columns.sql',
+            __DIR__ . '/../../migrations/20261211100300_add_legacy_order_owner_column.sql',
+        ];
+        foreach ($migrationPaths as $migrationPath) {
+            $sql = file_get_contents($migrationPath);
+            self::assertNotFalse($sql);
+            foreach ($this->splitSql($sql) as $statement) {
+                $executeStatement->invoke($command, $db, $statement);
+            }
+            foreach ($this->splitSql($sql) as $statement) {
+                $executeStatement->invoke($command, $db, $statement);
+            }
+        }
+
+        $products = new Product($db);
+        $this->assertSame(1, $products->countWithCategory());
+        $this->assertCount(1, $products->findPageWithCategory(10, 0));
+
+        $orders = new Order($db);
+        $this->assertSame(1, $orders->countWithClient());
+        $this->assertCount(1, $orders->findPageWithClient(10, 0));
+        $this->assertNull($db->fetchField('SELECT user_id FROM orders WHERE id = ?', [1]));
     }
 
 
