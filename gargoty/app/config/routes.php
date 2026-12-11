@@ -23,6 +23,7 @@ use App\Utils\DatabaseFactory;
 use App\Controller\OrderController;
 use flight\net\Router;
 use App\Controller\ProductController;
+use App\Controller\ProfileController;
 
 
 
@@ -92,6 +93,13 @@ $router->group('', function (Router $router) use ($config) {
         ->addMiddleware(AuthMiddleware::class)
         ->addMiddleware(ClientAccessMiddleware::class)
         ->addMiddleware(ManagerMiddleware::class);
+
+    $router->get('/profile', [ProfileController::class, 'edit'])
+        ->addMiddleware(AuthMiddleware::class);
+    $router->post('/profile', [ProfileController::class, 'update'])
+        ->addMiddleware(AuthMiddleware::class);
+    $router->post('/profile/password', [ProfileController::class, 'changePassword'])
+        ->addMiddleware(AuthMiddleware::class);
 
     $router->get('/produits', [ProductController::class, 'index'])
         ->addMiddleware(AuthMiddleware::class);

@@ -28,12 +28,6 @@ class Client extends ActiveRecord
         parent::__construct($databaseConnection, 'clients');
     }
 
-    public function softDelete(): void
-    {
-        $this->deleted_at = date('Y-m-d H:i:s');
-        $this->save();
-    }
-
     public function restore(): void
     {
         $this->deleted_at = null;

@@ -61,48 +61,93 @@ a {
 
 
 
-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .75rem 1.25rem;
-  padding: .65rem clamp(1rem, 3vw, 2rem);
-  background: var(--vert-clair);
-  border-bottom: 2px solid var(--bordure);
-}
+  header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: .5rem 1rem;
+      background: var(--blanc);
+      border-bottom: 1px solid var(--bordure);
+      box-shadow: 0 4px 20px rgba(47, 125, 85, .10);
+    }
 
-.header-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: .5rem;
-  min-width: 0;
-}
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+    }
 
-.header-logo {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-}
+    .header-logo img {
+      object-fit: cover;
+      width: 64px;
+    }
 
-.header-logo img {
-  display: block;
-  width: 76px;
-  height: 54px;
-  object-fit: contain;
-}
+    .header-brand p {
+      margin: 0;
+      line-height: 1.25;
+      font-size: .8rem;
+    }
 
-.header-brand p,
-.header-auth {
-  margin: 0;
-  color: var(--gris);
-  white-space: nowrap;
-}
+    .header-brand strong {
+      display: block;
+      font-size: 1rem;
+      color: var(--texte);
+    }
 
-.header-auth {
-  display: inline-flex;
-  align-items: center;
-  gap: .5rem;
-}
+
+
+    .site-nav {
+      gap: .25rem;
+      padding: .3rem;
+      background: var(--vert-pale);
+      border: 1px solid var(--bordure);
+      border-radius: 999px;
+    }
+
+    .site-nav a,
+    .header-auth a {
+      padding: .4rem .9rem;
+      border-radius: 999px;
+      font-size: .92rem;
+      text-decoration: none;
+      transition: background .2s, color .2s;
+    }
+
+    .site-nav a:hover,
+    .site-nav a:focus-visible,
+    .header-auth a:hover {
+      background: var(--vert-clair);
+      text-decoration: none;
+    }
+
+    .site-nav a.nav-logout {
+      background: var(--vert-fonce);
+      color: var(--blanc);
+    }
+
+    .site-nav a.nav-logout:hover {
+      background: #276a48;
+    }
+
+    .header-auth {
+      margin-left: auto;
+    }
+
+    @media (max-width: 700px) {
+      header {
+        position: static;
+        align-items: stretch;
+      }
+
+      .site-nav {
+        justify-content: center;
+        border-radius: var(--arrondi);
+      }
+    }
 
 nav {
   display: flex;
@@ -434,4 +479,7 @@ label {
   .order-summary-grid {
     grid-template-columns: 1fr;
   }
+
+
+  
 }

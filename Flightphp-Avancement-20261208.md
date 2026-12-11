@@ -39,10 +39,10 @@
 | 1 | Produits et catégories | En cours (gestion des catégories et test manuel à faire) | — |
 | 2 | Commandes et lignes de commande | En cours (fonctionnalités codées ; validation manuelle restante) | — |
 | 3 | Tri, recherche et filtres | En cours (fonctionnalités codées ; test volumétrique restant) | — |
-| 4 | Formulaires complets | En cours (clients, produits et commandes ; protection contre le double envoi partielle) | — |
+| 4 | Formulaires complets | En cours (clients, produits, commandes et profil ; protection contre le double envoi partielle) | — |
 | 5 | Suppression logique et suppression définitive | En cours (corbeille présente ; archivage des catégories à compléter) | — |
 | 6 | Tableau de bord | Terminé | 10/12/2026 |
-| 7 | Profil et paramètres | En cours (aucune fonctionnalité de profil encore implémentée) | — |
+| 7 | Profil et paramètres | Terminé (fonctionnalités implémentées et tests unitaires passés ; essai manuel HTTP restant) | 11/12/2026 |
 | 8 | Navigation et retours à l'utilisateur | En cours (messages et états vides sur plusieurs écrans ; retours à tester) | — |
 | 9 | Design finalisé | En cours (refonte visuelle de la connexion/inscription commencée ; design global et vérifications à faire) | — |
 | 10 | Jalon final et démonstration | À faire | — |
@@ -113,10 +113,10 @@ La recherche se déclenche après 300 ms ; les liens de tri et de pagination con
 
 ## Étape 4 : Formulaires complets
 
-- [x] Message d'erreur affiché près du champ concerné (clients, produits et commandes)
-- [x] Saisie conservée après une erreur (clients, produits et commandes)
-- [ ] Protection contre le double envoi sur tous les formulaires (présente sur les formulaires clients, absente sur les formulaires produits et commandes)
-- [x] Validation côté serveur au moins aussi stricte que côté client (clients, produits et commandes)
+- [x] Message d'erreur affiché près du champ concerné (clients, produits, commandes et profil)
+- [x] Saisie conservée après une erreur (clients, produits, commandes et profil)
+- [ ] Protection contre le double envoi sur tous les formulaires (présente sur les formulaires clients, absente sur les formulaires produits, commandes et profil)
+- [x] Validation côté serveur au moins aussi stricte que côté client (clients, produits, commandes et profil)
 - [x] Règles des formulaires actuellement présents renseignées ci-dessous ; les formulaires produit/commande ne bloquent pas encore le double envoi
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
@@ -127,8 +127,10 @@ La recherche se déclenche après 300 ms ; les liens de tri et de pagination con
 | Connexion | Email et mot de passe comparés au compte (mot de passe haché) | « Email ou mot de passe incorrect. » |
 | Création/modification d'un produit | Nom obligatoire ; prix numérique positif ou nul ; stock entier positif ou nul ; catégorie existante | Sous le champ concerné ; saisie conservée |
 | Création/modification d'une commande | Client existant ; au moins une ligne ; produit existant ; quantité entière supérieure à zéro. Le stock est vérifié lors de la validation | Sous le champ concerné ou message récapitulatif ; saisie conservée |
+| Modification du profil | Nom obligatoire (100 caractères maximum) ; email valide, obligatoire et unique | Erreur sous le champ ; saisie conservée |
+| Changement de mot de passe | Vérification du mot de passe actuel ; nouveau mot de passe d'au moins 6 caractères ; confirmation identique | Erreur sous le champ concerné |
 
-À noter : les produits et commandes ont des validations serveur, mais leurs formulaires n'empêchent pas encore le double envoi. En modifiant un client, on ne vérifie pas que le nouvel email est unique.
+À noter : les formulaires des produits, commandes et profil n'empêchent pas encore le double envoi. En modifiant un client, on ne vérifie pas que le nouvel email est unique.
 
 ---
 
@@ -179,16 +181,14 @@ ORDER BY jour ASC;
 
 ## Étape 7 : Profil et paramètres
 
-**Statut : En cours — aucune fonctionnalité de profil n'est encore implémentée.**
+- [x] Modification du nom et de l'e-mail avec validation et contrôle de l'unicité de l'adresse
+- [x] Changement de mot de passe avec vérification de l'ancien et confirmation du nouveau
+- [x] Aucun champ « rôle » n'est utilisé par la mise à jour du profil
+- [x] Test unitaire vérifiant qu'une requête qui tente de changer le rôle ne le modifie pas
 
-- [ ] Modification du nom et de l'e-mail
-- [ ] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
-- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+**Mise en œuvre :** les routes `GET /profile`, `POST /profile` et `POST /profile/password` sont protégées par l'authentification. La page affiche le rôle en lecture seule ; la mise à jour SQL ne modifie que le nom et l'e-mail. Les deux formulaires utilisent un jeton CSRF. Après changement du mot de passe, la session est régénérée.
 
-**Reste à faire :** créer et protéger les routes de profil, permettre la modification du nom et de l'e-mail avec validation, puis le changement de mot de passe après vérification de l'ancien. La mise à jour du profil ne devra pas accepter le rôle depuis la requête.
-
-**Résultat du test :** non réalisé. Aucune route profil n'est déclarée et `ProfileController.php` ainsi que `profile/edit.twig` sont vides ; aucune modification du profil ou du mot de passe n'est disponible. Le rôle se change seulement dans l'administration des comptes, et des tests unitaires vérifient qu'on ne peut pas modifier son propre rôle dans cette administration.
+**Résultat des tests :** les tests ciblés du profil passent (6 tests, 16 assertions) et PHPStan ne signale aucune erreur sur les fichiers concernés. Ils vérifient notamment l'enregistrement du profil sans changement du rôle malgré un champ forgé, le refus d'une adresse déjà utilisée, la vérification de l'ancien mot de passe, le stockage du nouveau mot de passe haché et le rejet d'un jeton CSRF invalide. Le parcours complet n'a pas encore été essayé manuellement dans un navigateur.
 
 ---
 
@@ -258,6 +258,7 @@ J'ai utilisé ponctuellement Copilot dans VS Code pour m'aider à vérifier et c
 | Suivi du projet | J'ai demandé à Copilot de vérifier les informations du dépôt | J'ai mis à jour ce document sans cocher les fonctions qui restent à faire. |
 | Vérification du suivi (11/12/2026) | Assistant IA Copilot dans VS Code | Comparaison des routes, contrôleurs, modèles, vues, migrations et fichiers de suivi ; statuts et tâches actualisés après vérification ; aucun code applicatif ni test modifié/exécuté. |
 | Mise à jour du suivi (11/12/2026) | Assistant IA Copilot dans VS Code | Relecture des changements locaux de l'interface et de l'état réel du profil ; mise à jour de la vue d'ensemble, des étapes 7 et 9, et du dernier commit ; aucun test exécuté. |
+| Profil (11/12/2026) | Assistant IA Copilot dans VS Code | Routes, contrôleur, modèle, formulaires Twig et tests unitaires ajoutés ; 6 tests ciblés réussis (16 assertions) et PHPStan ciblé sans erreur. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -279,7 +280,7 @@ Une ligne par séance de travail.
 | 08/12/2026 | Non suivie | ETU 4114 : gestion des clients (liste, pagination, détail, ajout, modification, suppression), rôles et administration des comptes. Ébauches SQL des plats et commandes. | Produits, commandes, recherche, filtres, tableau de bord, profil, maquettes et tests HTTP complets. | ETU 4392 absent ; participation non confirmée. |
 | 09/12/2026 | Non suivie | ETU 4392 : fonctionnalités produits/commandes et tri, recherche et filtres des commandes ; tests PHPUnit : 35 réussis. Vérification manuelle déclarée : liste des clients seulement. | Tester manuellement produits et commandes ; tester les filtres avec un grand volume ; terminer suppressions, tableau de bord, profil, design et démonstration. | Les parcours produits/commandes ne sont pas encore validés manuellement. |
 | 10/12/2026 | Non suivie | ETU 4114 : choix de période du tableau de bord, graphique, cohérence des totaux avec les listes, archivage logique et suppression définitive via la corbeille administrateur. | Ajouter l'archivage des catégories, développer le profil, compléter le design et effectuer les validations manuelles/HTTP. | Les parcours produits/commandes et le comportement de la corbeille restent à vérifier manuellement. |
-| 11/12/2026 | Non suivie | Refonte visuelle des pages de connexion et d'inscription commencée (travail local non commité). Vérification du suivi : le profil n'a ni route ni fonctionnalité ; ses deux fichiers sont vides. | Continuer le design, développer le profil et son changement de mot de passe, vérifier les écrans et tester les parcours. | Les modifications locales ne sont pas encore intégrées dans un commit ; les validations manuelles et le test mobile restent à faire. |
+| 11/12/2026 | Non suivie | Profil utilisateur implémenté : modification du nom/e-mail, changement du mot de passe, protection CSRF et tests unitaires (6 réussis, 16 assertions). Refonte visuelle connexion/inscription également commencée en local. | Tester le parcours profil dans le navigateur ; continuer le design, la gestion des catégories, les tests HTTP et la démonstration. | Le parcours profil n'a pas encore été vérifié manuellement ; les modifications locales ne sont pas encore commitées. |
 
 ---
 
@@ -296,7 +297,7 @@ Une ligne par séance de travail.
 
 **Points réussis :** le projet FlightPHP démarre ; l'authentification, les rôles, les clients, les produits, les commandes, les filtres et le tableau de bord sont présents. Le suivi consigne une exécution antérieure de 35 tests et 121 assertions ; elle n'a pas été relancée lors de cette vérification. Le seul test manuel déclaré concerne la liste des clients.
 
-**Difficultés principales du projet :** les parcours produits/commandes doivent encore être testés manuellement, ainsi que les filtres avec un grand volume. La gestion et l'archivage des catégories, toutes les fonctions du profil, le design complet, les tests HTTP et la démonstration restent à faire. Une ébauche des écrans d'authentification est commencée mais non vérifiée sur téléphone. Le README doit être adapté au projet et détailler les comptes de démonstration. Les tests précédemment consignés n'ont pas été relancés pendant la présente mise à jour documentaire.
+**Difficultés principales du projet :** les parcours produits/commandes et le profil doivent encore être testés manuellement, ainsi que les filtres avec un grand volume. La gestion et l'archivage des catégories, le design complet, les tests HTTP et la démonstration restent à faire. Une ébauche des écrans d'authentification est commencée mais non vérifiée sur téléphone. Le README doit être adapté au projet et détailler les comptes de démonstration. Les tests ciblés du profil ont été exécutés pour cette mise à jour ; les autres tests précédemment consignés n'ont pas été relancés.
 
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** une requête HTTP passe par une route jusqu'à un contrôleur. Il vérifie les données reçues, utilise un modèle pour accéder à SQLite et renvoie une vue Twig. Les migrations créent les tables, et les clés étrangères contrôlent les liens entre elles.
 
