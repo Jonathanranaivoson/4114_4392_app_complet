@@ -1,0 +1,128 @@
+/* Les couleurs viennent des variables de style.css */
+main:has(.auth-page) { max-width: none;
+   padding: 0;
+ }
+ 
+
+.auth-page { min-height: 100vh;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   padding: 20px;
+
+  background: radial-gradient(circle at 0 0, var(--vert-fonce) 28%, transparent 28.2%),
+              radial-gradient(circle at 100% 100%, var(--vert-moyen) 20%, transparent 20.2%), var(--vert-clair);
+             }
+             
+.auth-box { display: flex;
+   width: 100%;
+   max-width: 960px;
+   min-height: 600px;
+   background: var(--blanc);
+
+  border-radius: var(--arrondi);
+   overflow: hidden;
+   box-shadow: 0 10px 30px #0002;
+ }
+ 
+.auth-art { width: 55%;
+   background: var(--vert-pale) url('../img/illustration.jpg') center bottom / cover;
+ }
+ 
+.auth-form { flex: 1;
+   min-width: 0;
+   padding: 30px 40px;
+   text-align: center;
+ }
+ 
+.auth-logo { width: 140px;
+   height: 110px;
+   object-fit: cover;
+ }
+ 
+
+.auth-field { display: flex;
+   align-items: center;
+   gap: 10px;
+   margin-bottom: 14px;
+   padding: 0 14px;
+
+  border: 1px solid var(--vert-moyen);
+   border-radius: 30px;
+   color: var(--vert-fonce);
+ }
+ 
+.auth-field:focus-within { box-shadow: 0 0 0 .2rem rgba(95, 181, 133, .3);
+ }
+ 
+.auth-field input { flex: 1;
+   min-width: 0;
+   border: 0;
+   outline: 0;
+   padding: 10px 0;
+   background: transparent;
+ }
+ 
+
+.auth-buttons { display: flex;
+   gap: 10px;
+   margin: 20px 0;
+ }
+ 
+.auth-buttons > * { flex: 1;
+   padding: 9px;
+   border: 1px solid var(--vert-fonce);
+   border-radius: 30px;
+
+  font-weight: 600;
+   text-transform: uppercase;
+   text-decoration: none;
+   cursor: pointer;
+ }
+ 
+.auth-primary { background: var(--vert-fonce);
+   color: var(--blanc);
+ }
+ 
+.auth-secondary { background: var(--vert-clair);
+   color: var(--vert-fonce);
+ }
+ 
+
+.auth-social { display: flex;
+   justify-content: center;
+   gap: 30px;
+   font-size: 26px;
+   font-weight: 700;
+ }
+ 
+.auth-social span { width: 52px;
+   height: 52px;
+   display: grid;
+   place-items: center;
+   border-radius: 50%;
+   box-shadow: 0 3px 10px #0002;
+ }
+ 
+.auth-social span:nth-child(1) { color: #3b5998;
+ }
+ 
+.auth-social span:nth-child(2) { color: #4285f4;
+ }
+ 
+.auth-social span:nth-child(3) { color: #0a66c2;
+ }
+ 
+.auth-error { background: #fdecea;
+   color: var(--rouge);
+   padding: 8px;
+   border-radius: 8px;
+ }
+ 
+
+@media (max-width: 768px) { .auth-art { display: none;
+ }
+  .auth-form { padding: 24px 18px;
+ }
+ }
+ 

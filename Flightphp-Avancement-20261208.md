@@ -28,7 +28,7 @@
 - [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
 - [x] Le `README` permet de lancer le projet
 
-**Points du niveau 1 encore fragiles à corriger avant de continuer :** L'authentification et la gestion des clients sont deja en code, mais seule la liste des clients a été testée dans le navigateur. Les tests PHPUnit couvrent les règles métier, les produits et les commandes, mais il manque un test complet de l'application (HTTP).
+**Points du niveau 1 encore fragiles à corriger avant de continuer :** l'authentification et la gestion des clients sont présentes dans le code, mais seule la liste des clients est déclarée comme testée dans le navigateur. Les tests PHPUnit couvrent certaines règles métier et les contrôleurs produits/commandes ; aucun test HTTP complet de l'application n'est consigné.
 
 ---
 
@@ -36,15 +36,15 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | Terminé (liste, detail, creation et modification ; test manuel à faire) | 09/12/2026 |
-| 2 | Commandes et lignes de commande | Terminé (modification réservée au gestionnaire ; test manuel restant) | 09/12/2026 |
-| 3 | Tri, recherche et filtres | Terminé (tri et filtres des commandes ; test volumétrique restant) | 09/12/2026 |
+| 1 | Produits et catégories | En cours (gestion des catégories et test manuel à faire) | — |
+| 2 | Commandes et lignes de commande | En cours (fonctionnalités codées ; validation manuelle restante) | — |
+| 3 | Tri, recherche et filtres | En cours (fonctionnalités codées ; test volumétrique restant) | — |
 | 4 | Formulaires complets | En cours (clients, produits et commandes ; protection contre le double envoi partielle) | — |
-| 5 | Suppression logique et suppression définitive | En cours (relations SQL définies, corbeille absente) | — |
-| 6 | Tableau de bord | À faire | — |
-| 7 | Profil et paramètres | À faire | — |
+| 5 | Suppression logique et suppression définitive | En cours (corbeille présente ; archivage des catégories à compléter) | — |
+| 6 | Tableau de bord | Terminé | 10/12/2026 |
+| 7 | Profil et paramètres | En cours (aucune fonctionnalité de profil encore implémentée) | — |
 | 8 | Navigation et retours à l'utilisateur | En cours (messages et états vides sur plusieurs écrans ; retours à tester) | — |
-| 9 | Design finalisé | À faire | — |
+| 9 | Design finalisé | En cours (refonte visuelle de la connexion/inscription commencée ; design global et vérifications à faire) | — |
 | 10 | Jalon final et démonstration | À faire | — |
 
 ---
@@ -53,15 +53,15 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Category` et `Product` ajoutées au schéma | [x] | 09/12/2026 | ETU004114 |
-| Liste des produits avec leur catégorie | [x] | 09/12/2026 | ETU004114 |
-| Détail d'un produit | [x] | 09/12/2026 | ETU004114 |
-| Création et modification d'un produit (prix, stock, catégorie) | [x] | 09/12/2026 | ETU004114 |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 09/12/2026 | ETU004114 |
+| Tables `Category` et `Product` ajoutées au schéma | [x] | 09/12/2026 | ETU 4114 |
+| Liste des produits avec leur catégorie | [x] | 09/12/2026 | ETU 4114 |
+| Détail d'un produit | [x] | 09/12/2026 | ETU 4114 |
+| Création et modification d'un produit (prix, stock, catégorie) | [x] | 09/12/2026 | ETU 4114 |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 09/12/2026 | ETU 4114 |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
-Le schéma utilise `categories` et `products` avec une clé étrangère restrictive, un prix non négatif et un stock entier non négatif. Les catégories sont fournies par les données initiales ; leur gestion depuis l'interface reste à faire. La liste, le détail et les formulaires de création/modification des produits sont implémentés. Le formulaire de suppression visible sur le détail n'a pas de route correspondante : la suppression d'un produit n'est donc pas fonctionnelle.
+Le schéma utilise `categories` et `products` avec une clé étrangère restrictive, un prix non négatif et un stock entier non négatif. Les catégories sont fournies par les données initiales ; leur création, modification et archivage depuis l'interface restent à faire. La liste, le détail et les formulaires de création/modification des produits sont implémentés. L'archivage des produits est réservé au gestionnaire et la corbeille permet à l'administrateur de les restaurer ou de les supprimer définitivement. Les parcours restent à vérifier manuellement.
 
 ---
 
@@ -70,14 +70,14 @@ Le schéma utilise `categories` et `products` avec une clé étrangère restrict
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 08/12/2026 | ETU 4114 (schéma SQL seulement) |
-| Création d'une commande avec plusieurs lignes | [x] | 09/12/2026 | ETU004114 |
-| Prix unitaire copié dans la ligne (`prix_unitaire`) | [x] | 09/12/2026 | ETU004114 |
-| Total de la commande recalculé à chaque modification des lignes | [x] | 09/12/2026 | ETU004114 |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 09/12/2026 | ETU004114 |
-| Liste et détail d'une commande avec le client et les lignes | [x] | 09/12/2026 | ETU004114 |
-| Modification des brouillons réservée au gestionnaire | [x] | 09/12/2026 | ETU4392 |
-| Un utilisateur ne modifie que ses propres commandes | [x] | 09/12/2026 | ETU004114 |
-| Annulation d'une commande par le gestionnaire | [x] | 09/12/2026 | ETU4392 |
+| Création d'une commande avec plusieurs lignes | [x] | 09/12/2026 | ETU 4114 |
+| Prix unitaire copié dans la ligne (`prix_unitaire`) | [x] | 09/12/2026 | ETU 4114 |
+| Total de la commande recalculé à chaque modification des lignes | [x] | 09/12/2026 | ETU 4114 |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 09/12/2026 | ETU 4114 |
+| Liste et détail d'une commande avec le client et les lignes | [x] | 09/12/2026 | ETU 4114 |
+| Modification d'un brouillon : l'utilisateur pour ses commandes, le gestionnaire pour toutes | [x] | 09/12/2026 | ETU 4392 |
+| Un utilisateur ne modifie que ses propres commandes | [x] | 09/12/2026 | ETU 4114 |
+| Annulation d'une commande par le gestionnaire | [x] | 09/12/2026 | ETU 4392 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
@@ -87,7 +87,7 @@ Après validation, ce prix est conservé dans la ligne ; le modèle ne lie donc 
 
 **Vérification des droits sur la modification des commandes :**
 
-Choix retenu : seul le gestionnaire peut modifier les brouillons et gérer les changements de statut ; les employés peuvent créer et consulter les commandes, mais ne peuvent pas les modifier. Le middleware gestionnaire a un test unitaire de refus pour les autres rôles. Ce comportement n'a pas encore été vérifié manuellement en HTTP.
+Un utilisateur peut modifier uniquement ses propres brouillons ; le gestionnaire peut modifier les brouillons et gérer les changements de statut. Des tests unitaires couvrent la restriction au propriétaire et les refus de modification d'une commande appartenant à un autre utilisateur. Ces règles n'ont pas encore été vérifiées manuellement en HTTP.
 
 ---
 
@@ -95,11 +95,11 @@ Choix retenu : seul le gestionnaire peut modifier les brouillons et gérer les c
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 09/12/2026 | ETU4392 |
-| Recherche textuelle avec délai de déclenchement | [x] | 09/12/2026 | ETU4392 |
-| Filtres (statut, date, catégorie) | [x] | 09/12/2026 | ETU4392 |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 09/12/2026 | ETU4392 |
-| Message clair quand aucun résultat ne correspond | [x] | 09/12/2026 | ETU4392 |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 09/12/2026 | ETU 4392 |
+| Recherche textuelle avec délai de déclenchement | [x] | 09/12/2026 | ETU 4392 |
+| Filtres (statut, date, catégorie) | [x] | 09/12/2026 | ETU 4392 |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 09/12/2026 | ETU 4392 |
+| Message clair quand aucun résultat ne correspond | [x] | 09/12/2026 | ETU 4392 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
@@ -107,7 +107,7 @@ Le formulaire GET transmet la recherche, le statut, les dates et la catégorie �
 Le contrôleur valide les paramètres ; le modèle construit des conditions SQL paramétrées et n'accepte que des colonnes de tri autorisées.
 La recherche se déclenche après 300 ms ; les liens de tri et de pagination conservent les autres filtres dans l'adresse.
 
-**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** pas encore testé.
+**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** pas encore testé ; aucun nombre de lignes ni temps de réponse ne peut donc être renseigné.
 
 ---
 
@@ -115,7 +115,7 @@ La recherche se déclenche après 300 ms ; les liens de tri et de pagination con
 
 - [x] Message d'erreur affiché près du champ concerné (clients, produits et commandes)
 - [x] Saisie conservée après une erreur (clients, produits et commandes)
-- [x] Protection contre le double envoi (boutons des formulaires clients désactivés à l'envoi)
+- [ ] Protection contre le double envoi sur tous les formulaires (présente sur les formulaires clients, absente sur les formulaires produits et commandes)
 - [x] Validation côté serveur au moins aussi stricte que côté client (clients, produits et commandes)
 - [x] Règles des formulaires actuellement présents renseignées ci-dessous ; les formulaires produit/commande ne bloquent pas encore le double envoi
 
@@ -142,7 +142,7 @@ La recherche se déclenche après 300 ms ; les liens de tri et de pagination con
 
 **Règle choisie pour les données liées et justification :**
 
-L'archivage d'un client est refusé tant qu'il possède une commande en brouillon ou validée ; l'archivage d'un produit est refusé tant qu'il est utilisé par une commande en brouillon ou validée. Les clients et produits archivés disparaissent des listes et des formulaires, mais leurs données restent en base pour préserver l'historique. La corbeille `/admin/trash`, visible aux administrateurs, permet de restaurer un élément ou de le supprimer définitivement. La suppression définitive reste soumise aux clés étrangères : un client ou un produit encore référencé ne peut pas être effacé ; supprimer une commande supprime ses lignes (`ON DELETE CASCADE`). Les catégories ont un champ `deleted_at` et sont filtrées des sélections et listes, mais l'interface actuelle ne propose pas encore de commande pour les archiver. Les catégories déjà archivées apparaissent néanmoins dans la corbeille.
+L'archivage d'un client est refusé tant qu'il possède une commande en brouillon ou validée ; l'archivage d'un produit est refusé tant qu'il est utilisé par une commande en brouillon ou validée. Les clients et produits archivés disparaissent des listes et des formulaires, mais leurs données restent en base pour préserver l'historique. La corbeille `/admin/trash`, réservée aux administrateurs, permet de restaurer un élément ou de le supprimer définitivement. La suppression définitive reste soumise aux clés étrangères : un client ou un produit encore référencé ne peut pas être effacé ; supprimer une commande supprime ses lignes (`ON DELETE CASCADE`). Les catégories ont un champ `deleted_at`, sont filtrées des sélections et listes, et apparaissent dans la corbeille si elles sont archivées ; toutefois, aucune action ne permet encore de les archiver depuis l'application.
 
 ---
 
@@ -150,12 +150,12 @@ L'archivage d'un client est refusé tant qu'il possède une commande en brouillo
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [x] | 09/12/2026 | ETU004114 |
-| Chiffre d'affaires | [x] | 09/12/2026 | ETU004114 |
-| Commandes en attente | [x] | 09/12/2026 | ETU004114 |
-| Choix de la période | [x] | 10/12/2026 | ETU004114 |
-| Graphique d'évolution adapté à la donnée | [x] | 10/12/2026 | ETU004114 |
-| Totaux identiques à ceux des listes | [x] | 10/12/2026 | ETU004114 |
+| Commandes du jour | [x] | 09/12/2026 | ETU 4114 |
+| Chiffre d'affaires | [x] | 09/12/2026 | ETU 4114 |
+| Commandes en attente | [x] | 09/12/2026 | ETU 4114 |
+| Choix de la période | [x] | 10/12/2026 | ETU 4114 |
+| Graphique d'évolution adapté à la donnée | [x] | 10/12/2026 | ETU 4114 |
+| Totaux identiques à ceux des listes | [x] | 10/12/2026 | ETU 4114 |
 
 **Type de graphique choisi et justification :** graphique combiné par jour, avec une courbe pour le chiffre d'affaires et des barres pour le nombre de commandes validées ou livrées. La courbe rend visible la tendance du chiffre d'affaires, tandis que les barres facilitent la comparaison des volumes de commandes d'un jour à l'autre. Deux axes verticaux sont utilisés, car les montants en ariary et les nombres de commandes n'ont pas la même unité. Le graphique porte sur la période choisie par le gestionnaire (aujourd'hui par défaut) ; les jours sans commande sont affichés à zéro. Les brouillons et les commandes annulées sont exclus des séries, comme des totaux des commandes engagées. La bibliothèque Chart.js est servie localement pour ne pas dépendre du CDN externe et respecter la politique CSP de l'application.
 
@@ -179,12 +179,16 @@ ORDER BY jour ASC;
 
 ## Étape 7 : Profil et paramètres
 
+**Statut : En cours — aucune fonctionnalité de profil n'est encore implémentée.**
+
 - [ ] Modification du nom et de l'e-mail
 - [ ] Changement de mot de passe avec saisie de l'ancien
 - [ ] Aucun champ « rôle » accepté dans une requête de profil
 - [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
-**Résultat du test :** pas fait, il n'y a pas encore de page profil ni de changement de mot de passe. Le rôle se change seulement dans l'administration des comptes, et des tests unitaires vérifient qu'on ne peut pas modifier son propre rôle.
+**Reste à faire :** créer et protéger les routes de profil, permettre la modification du nom et de l'e-mail avec validation, puis le changement de mot de passe après vérification de l'ancien. La mise à jour du profil ne devra pas accepter le rôle depuis la requête.
+
+**Résultat du test :** non réalisé. Aucune route profil n'est déclarée et `ProfileController.php` ainsi que `profile/edit.twig` sont vides ; aucune modification du profil ou du mot de passe n'est disponible. Le rôle se change seulement dans l'administration des comptes, et des tests unitaires vérifient qu'on ne peut pas modifier son propre rôle dans cette administration.
 
 ---
 
@@ -207,20 +211,20 @@ ORDER BY jour ASC;
 - [ ] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
 - [ ] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
 - [ ] Contraste du texte vérifié avec un outil (aucune mesure réalisée)
-- [ ] Affichage correct sur téléphone
+- [ ] Affichage correct sur téléphone (règles responsive ajoutées aux écrans connexion/inscription, mais non vérifiées)
 - [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
 
 **Remarques de la personne qui a testé et corrections apportées :**
 
-Personne n'a encore testé et le contraste n'a pas été mesuré. L'interface est basique : pas de charte, de maquette ni de vérification sur téléphone dans le dépôt.
+Une ébauche de présentation des pages connexion/inscription est en cours dans les modifications locales (`auth.twig`, `auth.css` et une illustration). Elle ne constitue pas encore une charte ou une maquette complète ; aucune vérification visuelle sur téléphone, mesure de contraste ni test utilisateur n'est consignée.
 
 ---
 
 ## Étape 10 : Jalon final et démonstration
 
-- [x] Dépôt Git propre, avec un historique de commits lisible (état vérifié le 08/12/2026)
+- [ ] Dépôt Git propre, avec un historique de commits lisible (des modifications locales et des fichiers non suivis sont présents)
 - [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
+- [x] `schema.sql` et `seed.sql` à jour avec les tables et données initiales produits/commandes
 - [ ] Maquettes et charte ajoutées au dépôt
 - [ ] Note de recherche complète, sources incluses
 
@@ -235,9 +239,11 @@ Personne n'a encore testé et le contraste n'a pas été mesuré. L'interface es
 - [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
 - [ ] Changer son mot de passe en saisissant l'ancien
 
-**Adresse du dernier commit :** https://github.com/Jonathanranaivoson/4114_4392_app_complet/commit/882c68c29e5ddea565e19d4ced15b4a40ce47d2d
+**Adresse du dernier commit :** https://github.com/Jonathanranaivoson/4114_4392_app_complet/commit/fa44409280c5fad639ca6700d58451911409692e
 
-Les migrations actuelles contiennent le schéma et des données initiales, mais les fichiers `schema.sql` et `seed.sql` séparés livrés dans `Reponses_Todo_script/` ne sont pas à jour avec les tables `categories`, `products`, `orders` et `order_lines`.
+Les modifications locales de l'interface et de ce suivi ne sont pas incluses dans ce dernier commit.
+
+Les fichiers `Reponses_Todo_script/schema.sql` et `Reponses_Todo_script/seed.sql` contiennent les tables et les données initiales pour `categories`, `products`, `orders` et `order_lines`. Le README de `gargoty/` reste celui du squelette FlightPHP et ne documente pas encore les parcours ni les comptes de démonstration.
 
 ---
 
@@ -250,6 +256,8 @@ J'ai utilisé ponctuellement Copilot dans VS Code pour m'aider à vérifier et c
 | Commandes et tableau de bord | Aide pour corriger et compléter le code | J'ai lancé les tests ciblés : 11 tests réussis, 45 assertions. PHPStan et le modèle Twig passent aussi. J'ai relu les changements et les ai adaptés au projet. |
 | Suivi du projet | J'ai demandé à Claude de reformuler une partie du texte | La reformulation reste à relire avec le binôme. |
 | Suivi du projet | J'ai demandé à Copilot de vérifier les informations du dépôt | J'ai mis à jour ce document sans cocher les fonctions qui restent à faire. |
+| Vérification du suivi (11/12/2026) | Assistant IA Copilot dans VS Code | Comparaison des routes, contrôleurs, modèles, vues, migrations et fichiers de suivi ; statuts et tâches actualisés après vérification ; aucun code applicatif ni test modifié/exécuté. |
+| Mise à jour du suivi (11/12/2026) | Assistant IA Copilot dans VS Code | Relecture des changements locaux de l'interface et de l'état réel du profil ; mise à jour de la vue d'ensemble, des étapes 7 et 9, et du dernier commit ; aucun test exécuté. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -270,6 +278,8 @@ Une ligne par séance de travail.
 | 07/12/2026 | Non suivie | ETU 4114 : installation locale, routes de test, migrations SQLite, premières pages de connexion. | Valider l'authentification, définir les rôles, puis les fonctions métier. | ETU 4392 absent ; environnement non vérifié. |
 | 08/12/2026 | Non suivie | ETU 4114 : gestion des clients (liste, pagination, détail, ajout, modification, suppression), rôles et administration des comptes. Ébauches SQL des plats et commandes. | Produits, commandes, recherche, filtres, tableau de bord, profil, maquettes et tests HTTP complets. | ETU 4392 absent ; participation non confirmée. |
 | 09/12/2026 | Non suivie | ETU 4392 : fonctionnalités produits/commandes et tri, recherche et filtres des commandes ; tests PHPUnit : 35 réussis. Vérification manuelle déclarée : liste des clients seulement. | Tester manuellement produits et commandes ; tester les filtres avec un grand volume ; terminer suppressions, tableau de bord, profil, design et démonstration. | Les parcours produits/commandes ne sont pas encore validés manuellement. |
+| 10/12/2026 | Non suivie | ETU 4114 : choix de période du tableau de bord, graphique, cohérence des totaux avec les listes, archivage logique et suppression définitive via la corbeille administrateur. | Ajouter l'archivage des catégories, développer le profil, compléter le design et effectuer les validations manuelles/HTTP. | Les parcours produits/commandes et le comportement de la corbeille restent à vérifier manuellement. |
+| 11/12/2026 | Non suivie | Refonte visuelle des pages de connexion et d'inscription commencée (travail local non commité). Vérification du suivi : le profil n'a ni route ni fonctionnalité ; ses deux fichiers sont vides. | Continuer le design, développer le profil et son changement de mot de passe, vérifier les écrans et tester les parcours. | Les modifications locales ne sont pas encore intégrées dans un commit ; les validations manuelles et le test mobile restent à faire. |
 
 ---
 
@@ -277,17 +287,17 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | 4114 : base FlightPHP, migrations SQLite, authentification, clients, protection par rôle et administration des comptes. |
-| Membre 2 (ETU 2) | 4392 : fonctionnalités produits et commandes attribuées dans le suivi au 09/12/2026 ; absent les 07 et 08/12/2026. |
+| Membre 1 (ETU 1) | 4114 : base FlightPHP, migrations SQLite, authentification, clients, protection par rôle, administration des comptes et contributions au tableau de bord indiquées dans le suivi. |
+| Membre 2 (ETU 2) | 4392 : fonctionnalités produits/commandes et recherche/tri/filtres attribuées dans le suivi au 09/12/2026 ; absent les 07 et 08/12/2026. |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** le projet FlightPHP démarre ; l'authentification, les rôles, les clients, les produits, les commandes et leur recherche/tri/filtres sont présents. Les tests PHPUnit passent (35 tests, 121 assertions). Le seul test manuel déclaré concerne la liste des clients.
+**Points réussis :** le projet FlightPHP démarre ; l'authentification, les rôles, les clients, les produits, les commandes, les filtres et le tableau de bord sont présents. Le suivi consigne une exécution antérieure de 35 tests et 121 assertions ; elle n'a pas été relancée lors de cette vérification. Le seul test manuel déclaré concerne la liste des clients.
 
-**Difficultés principales du projet :** les parcours produits/commandes doivent encore être testés manuellement, ainsi que les filtres avec un grand volume. La corbeille, le tableau de bord, le profil, les maquettes, les tests HTTP et la démonstration restent à faire. Les scripts SQL séparés et le README doivent être actualisés.
+**Difficultés principales du projet :** les parcours produits/commandes doivent encore être testés manuellement, ainsi que les filtres avec un grand volume. La gestion et l'archivage des catégories, toutes les fonctions du profil, le design complet, les tests HTTP et la démonstration restent à faire. Une ébauche des écrans d'authentification est commencée mais non vérifiée sur téléphone. Le README doit être adapté au projet et détailler les comptes de démonstration. Les tests précédemment consignés n'ont pas été relancés pendant la présente mise à jour documentaire.
 
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** une requête HTTP passe par une route jusqu'à un contrôleur. Il vérifie les données reçues, utilise un modèle pour accéder à SQLite et renvoie une vue Twig. Les migrations créent les tables, et les clés étrangères contrôlent les liens entre elles.
 
-**Points à reprendre avec l'enseignant :** confirmer que la modification des commandes réservée au gestionnaire répond à la consigne, préciser le comportement du prix entre brouillon et validation, et discuter des suppressions ainsi que des attentes de démonstration et de design.
+**Points à reprendre avec l'enseignant :** confirmer que la règle actuelle (un utilisateur modifie ses propres brouillons et le gestionnaire peut modifier les brouillons de tous) répond à la consigne, préciser le comportement du prix entre brouillon et validation, et discuter des suppressions ainsi que des attentes de démonstration et de design.
