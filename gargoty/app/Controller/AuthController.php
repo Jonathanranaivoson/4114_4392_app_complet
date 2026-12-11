@@ -41,6 +41,7 @@ class AuthController
             $this->session->set('user_id', $user->id);
             $this->session->set('user_role', $user->role);
             $this->session->set('user_nom', $user->nom);
+            $this->session->set('flash_success', 'Connexion réussie.');
 
             if ($user->role === 'administrateur') {
                 $this->app->redirect('/admin/dashboard');
@@ -86,12 +87,14 @@ class AuthController
         $user->role = 'utilisateur';
         $user->save();
 
+        $this->session->set('flash_success', 'Votre compte a été créé. Vous pouvez vous connecter.');
         $this->app->redirect('/login');
     }
 
     public function logout(): void
     {
         $this->session->clear();
+        $this->session->set('flash_success', 'Vous êtes déconnecté.');
         $this->app->redirect('/login');
     }
 }

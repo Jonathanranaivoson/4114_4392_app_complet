@@ -1,5 +1,16 @@
 {% extends 'layout.twig' %}
 
+{% block title %}Produits{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumb-nav" aria-label="Fil d’Ariane">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/dashboard">Tableau de bord</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Produits</li>
+    </ol>
+</nav>
+{% endblock %}
+
 {% block body %}
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1>Liste des produits</h1>
@@ -8,8 +19,11 @@
 
 <div class="table-responsive">
  {% if session.get('user_role') == 'gestionnaire' %}
-    <a href="/produits/creer" class="btn btn-primary">+ Nouveau produit</a>
-    {% endif %} 
+    <a href="/produits/creer?page={{ page }}" class="btn btn-primary mb-3">Nouveau produit</a>
+    {% endif %}
+    {% if produits is empty %}
+        <div class="empty-state" role="status">Aucun produit ne correspond à cette page.</div>
+    {% else %}
     <table class="table table-striped table-hover">
         <thead>
             <tr>
@@ -29,20 +43,18 @@
                     <td>{{ produit.prix }} Ar</td>
                     <td>{{ produit.stock }}</td>
                     <td>
-                        <a href="/produits/{{ produit.id }}" class="btn btn-sm btn-info">Voir</a>
+                        <a href="/produits/{{ produit.id }}?page={{ page }}" class="btn btn-sm btn-info">Voir</a>
                     </td>
-                </tr>
-            {% else %}
-                <tr>
-                    <td colspan="5" class="text-center">Aucun produit trouvé.</td>
                 </tr>
             {% endfor %}
         </tbody>
     </table>
+    {% endif %}
 </div>
 
-<nav>
-    <ul class="pagination">
+{% if totalPages > 1 %}
+<nav aria-label="Pagination des produits">
+    <ul class="pagination justify-content-center">
         {% for i in 1..totalPages %}
             <li class="page-item {{ page == i ? 'active' : '' }}">
                 <a class="page-link" href="/produits?page={{ i }}">{{ i }}</a>
@@ -50,4 +62,5 @@
         {% endfor %}
     </ul>
 </nav>
+{% endif %}
 {% endblock %}

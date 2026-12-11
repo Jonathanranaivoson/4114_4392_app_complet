@@ -1,5 +1,16 @@
 {% extends 'layout.twig' %}
 
+{% block title %}Commandes{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumb-nav" aria-label="Fil d’Ariane">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/dashboard">Tableau de bord</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Commandes</li>
+    </ol>
+</nav>
+{% endblock %}
+
 {% block body %}
 <section class="order-page">
     <div class="order-page-heading">
@@ -9,7 +20,7 @@
             <p class="order-intro">Retrouvez les commandes et leur état de traitement.</p>
         </div>
         {% if session.get('user_role') == 'utilisateur' or session.get('user_role') == 'gestionnaire' %}
-            <a href="/commandes/creer" class="btn btn-primary">+ Nouvelle commande</a>
+            <a href="/commandes/creer" class="btn btn-primary">Nouvelle commande</a>
         {% endif %}
     </div>
 
@@ -116,7 +127,7 @@
                         </tr>
                     {% else %}
                         <tr>
-                            <td colspan="7" class="order-empty-state">
+                            <td colspan="7" class="order-empty-state" role="status">
                                 <strong>Aucune commande trouvée</strong>
                                 <span>Créez une commande ou modifiez les filtres.</span>
                             </td>

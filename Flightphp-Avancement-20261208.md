@@ -39,12 +39,12 @@
 | 1 | Produits et catégories | En cours (gestion des catégories et test manuel à faire) | — |
 | 2 | Commandes et lignes de commande | En cours (fonctionnalités codées ; validation manuelle restante) | — |
 | 3 | Tri, recherche et filtres | En cours (fonctionnalités codées ; test volumétrique restant) | — |
-| 4 | Formulaires complets | En cours (clients, produits, commandes et profil ; protection contre le double envoi partielle) | — |
+| 4 | Formulaires complets | En cours (double envoi couvert ; unicité de l'e-mail lors de la modification d'un client à compléter) | — |
 | 5 | Suppression logique et suppression définitive | En cours (corbeille présente ; archivage des catégories à compléter) | — |
 | 6 | Tableau de bord | Terminé | 10/12/2026 |
 | 7 | Profil et paramètres | Terminé (fonctionnalités implémentées et tests unitaires passés ; essai manuel HTTP restant) | 11/12/2026 |
-| 8 | Navigation et retours à l'utilisateur | En cours (messages et états vides sur plusieurs écrans ; retours à tester) | — |
-| 9 | Design finalisé | En cours (refonte visuelle de la connexion/inscription commencée ; design global et vérifications à faire) | — |
+| 8 | Navigation et retours à l'utilisateur | En cours (navigation et retours visuels implémentés ; vérification manuelle restante) | — |
+| 9 | Design finalisé | En cours (charte et composants harmonisés ; tests visuels et utilisateur restants) | — |
 | 10 | Jalon final et démonstration | À faire | — |
 
 ---
@@ -115,9 +115,9 @@ La recherche se déclenche après 300 ms ; les liens de tri et de pagination con
 
 - [x] Message d'erreur affiché près du champ concerné (clients, produits, commandes et profil)
 - [x] Saisie conservée après une erreur (clients, produits, commandes et profil)
-- [ ] Protection contre le double envoi sur tous les formulaires (présente sur les formulaires clients, absente sur les formulaires produits, commandes et profil)
+- [x] Protection contre le double envoi sur les formulaires POST (désactivation du bouton et état d'envoi communs)
 - [x] Validation côté serveur au moins aussi stricte que côté client (clients, produits, commandes et profil)
-- [x] Règles des formulaires actuellement présents renseignées ci-dessous ; les formulaires produit/commande ne bloquent pas encore le double envoi
+- [x] Règles des formulaires actuellement présents renseignées ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
@@ -130,7 +130,7 @@ La recherche se déclenche après 300 ms ; les liens de tri et de pagination con
 | Modification du profil | Nom obligatoire (100 caractères maximum) ; email valide, obligatoire et unique | Erreur sous le champ ; saisie conservée |
 | Changement de mot de passe | Vérification du mot de passe actuel ; nouveau mot de passe d'au moins 6 caractères ; confirmation identique | Erreur sous le champ concerné |
 
-À noter : les formulaires des produits, commandes et profil n'empêchent pas encore le double envoi. En modifiant un client, on ne vérifie pas que le nouvel email est unique.
+À noter : la protection contre le double envoi s'applique aux formulaires POST via le script commun chargé par la mise en page. En modifiant un client, on ne vérifie pas que le nouvel email est unique.
 
 ---
 
@@ -194,29 +194,31 @@ ORDER BY jour ASC;
 
 ## Étape 8 : Navigation et retours à l'utilisateur
 
-- [ ] Fil d'Ariane sur les écrans de détail et de formulaire
-- [ ] Retour arrière et rafraîchissement sans perte de contexte
-- [ ] Message de succès et d'erreur après chaque action
-- [x] Indicateur de chargement ou retour visuel après une action (boutons des formulaires clients)
+- [x] Fil d'Ariane sur les écrans de détail et de formulaire (clients, produits, commandes et profil)
+- [x] Retour arrière et rafraîchissement sans perte de contexte (pagination conservée pour clients et produits ; filtres des commandes conservés dans l'URL ; formulaires POST suivis d'une redirection)
+- [x] Message de succès et d'erreur après les actions métier (clients, produits, commandes, profil et administration)
+- [x] Indicateur de chargement ou retour visuel après une action (formulaires POST)
 - [x] État vide avec message dans les listes de clients, comptes, produits et commandes
-- [ ] Aucune trace technique affichée à l'utilisateur
-- [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur (messages existants)
+- [ ] Aucune trace technique affichée à l'utilisateur (mode de production à vérifier)
+- [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** seul l'affichage de la liste des clients a été vérifié manuellement. Le comportement du bouton retour et du rafraîchissement n'a pas été testé ; la page de pagination des clients n'est pas conservée après retour à la liste.
+**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** aucun parcours complet n'a encore été validé manuellement. Les retours de clients et de produits transmettent maintenant la page d'origine ; les formulaires utilisent le schéma POST-redirection-GET pour éviter de répéter une action lors d'un rafraîchissement. Les filtres et le tri des commandes restent dans l'URL. La barre Tracy est visible en environnement de développement ; le mode de production n'a pas été vérifié.
 
 ---
 
 ## Étape 9 : Design finalisé
 
-- [ ] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
-- [ ] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
-- [ ] Contraste du texte vérifié avec un outil (aucune mesure réalisée)
-- [ ] Affichage correct sur téléphone (règles responsive ajoutées aux écrans connexion/inscription, mais non vérifiées)
+- [x] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
+- [x] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
+- [x] Contraste du texte vérifié avec un outil pour les combinaisons principales de la charte
+- [ ] Affichage correct sur téléphone (règles responsive mises en place ; test visuel réel restant)
 - [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
+
+**Charte appliquée :** logo Gargoty ; vert foncé `#2f7d55` pour l'action principale, vert pâle `#f4faf6` pour les fonds, texte `#1f2d26`, gris `#5f6f66` pour les textes secondaires et rouge `#c0392b` pour les erreurs/actions destructives. Les boutons sont regroupés visuellement en trois niveaux : principal, secondaire et destructif. Les messages conservent une formulation explicite et un indicateur textuel. Ratios calculés : texte/fond pâle 13,58:1 ; vert/blanc 5,02:1 ; gris/blanc 5,31:1 ; rouge/blanc 5,44:1.
 
 **Remarques de la personne qui a testé et corrections apportées :**
 
-Une ébauche de présentation des pages connexion/inscription est en cours dans les modifications locales (`auth.twig`, `auth.css` et une illustration). Elle ne constitue pas encore une charte ou une maquette complète ; aucune vérification visuelle sur téléphone, mesure de contraste ni test utilisateur n'est consignée.
+Les écrans de connexion et d'inscription partagent maintenant la charte de l'application ; les faux liens de connexion sociale et de récupération de mot de passe non implémentés ont été retirés. La page de connexion a été vérifiée dans un navigateur à 390 px de large sans débordement horizontal ; les autres parcours mobiles restent à vérifier. Aucun retour d'une personne extérieure au binôme n'est encore consigné.
 
 ---
 
@@ -259,6 +261,7 @@ J'ai utilisé ponctuellement Copilot dans VS Code pour m'aider à vérifier et c
 | Vérification du suivi (11/12/2026) | Assistant IA Copilot dans VS Code | Comparaison des routes, contrôleurs, modèles, vues, migrations et fichiers de suivi ; statuts et tâches actualisés après vérification ; aucun code applicatif ni test modifié/exécuté. |
 | Mise à jour du suivi (11/12/2026) | Assistant IA Copilot dans VS Code | Relecture des changements locaux de l'interface et de l'état réel du profil ; mise à jour de la vue d'ensemble, des étapes 7 et 9, et du dernier commit ; aucun test exécuté. |
 | Profil (11/12/2026) | Assistant IA Copilot dans VS Code | Routes, contrôleur, modèle, formulaires Twig et tests unitaires ajoutés ; 6 tests ciblés réussis (16 assertions) et PHPStan ciblé sans erreur. |
+| Navigation et design (11/12/2026) | Assistant IA Copilot dans VS Code | Fils d'Ariane, retour de pagination, messages de confirmation, protection de double envoi compatible CSP, charte responsive et retrait des commentaires/liens d'interface inutiles ; tests ciblés, compilation Twig, mesures de contraste et contrôle navigateur effectués. La suite PHPUnit complète reste bloquée par une colonne `deleted_at` déclarée deux fois dans le fixture d'`OrderControllerTest`. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -280,7 +283,7 @@ Une ligne par séance de travail.
 | 08/12/2026 | Non suivie | ETU 4114 : gestion des clients (liste, pagination, détail, ajout, modification, suppression), rôles et administration des comptes. Ébauches SQL des plats et commandes. | Produits, commandes, recherche, filtres, tableau de bord, profil, maquettes et tests HTTP complets. | ETU 4392 absent ; participation non confirmée. |
 | 09/12/2026 | Non suivie | ETU 4392 : fonctionnalités produits/commandes et tri, recherche et filtres des commandes ; tests PHPUnit : 35 réussis. Vérification manuelle déclarée : liste des clients seulement. | Tester manuellement produits et commandes ; tester les filtres avec un grand volume ; terminer suppressions, tableau de bord, profil, design et démonstration. | Les parcours produits/commandes ne sont pas encore validés manuellement. |
 | 10/12/2026 | Non suivie | ETU 4114 : choix de période du tableau de bord, graphique, cohérence des totaux avec les listes, archivage logique et suppression définitive via la corbeille administrateur. | Ajouter l'archivage des catégories, développer le profil, compléter le design et effectuer les validations manuelles/HTTP. | Les parcours produits/commandes et le comportement de la corbeille restent à vérifier manuellement. |
-| 11/12/2026 | Non suivie | Profil utilisateur implémenté : modification du nom/e-mail, changement du mot de passe, protection CSRF et tests unitaires (6 réussis, 16 assertions). Refonte visuelle connexion/inscription également commencée en local. | Tester le parcours profil dans le navigateur ; continuer le design, la gestion des catégories, les tests HTTP et la démonstration. | Le parcours profil n'a pas encore été vérifié manuellement ; les modifications locales ne sont pas encore commitées. |
+| 11/12/2026 | Non suivie | Profil utilisateur implémenté et testé (6 tests, 16 assertions). Navigation et charte harmonisées ; tests ciblés (2 tests, 14 assertions), compilation Twig, contraste et rendu navigateur mobile vérifiés. | Tester les parcours dans le navigateur, contrôler toutes les pages sur téléphone, obtenir un retour extérieur sur une commande ; terminer catégories, tests HTTP et démonstration. | La suite PHPUnit complète rencontre un fixture de test avec `deleted_at` en double ; le typage préexistant de `ClientController` génère encore des alertes PHPStan. |
 
 ---
 
@@ -297,7 +300,7 @@ Une ligne par séance de travail.
 
 **Points réussis :** le projet FlightPHP démarre ; l'authentification, les rôles, les clients, les produits, les commandes, les filtres et le tableau de bord sont présents. Le suivi consigne une exécution antérieure de 35 tests et 121 assertions ; elle n'a pas été relancée lors de cette vérification. Le seul test manuel déclaré concerne la liste des clients.
 
-**Difficultés principales du projet :** les parcours produits/commandes et le profil doivent encore être testés manuellement, ainsi que les filtres avec un grand volume. La gestion et l'archivage des catégories, le design complet, les tests HTTP et la démonstration restent à faire. Une ébauche des écrans d'authentification est commencée mais non vérifiée sur téléphone. Le README doit être adapté au projet et détailler les comptes de démonstration. Les tests ciblés du profil ont été exécutés pour cette mise à jour ; les autres tests précédemment consignés n'ont pas été relancés.
+**Difficultés principales du projet :** les parcours produits/commandes et le profil doivent encore être testés manuellement, ainsi que les filtres avec un grand volume. La gestion et l'archivage des catégories, la vérification mobile de toutes les pages, un test auprès d'une personne extérieure, les tests HTTP et la démonstration restent à faire. Le README doit être adapté au projet et détailler les comptes de démonstration. La suite PHPUnit échoue lors de la préparation des tests de commandes à cause d'une colonne `deleted_at` dupliquée dans leur schéma de test ; PHPStan signale aussi des erreurs de typage préexistantes dans `ClientController`.
 
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** une requête HTTP passe par une route jusqu'à un contrôleur. Il vérifie les données reçues, utilise un modèle pour accéder à SQLite et renvoie une vue Twig. Les migrations créent les tables, et les clés étrangères contrôlent les liens entre elles.
 

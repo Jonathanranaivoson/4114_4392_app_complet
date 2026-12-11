@@ -4,7 +4,6 @@
 <link rel="stylesheet" href="{{ base_url }}css/auth.css">
 {% endblock %}
 
-{# pas de menu sur les pages de connexion / inscription #}
 {% block header %}{% endblock %}
 
 {% block body %}
@@ -18,7 +17,9 @@
             <h2>{% block heading %}{% endblock %}</h2>
             <p class="mb-4">{% block subtitle %}{% endblock %}</p>
 
-            {% if error %}<p class="auth-error">{{ error }}</p>{% endif %}
+            {% if error %}
+                <p class="auth-error" role="alert" aria-live="assertive">{{ error }}</p>
+            {% endif %}
 
             {% block form %}{% endblock %}
         </div>

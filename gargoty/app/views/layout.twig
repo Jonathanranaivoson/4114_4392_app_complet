@@ -40,19 +40,25 @@
     </header>
     {% endblock %}
     <main>
-   
+    {% block breadcrumbs %}{% endblock %}
+
     {% set flash_success = session.get('flash_success') %}
     {% if flash_success %}
-        <div class="alert alert-success m-3">{{ flash_success }}</div>
+        <div class="alert alert-success app-flash" role="status" aria-live="polite">
+            <span aria-hidden="true">✓</span> {{ flash_success }}
+        </div>
         {% set ignored = session.delete('flash_success') %}
     {% endif %}
     {% set flash_error = session.get('flash_error') %}
     {% if flash_error %}
-        <div class="alert alert-danger m-3">{{ flash_error }}</div>
+        <div class="alert alert-danger app-flash" role="alert" aria-live="assertive">
+            <span aria-hidden="true">!</span> {{ flash_error }}
+        </div>
         {% set ignored = session.delete('flash_error') %}
     {% endif %}
 
     {% block body %}{% endblock %}
 </main>
+<script src="{{ base_url }}js/form-feedback.js" nonce="{{ csp_nonce }}" defer></script>
 </body>
 </html>

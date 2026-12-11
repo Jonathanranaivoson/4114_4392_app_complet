@@ -1,5 +1,16 @@
 {% extends 'layout.twig' %}
 
+{% block title %}Corbeille{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumb-nav" aria-label="Fil d’Ariane">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/admin/dashboard">Administration</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Corbeille</li>
+    </ol>
+</nav>
+{% endblock %}
+
 {% block body %}
 <h1>Corbeille — Administration</h1>
 
@@ -24,11 +35,11 @@
                             <td>{{ item.deleted_at|date('d/m/Y H:i') }}</td>
                             <td class="d-flex gap-2">
                                 <form method="post" action="/admin/trash/{{ section }}/{{ item.id }}/restore">
-                                    <button class="btn btn-sm btn-success">Restaurer</button>
+                                    <button type="submit" class="btn btn-sm btn-success" data-loading-label="Restauration…">Restaurer</button>
                                 </form>
                                 <form method="post" action="/admin/trash/{{ section }}/{{ item.id }}/delete"
                                       onsubmit="return confirm('Suppression définitive. Confirmer ?');">
-                                    <button class="btn btn-sm btn-danger">Supprimer définitivement</button>
+                                    <button type="submit" class="btn btn-sm btn-danger" data-loading-label="Suppression…">Supprimer définitivement</button>
                                 </form>
                             </td>
                         </tr>

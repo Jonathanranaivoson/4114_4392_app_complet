@@ -1,13 +1,26 @@
 {% extends 'layout.twig' %}
 
+{% block title %}Nouveau produit{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumb-nav" aria-label="Fil d’Ariane">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/dashboard">Tableau de bord</a></li>
+        <li class="breadcrumb-item"><a href="/produits?page={{ returnPage }}">Produits</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Nouveau produit</li>
+    </ol>
+</nav>
+{% endblock %}
+
 {% block body %}
 <h1>Nouveau produit</h1>
 
 <form method="post" action="/produits/creer" class="card p-4 mt-3">
     {% include 'products/form.twig' %}
     <div class="mt-3">
-        <a href="/produits" class="btn btn-secondary">Annuler</a>
-        <button type="submit" class="btn btn-success">Enregistrer</button>
+        <input type="hidden" name="return_page" value="{{ returnPage }}">
+        <a href="/produits?page={{ returnPage }}" class="btn btn-secondary">Annuler</a>
+        <button type="submit" class="btn btn-success" data-loading-label="Enregistrement…">Enregistrer</button>
     </div>
 </form>
 {% endblock %}
