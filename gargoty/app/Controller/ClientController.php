@@ -27,7 +27,7 @@ class ClientController
 
      public function index(): void
     {
-        $page = max(1, (int) ($this->app->request()->query['page'] ?? 1));
+         $page = $this->listPage($this->app->request()->query['page'] ?? 1);
         
         $limite = 5; 
         $offset = ($page - 1) * $limite;
@@ -62,14 +62,16 @@ class ClientController
         
         $this->app->render('clients/show', [
             'client' => $client,
-            'titre_page' => 'Fiche Client : ' . $client->nom
+            'titre_page' => 'Fiche Client : ' . $client->nom,
+            'returnPage' => $this->listPage($this->app->request()->query['page'] ?? 1),
         ]);
     }
         
     public function create(): void
     {
         $this->app->render('clients/create', [
-            'titre_page' => 'Ajouter un client'
+            'titre_page' => 'Ajouter un client',
+            'returnPage' => $this->listPage($this->app->request()->query['page'] ?? 1),
         ]);
     }
 
@@ -82,6 +84,7 @@ class ClientController
         $nom = trim((string) ($data['nom'] ?? ''));
         $email = trim((string) ($data['email'] ?? ''));
         $telephone = trim((string) ($data['telephone'] ?? ''));
+        $returnPage = $this->listPage($data['return_page'] ?? 1);
 
         
         $errors = [];
@@ -104,6 +107,7 @@ class ClientController
             $this->app->render('clients/create', [
                 'titre_page' => 'Ajouter un client',
                 'errors' => $errors,
+                'returnPage' => $returnPage,
                 'old' => ['nom' => $nom, 'email' => $email, 'telephone' => $telephone]
             ]);
             return;
@@ -113,6 +117,7 @@ class ClientController
             $this->app->render('clients/create', [
                 'titre_page' => 'Ajouter un client',
                 'errors' => ['email' => 'Cette adresse email est déjà utilisée.'],
+                'returnPage' => $returnPage,
                 'old' => ['nom' => $nom, 'email' => $email, 'telephone' => $telephone]
             ]);
             return;
@@ -125,8 +130,8 @@ class ClientController
         $client->telephone = $telephone;
         $client->save();
 
-       
-        $this->app->redirect('/clients');
+        $this->session->set('flash_success', 'Le client a été créé.');
+        $this->app->redirect('/clients' . $this->pageQuery($returnPage));
     }
 
     
@@ -142,7 +147,8 @@ class ClientController
 
         $this->app->render('clients/edit', [
             'client' => $client,
-            'titre_page' => 'Modifier le client'
+            'titre_page' => 'Modifier le client',
+            'returnPage' => $this->listPage($this->app->request()->query['page'] ?? 1),
         ]);
     }
 
@@ -161,6 +167,7 @@ class ClientController
         $nom = trim((string) ($data['nom'] ?? ''));
         $email = trim((string) ($data['email'] ?? ''));
         $telephone = trim((string) ($data['telephone'] ?? ''));
+        $returnPage = $this->listPage($data['return_page'] ?? 1);
 
         
         $errors = [];
@@ -185,7 +192,8 @@ class ClientController
             $this->app->render('clients/edit', [
                 'client' => $client,
                 'titre_page' => 'Modifier le client',
-                'errors' => $errors
+                'errors' => $errors,
+                'returnPage' => $returnPage,
             ]);
             return;
         }
@@ -196,12 +204,13 @@ class ClientController
         $client->telephone = $telephone;
         $client->save();
 
-        
-        $this->app->redirect('/clients');
+        $this->session->set('flash_success', 'Les informations du client ont été mises à jour.');
+        $this->app->redirect('/clients' . $this->pageQuery($returnPage));
     }
 
     public function delete(string $id): void
     {
+        $returnPage = $this->listPage($this->app->request()->data['return_page'] ?? 1);
         $client = (new Client($this->db))->findActiveById((int) $id);
 
         if (!$client->isHydrated() || $client->deleted_at !== null) {
@@ -221,7 +230,7 @@ class ClientController
                 'flash_error',
                 'Impossible de supprimer ce client : il a des commandes en cours ou validées.'
             );
-            $this->app->redirect('/clients');
+            $this->app->redirect('/clients' . $this->pageQuery($returnPage));
             return;
         }
 
@@ -237,7 +246,18 @@ class ClientController
             (int) $id
         );
         $this->session->set('flash_success', 'Le client a été archivé.');
-        $this->app->redirect('/clients');
+        $this->app->redirect('/clients' . $this->pageQuery($returnPage));
+    }
+
+    private function listPage(mixed $value): int
+    {
+        $page = filter_var($value, FILTER_VALIDATE_INT);
+        return is_int($page) && $page > 0 ? $page : 1;
+    }
+
+    private function pageQuery(int $page): string
+    {
+        return $page > 1 ? '?page=' . $page : '';
     }
 
 }

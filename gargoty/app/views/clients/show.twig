@@ -2,11 +2,21 @@
 
 {% block title %}{{ titre_page }}{% endblock %}
 
+{% block breadcrumbs %}
+<nav class="breadcrumb-nav" aria-label="Fil d’Ariane">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/dashboard">Tableau de bord</a></li>
+        <li class="breadcrumb-item"><a href="/clients">Clients</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ client.nom }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
 {% block body %}
 <div class="container mt-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1>Fiche Client</h1>
-        <a href="/clients" class="btn btn-secondary">&larr; Retour à la liste</a>
+        <a href="/clients?page={{ returnPage }}" class="btn btn-secondary">Retour à la liste</a>
     </div>
 
     <div class="card shadow">
@@ -49,17 +59,20 @@
         </div>
         {% if session.get('user_role') == 'gestionnaire' %}
             <div class="card-footer d-flex justify-content-end gap-2">
-                <a href="/clients/{{ client.id }}/edit" class="btn btn-warning">Modifier ce client</a>
+                <a href="/clients/{{ client.id }}/edit?page={{ returnPage }}" class="btn btn-warning">Modifier ce client</a>
                 <form method="POST" action="/clients/{{ client.id }}/delete"
                       onsubmit="return confirm('Archiver ce client ? Il pourra être restauré par un administrateur.');">
+<<<<<<< HEAD
                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+=======
+                    <input type="hidden" name="return_page" value="{{ returnPage }}">
+>>>>>>> 38450ce091637e36b7552e3ce54a79a0a07c1b24
                     <button type="submit" class="btn btn-danger">Archiver</button>
                 </form>
             </div>
         {% endif %}
     </div>
 
-   
     <div class="card mt-4">
         <div class="card-header bg-light">
             Historique des commandes

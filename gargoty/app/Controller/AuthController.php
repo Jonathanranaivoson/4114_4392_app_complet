@@ -71,6 +71,7 @@ class AuthController
             $this->session->set('user_id', $user->id);
             $this->session->set('user_role', $user->role);
             $this->session->set('user_nom', $user->nom);
+            $this->session->set('flash_success', 'Connexion réussie.');
 
             if ($user->role === 'administrateur') {
                 $this->app->redirect('/admin/dashboard');
@@ -129,6 +130,7 @@ class AuthController
         $user->email_verified_at = null;
         $user->save();
 
+<<<<<<< HEAD
         try {
             $this->accountSecurity->sendInitialVerification((int) $user->id, $email);
         } catch (\RuntimeException $exception) {
@@ -139,6 +141,10 @@ class AuthController
         }
 
         $this->app->redirect('/verify-email');
+=======
+        $this->session->set('flash_success', 'Votre compte a été créé. Vous pouvez vous connecter.');
+        $this->app->redirect('/login');
+>>>>>>> 38450ce091637e36b7552e3ce54a79a0a07c1b24
     }
 
     public function logout(): void
@@ -149,6 +155,7 @@ class AuthController
         }
 
         $this->session->clear();
+        $this->session->set('flash_success', 'Vous êtes déconnecté.');
         $this->app->redirect('/login');
     }
 

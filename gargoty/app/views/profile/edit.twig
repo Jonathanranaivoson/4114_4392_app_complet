@@ -1,0 +1,96 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Mon profil{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumb-nav" aria-label="Fil d’Ariane">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/dashboard">Tableau de bord</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Mon profil</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h1>Mon profil</h1>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h2 class="h4">Informations personnelles</h2>
+            <form method="post" action="{{ base_url }}profile">
+                <input type="hidden" name="csrf_token" value="{{ csrfToken }}">
+
+                <div class="mb-3">
+                    <label for="nom" class="form-label">Nom complet</label>
+                    <input type="text" id="nom" name="nom"
+                           class="form-control {{ errors.nom ? 'is-invalid' : '' }}"
+                           value="{{ old.nom ?? user.nom }}" maxlength="100" required>
+                    {% if errors.nom %}
+                        <div class="invalid-feedback">{{ errors.nom }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label">Adresse email</label>
+                    <input type="email" id="email" name="email"
+                           class="form-control {{ errors.email ? 'is-invalid' : '' }}"
+                           value="{{ old.email ?? user.email }}" maxlength="150" required>
+                    {% if errors.email %}
+                        <div class="invalid-feedback">{{ errors.email }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="role" class="form-label">Rôle</label>
+                    <input type="text" id="role" class="form-control" value="{{ user.role }}" readonly>
+                    <div class="form-text">Le rôle est géré séparément par l’administration.</div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" data-loading-label="Enregistrement…">Enregistrer le profil</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h2 class="h4">Changer le mot de passe</h2>
+            <form method="post" action="{{ base_url }}profile/password">
+                <input type="hidden" name="csrf_token" value="{{ csrfToken }}">
+
+                <div class="mb-3">
+                    <label for="current_password" class="form-label">Mot de passe actuel</label>
+                    <input type="password" id="current_password" name="current_password"
+                           class="form-control {{ errors.current_password ? 'is-invalid' : '' }}"
+                           autocomplete="current-password" required>
+                    {% if errors.current_password %}
+                        <div class="invalid-feedback">{{ errors.current_password }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="new_password" class="form-label">Nouveau mot de passe</label>
+                    <input type="password" id="new_password" name="new_password"
+                           class="form-control {{ errors.new_password ? 'is-invalid' : '' }}"
+                           autocomplete="new-password" minlength="6" required>
+                    {% if errors.new_password %}
+                        <div class="invalid-feedback">{{ errors.new_password }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="new_password_confirmation" class="form-label">Confirmer le nouveau mot de passe</label>
+                    <input type="password" id="new_password_confirmation" name="new_password_confirmation"
+                           class="form-control {{ errors.new_password_confirmation ? 'is-invalid' : '' }}"
+                           autocomplete="new-password" minlength="6" required>
+                    {% if errors.new_password_confirmation %}
+                        <div class="invalid-feedback">{{ errors.new_password_confirmation }}</div>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn btn-primary" data-loading-label="Modification…">Changer le mot de passe</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

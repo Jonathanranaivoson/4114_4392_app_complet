@@ -303,6 +303,7 @@ class OrderController
         }
 
         $orderId = $this->orders->createWithLines($clientId, $lines, $total, $userId);
+        $this->session->set('flash_success', 'La commande a été créée.');
         $this->app->redirect('/commandes/' . $orderId);
     }
 
@@ -454,6 +455,7 @@ class OrderController
             $this->authenticatedUserId(),
             $this->session->get('user_role') === 'gestionnaire'
         );
+        $this->session->set('flash_success', 'La commande a été mise à jour.');
         $this->app->redirect('/commandes/' . $orderId);
     }
 

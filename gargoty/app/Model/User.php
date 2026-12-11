@@ -36,6 +36,48 @@ class User extends ActiveRecord
         return $user;
     }
 
+    public function findProfileById(int $id): ?Collection
+    {
+        return $this->db->fetchRow(
+            'SELECT id, nom, email, role FROM users WHERE id = ?',
+            [$id]
+        );
+    }
+
+    public function emailExistsForAnotherUser(string $email, int $userId): bool
+    {
+        return (int) $this->db->fetchField(
+            'SELECT COUNT(*) FROM users WHERE email = ? AND id != ?',
+            [$email, $userId]
+        ) > 0;
+    }
+
+    public function updateProfile(int $id, string $nom, string $email): void
+    {
+        $this->db->runQuery(
+            'UPDATE users SET nom = ?, email = ? WHERE id = ?',
+            [$nom, $email, $id]
+        );
+    }
+
+    public function findPasswordHashById(int $id): ?string
+    {
+        $passwordHash = $this->db->fetchField(
+            'SELECT password FROM users WHERE id = ?',
+            [$id]
+        );
+
+        return is_string($passwordHash) ? $passwordHash : null;
+    }
+
+    public function updatePassword(int $id, string $passwordHash): void
+    {
+        $this->db->runQuery(
+            'UPDATE users SET password = ? WHERE id = ?',
+            [$passwordHash, $id]
+        );
+    }
+
     /**
      * @return array<int, Collection|array<string, mixed>>
      */

@@ -2,6 +2,15 @@
 
 {% block title %}{{ titre_page }}{% endblock %}
 
+{% block breadcrumbs %}
+<nav class="breadcrumb-nav" aria-label="Fil d’Ariane">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/admin/dashboard">Administration</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Comptes</li>
+    </ol>
+</nav>
+{% endblock %}
+
 {% block body %}
 <div class="container mt-4">
     <h1 class="mb-3">{{ titre_page }}</h1>
@@ -39,7 +48,7 @@
                                             </option>
                                         {% endfor %}
                                     </select>
-                                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                                    <button type="submit" class="btn btn-primary" data-loading-label="Enregistrement…">Enregistrer</button>
                                 </form>
                             {% endif %}
                         </td>

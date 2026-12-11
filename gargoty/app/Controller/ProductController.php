@@ -34,7 +34,7 @@ class ProductController
             return;
         }
 
-        $page = max(1, (int) ($this->app->request()->query['page'] ?? 1));
+        $page = $this->listPage($this->app->request()->query['page'] ?? 1);
         $limit = 10;
         $offset = ($page - 1) * $limit;
 
@@ -70,6 +70,7 @@ class ProductController
 
         $this->app->render('products/show.twig', [
             'produit' => $produit,
+            'returnPage' => $this->listPage($this->app->request()->query['page'] ?? 1),
         ]);
     }
 
@@ -131,6 +132,7 @@ public function create(): void
         'categories' => $this->products->findAllCategories(),
         'errors' => [],
         'old' => [],
+        'returnPage' => $this->listPage($this->app->request()->query['page'] ?? 1),
     ]);
 }
 
@@ -139,6 +141,7 @@ public function store(): void
     $this->requireGestionnaire();
 
     $data = $this->app->request()->data->getData();
+    $returnPage = $this->listPage($data['return_page'] ?? 1);
     [$values, $errors] = $this->validateProduct($data);
 
     if ($errors !== []) {
@@ -146,6 +149,7 @@ public function store(): void
             'categories' => $this->products->findAllCategories(),
             'errors' => $errors,
             'old' => $data,
+            'returnPage' => $returnPage,
         ]);
         return;
     }
@@ -158,7 +162,8 @@ public function store(): void
     $product->categorie_id = $values['categorie_id'];
     $product->save();
 
-    $this->app->redirect('/produits');
+    $this->session->set('flash_success', 'Le produit a été créé.');
+    $this->app->redirect('/produits' . $this->pageQuery($returnPage));
 }
 
 public function edit(string $id): void
@@ -182,6 +187,7 @@ public function edit(string $id): void
         'categories' => $this->products->findAllCategories(),
         'errors' => [],
         'old' => [],
+        'returnPage' => $this->listPage($this->app->request()->query['page'] ?? 1),
     ]);
 }
 
@@ -202,6 +208,7 @@ public function update(string $id): void
     }
 
     $data = $this->app->request()->data->getData();
+    $returnPage = $this->listPage($data['return_page'] ?? 1);
     [$values, $errors] = $this->validateProduct($data);
 
     if ($errors !== []) {
@@ -210,6 +217,7 @@ public function update(string $id): void
             'categories' => $this->products->findAllCategories(),
             'errors' => $errors,
             'old' => $data,
+            'returnPage' => $returnPage,
         ]);
         return;
     }
@@ -223,13 +231,17 @@ public function update(string $id): void
     $product->categorie_id = $values['categorie_id'];
     $product->save();
 
-    $this->app->redirect('/produits/' . $productId);
+    $this->session->set('flash_success', 'Le produit a été mis à jour.');
+    $this->app->redirect('/produits/' . $productId . $this->pageQuery($returnPage));
 }
 
     public function delete(string $id): void
     {
         $this->requireGestionnaire();
 
+        $returnPage = $this->listPage(
+            $this->app->request()->data->getData()['return_page'] ?? 1
+        );
         $productId = (int) $id;
         if ($productId <= 0) {
             $this->app->halt(404, 'Produit introuvable.');
@@ -247,7 +259,7 @@ public function update(string $id): void
                 'flash_error',
                 'Impossible d’archiver ce produit : il est utilisé dans des commandes en cours ou validées.'
             );
-            $this->app->redirect('/produits');
+            $this->app->redirect('/produits' . $this->pageQuery($returnPage));
             return;
         }
 
@@ -263,7 +275,7 @@ public function update(string $id): void
             $productId
         );
         $this->session->set('flash_success', 'Le produit a été archivé.');
-        $this->app->redirect('/produits');
+        $this->app->redirect('/produits' . $this->pageQuery($returnPage));
     }
 
     private function requireGestionnaire(): void
@@ -271,6 +283,17 @@ public function update(string $id): void
         if ($this->session->get('user_role') !== 'gestionnaire') {
             $this->app->halt(403, 'Accès non autorisé.');
         }
+    }
+
+    private function listPage(mixed $value): int
+    {
+        $page = filter_var($value, FILTER_VALIDATE_INT);
+        return is_int($page) && $page > 0 ? $page : 1;
+    }
+
+    private function pageQuery(int $page): string
+    {
+        return $page > 1 ? '?page=' . $page : '';
     }
 
 }

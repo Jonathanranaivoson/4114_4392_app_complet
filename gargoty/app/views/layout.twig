@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gargoty - Gestion</title>
+    <title>{% block title %}Gargoty - Gestion{% endblock %}</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="/css/style.css" rel="stylesheet">
@@ -11,21 +11,26 @@
     {% block styles %}{% endblock %}
 </head>
 <body>
+    {% block header %}
     <header>
         {% if session.get('user_id') %}
             <div class="header-brand">
                 <a href="/" class="header-logo">
                     <img src="/img/logo.png" alt="Gargoty">
                 </a>
-                <p>Bonjour, {{ session.get('user_nom') }} !</p>
+                <p>Bonjour, <strong>{{ session.get('user_nom') }}</strong></p>
             </div>
             <nav class="site-nav">
                 {% if session.get('user_role') == 'utilisateur' or session.get('user_role') == 'gestionnaire' %}
                     <a href="/dashboard">Tableau de bord</a>
+<<<<<<< HEAD
                     <a href="/profile">Mon profil</a>
                     <a href="/produits">Liste produit</a>
+=======
+                    <a href="/produits">Produits</a>
+>>>>>>> 38450ce091637e36b7552e3ce54a79a0a07c1b24
                     <a href="/clients">Clients</a>
-                    <a href="/commandes">Liste des commandes</a>
+                    <a href="/commandes">Commandes</a>
                 {% else %}
                     <a href="/admin/dashboard">Tableau de bord</a>
                     <a href="/profile">Mon profil</a>
@@ -33,29 +38,41 @@
                     <a href="/admin/trash">Corbeille</a>
                     <a href="/admin/journal">Journal</a>
                 {% endif %}
+<<<<<<< HEAD
                 <form method="post" action="/logout" class="d-inline">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                     <button type="submit" class="btn btn-link">Déconnexion</button>
                 </form>
+=======
+                <a href="/profile">Mon profil</a>
+                <a href="/logout" class="nav-logout">Déconnexion</a>
+>>>>>>> 38450ce091637e36b7552e3ce54a79a0a07c1b24
             </nav>
         {% else %}
             <p class="header-auth"><a href="/login">Connexion</a><span aria-hidden="true">·</span><a href="/register">Inscription</a></p>
         {% endif %}
     </header>
+    {% endblock %}
     <main>
-   
+    {% block breadcrumbs %}{% endblock %}
+
     {% set flash_success = session.get('flash_success') %}
     {% if flash_success %}
-        <div class="alert alert-success m-3">{{ flash_success }}</div>
+        <div class="alert alert-success app-flash" role="status" aria-live="polite">
+            <span aria-hidden="true">✓</span> {{ flash_success }}
+        </div>
         {% set ignored = session.delete('flash_success') %}
     {% endif %}
     {% set flash_error = session.get('flash_error') %}
     {% if flash_error %}
-        <div class="alert alert-danger m-3">{{ flash_error }}</div>
+        <div class="alert alert-danger app-flash" role="alert" aria-live="assertive">
+            <span aria-hidden="true">!</span> {{ flash_error }}
+        </div>
         {% set ignored = session.delete('flash_error') %}
     {% endif %}
 
     {% block body %}{% endblock %}
 </main>
+<script src="{{ base_url }}js/form-feedback.js" nonce="{{ csp_nonce }}" defer></script>
 </body>
 </html>

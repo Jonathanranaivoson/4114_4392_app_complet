@@ -26,6 +26,7 @@ use App\Utils\DatabaseFactory;
 use App\Controller\OrderController;
 use flight\net\Router;
 use App\Controller\ProductController;
+use App\Controller\ProfileController;
 
 
 
@@ -104,6 +105,21 @@ $router->group('', function (Router $router) use ($config) {
         ->addMiddleware(ClientAccessMiddleware::class)
         ->addMiddleware(ManagerMiddleware::class);
 
+<<<<<<< HEAD
+=======
+    $router->post('/clients/@id:[0-9]+/restore', [\App\Controller\ClientController::class, 'restore'])
+        ->addMiddleware(AuthMiddleware::class)
+        ->addMiddleware(ClientAccessMiddleware::class)
+        ->addMiddleware(ManagerMiddleware::class);
+
+    $router->get('/profile', [ProfileController::class, 'edit'])
+        ->addMiddleware(AuthMiddleware::class);
+    $router->post('/profile', [ProfileController::class, 'update'])
+        ->addMiddleware(AuthMiddleware::class);
+    $router->post('/profile/password', [ProfileController::class, 'changePassword'])
+        ->addMiddleware(AuthMiddleware::class);
+
+>>>>>>> 38450ce091637e36b7552e3ce54a79a0a07c1b24
     $router->get('/produits', [ProductController::class, 'index'])
         ->addMiddleware(AuthMiddleware::class);
     $router->get('/produits/creer', [ProductController::class, 'create'])

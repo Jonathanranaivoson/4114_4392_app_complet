@@ -1,5 +1,17 @@
 {% extends 'layout.twig' %}
 
+{% block title %}Nouvelle commande{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumb-nav" aria-label="Fil d’Ariane">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/dashboard">Tableau de bord</a></li>
+        <li class="breadcrumb-item"><a href="/commandes">Commandes</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Nouvelle commande</li>
+    </ol>
+</nav>
+{% endblock %}
+
 {% block body %}
 <section class="order-page">
     <div class="order-page-heading">
@@ -87,7 +99,7 @@
         <p class="order-total">Total estimé <strong id="total">0 Ar</strong></p>
         <div class="order-form-actions">
             <a href="/commandes" class="btn btn-outline-secondary">Annuler</a>
-            <button type="submit" class="btn btn-primary">Enregistrer la commande</button>
+            <button type="submit" class="btn btn-primary" data-loading-label="Enregistrement…">Enregistrer la commande</button>
         </div>
     </div>
 </form>

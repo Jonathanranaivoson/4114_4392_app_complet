@@ -1,0 +1,28 @@
+{% extends 'layout.twig' %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ base_url }}css/auth.css">
+{% endblock %}
+
+{% block header %}{% endblock %}
+
+{% block body %}
+
+<div class="auth-page">
+    <div class="auth-box">
+        <div class="auth-art"></div>
+
+        <div class="auth-form">
+            <img src="{{ base_url }}img/logo.png" alt="Gargoty" class="auth-logo">
+            <h2>{% block heading %}{% endblock %}</h2>
+            <p class="mb-4">{% block subtitle %}{% endblock %}</p>
+
+            {% if error %}
+                <p class="auth-error" role="alert" aria-live="assertive">{{ error }}</p>
+            {% endif %}
+
+            {% block form %}{% endblock %}
+        </div>
+    </div>
+</div>
+{% endblock %}
