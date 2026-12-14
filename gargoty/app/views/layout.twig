@@ -22,21 +22,21 @@
             </div>
             <nav class="site-nav">
                 {% if session.get('user_role') == 'utilisateur' or session.get('user_role') == 'gestionnaire' %}
-                    <a href="/dashboard">Tableau de bord</a>
-                    <a href="/profile">Mon profil</a>
-                    <a href="/produits">Produits</a>
-                    <a href="/clients">Clients</a>
-                    <a href="/commandes">Commandes</a>
+                    <a href="/dashboard" class="{{ current_path starts with '/dashboard' ? 'is-active' : '' }}" {% if current_path starts with '/dashboard' %}aria-current="page"{% endif %}>Tableau de bord</a>
+                    <a href="/profile" class="{{ current_path starts with '/profile' ? 'is-active' : '' }}" {% if current_path starts with '/profile' %}aria-current="page"{% endif %}>Mon profil</a>
+                    <a href="/produits" class="{{ current_path starts with '/produits' ? 'is-active' : '' }}" {% if current_path starts with '/produits' %}aria-current="page"{% endif %}>Produits</a>
+                    <a href="/clients" class="{{ current_path starts with '/clients' ? 'is-active' : '' }}" {% if current_path starts with '/clients' %}aria-current="page"{% endif %}>Clients</a>
+                    <a href="/commandes" class="{{ current_path starts with '/commandes' ? 'is-active' : '' }}" {% if current_path starts with '/commandes' %}aria-current="page"{% endif %}>Commandes</a>
                 {% else %}
-                    <a href="/admin/dashboard">Tableau de bord</a>
-                    <a href="/profile">Mon profil</a>
-                    <a href="/admin/users">Comptes</a>
-                    <a href="/admin/trash">Corbeille</a>
-                    <a href="/admin/journal">Journal</a>
+                    <a href="/admin/dashboard" class="{{ current_path starts with '/admin/dashboard' ? 'is-active' : '' }}" {% if current_path starts with '/admin/dashboard' %}aria-current="page"{% endif %}>Tableau de bord</a>
+                    <a href="/profile" class="{{ current_path starts with '/profile' ? 'is-active' : '' }}" {% if current_path starts with '/profile' %}aria-current="page"{% endif %}>Mon profil</a>
+                    <a href="/admin/users" class="{{ current_path starts with '/admin/users' ? 'is-active' : '' }}" {% if current_path starts with '/admin/users' %}aria-current="page"{% endif %}>Comptes</a>
+                    <a href="/admin/trash" class="{{ current_path starts with '/admin/trash' ? 'is-active' : '' }}" {% if current_path starts with '/admin/trash' %}aria-current="page"{% endif %}>Corbeille</a>
+                    <a href="/admin/journal" class="{{ current_path starts with '/admin/journal' ? 'is-active' : '' }}" {% if current_path starts with '/admin/journal' %}aria-current="page"{% endif %}>Journal</a>
                 {% endif %}
-                <form method="post" action="/logout" class="d-inline">
+                <form method="post" action="/logout" class="site-nav-logout">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                    <button type="submit" class="btn btn-link">Déconnexion</button>
+                    <button type="submit" class="btn btn-link nav-logout">Déconnexion</button>
                 </form>
             </nav>
         {% else %}

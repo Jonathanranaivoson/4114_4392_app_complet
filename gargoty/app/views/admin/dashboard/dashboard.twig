@@ -40,20 +40,20 @@
     <div class="card-body">
         <h2 class="h5">Derniers comptes créés</h2>
         <div class="table-responsive">
-            <table class="table mb-0">
+            <table class="table mb-0 admin-recent-users mobile-card-table">
                 <thead>
                     <tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Créé le</th></tr>
                 </thead>
                 <tbody>
                     {% for u in recent %}
                         <tr>
-                            <td>{{ u.nom }}</td>
-                            <td>{{ u.email }}</td>
-                            <td>{{ u.role }}</td>
-                            <td>{{ u.created_at|date('d/m/Y H:i') }}</td>
+                            <td data-label="Nom">{{ u.nom }}</td>
+                            <td data-label="Email" class="admin-recent-user-email">{{ u.email }}</td>
+                            <td data-label="Rôle">{{ u.role }}</td>
+                            <td data-label="Créé le">{{ u.created_at|date('d/m/Y H:i') }}</td>
                         </tr>
                     {% else %}
-                        <tr><td colspan="4">Aucun compte.</td></tr>
+                        <tr><td colspan="4" data-label="Comptes">Aucun compte.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>

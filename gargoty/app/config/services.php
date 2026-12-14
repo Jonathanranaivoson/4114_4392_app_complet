@@ -90,6 +90,8 @@ $app->map('render', function (string $template, array $data = []) use ($app, $tw
     if (substr($template, -5) !== '.twig') {
         $template .= '.twig';
     }
+    $requestPath = parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
+    $data['current_path'] = is_string($requestPath) ? $requestPath : '/';
     $app->response()->write($twig->render($template, $data));
 });
 

@@ -77,9 +77,18 @@
         </div>
     </form>
 
+    <nav class="order-mobile-sort" aria-label="Trier les commandes">
+        <span>Trier par :</span>
+        <a href="{{ sortUrls.id }}" class="{{ filters.sort == 'id' ? 'is-active' : '' }}">N°</a>
+        <a href="{{ sortUrls.date }}" class="{{ filters.sort == 'date' ? 'is-active' : '' }}">Date</a>
+        <a href="{{ sortUrls.client }}" class="{{ filters.sort == 'client' ? 'is-active' : '' }}">Client</a>
+        <a href="{{ sortUrls.status }}" class="{{ filters.sort == 'status' ? 'is-active' : '' }}">Statut</a>
+        <a href="{{ sortUrls.total }}" class="{{ filters.sort == 'total' ? 'is-active' : '' }}">Total</a>
+    </nav>
+
     <div class="card order-list-card">
         <div class="table-responsive">
-            <table class="table table-hover align-middle order-list-table mb-0">
+            <table class="table table-hover align-middle order-list-table mobile-card-table mb-0">
                 <thead>
                     <tr>
                         <th><a href="{{ sortUrls.id }}">N°{% if filters.sort == 'id' %} {{ filters.direction == 'asc' ? '↑' : '↓' }}{% endif %}</a></th>

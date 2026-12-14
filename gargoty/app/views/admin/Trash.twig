@@ -18,16 +18,16 @@
     <div class="card-body">
         <h2 class="h5">Catégories actives</h2>
         {% if activeCategories %}
-            <table class="table mb-0">
+            <table class="table mb-0 mobile-card-table">
                 <thead>
                     <tr><th>ID</th><th>Nom</th><th>Action</th></tr>
                 </thead>
                 <tbody>
                 {% for category in activeCategories %}
                     <tr>
-                        <td>{{ category.id }}</td>
-                        <td>{{ category.nom }}</td>
-                        <td>
+                        <td data-label="ID">{{ category.id }}</td>
+                        <td data-label="Nom">{{ category.nom }}</td>
+                        <td data-label="Action">
                             <form method="post" action="/admin/trash/categories/{{ category.id }}/archive"
                                   onsubmit="return confirm('Placer cette catégorie dans la corbeille ?');">
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
@@ -54,17 +54,17 @@
                 {% else %}Catégories{% endif %}
             </h2>
             {% if items %}
-                <table class="table mb-0">
+                <table class="table mb-0 mobile-card-table">
                     <thead>
                         <tr><th>ID</th><th>Nom</th><th>Supprimé le</th><th>Actions</th></tr>
                     </thead>
                     <tbody>
                     {% for item in items %}
                         <tr>
-                            <td>{{ item.id }}</td>
-                            <td>{{ item.nom }}</td>
-                            <td>{{ item.deleted_at|date('d/m/Y H:i') }}</td>
-                            <td class="d-flex gap-2">
+                            <td data-label="ID">{{ item.id }}</td>
+                            <td data-label="Nom">{{ item.nom }}</td>
+                            <td data-label="Supprimé le">{{ item.deleted_at|date('d/m/Y H:i') }}</td>
+                            <td data-label="Actions" class="mobile-table-actions">
                                 <form method="post" action="/admin/trash/{{ section }}/{{ item.id }}/restore">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                                     <button type="submit" class="btn btn-sm btn-success" data-loading-label="Restauration…">Restaurer</button>

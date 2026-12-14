@@ -50,7 +50,7 @@
     </div>
 
     <div class="table-responsive order-lines-table-wrap">
-        <table class="table align-middle order-lines-table" id="lines-table">
+        <table class="table align-middle order-lines-table mobile-lines-table" id="lines-table">
             <thead>
                 <tr>
                     <th>Produit</th>
@@ -63,7 +63,7 @@
                 {% set oldLines = old.lines ?? [{}] %}
                 {% for i, line in oldLines %}
                     <tr class="line-row">
-                        <td>
+                        <td data-label="Produit">
                             <select name="lines[{{ i }}][product_id]" class="form-select product-select" required>
                                 <option value="">-- Choisir un produit --</option>
                                 {% for p in produits %}
@@ -77,15 +77,15 @@
                                 <div class="text-danger small mt-1">{{ errors['lines.' ~ i ~ '.product_id'] }}</div>
                             {% endif %}
                         </td>
-                        <td>
+                        <td data-label="Quantité">
                             <input type="number" min="1" name="lines[{{ i }}][quantite]"
                                    class="form-control line-qte" value="{{ line.quantite ?? 1 }}" required>
                             {% if errors['lines.' ~ i ~ '.quantite'] %}
                                 <div class="text-danger small mt-1">{{ errors['lines.' ~ i ~ '.quantite'] }}</div>
                             {% endif %}
                         </td>
-                        <td class="line-prix">0 Ar</td>
-                        <td>
+                        <td data-label="Sous-total" class="line-prix">0 Ar</td>
+                        <td data-label="Action">
                             <button type="button" class="btn btn-sm btn-outline-danger remove-line"
                                     aria-label="Retirer ce produit">×</button>
                         </td>

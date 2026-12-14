@@ -564,3 +564,348 @@ canvas {
     grid-template-columns: 1fr;
   }
 }
+
+.site-nav a,
+.site-nav .nav-logout {
+  min-height: 44px;
+}
+
+.site-nav a.is-active {
+  background: var(--vert-fonce);
+  color: var(--blanc);
+  font-weight: 700;
+}
+
+.site-nav a.is-active:hover,
+.site-nav a.is-active:focus-visible {
+  background: #276a48;
+  color: var(--blanc);
+}
+
+.site-nav-logout {
+  display: flex;
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.site-nav .nav-logout {
+  min-width: 44px;
+  padding: .4rem .8rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rouge);
+  color: var(--blanc);
+  font-size: .92rem;
+  text-decoration: none;
+  transition: background .2s, color .2s;
+}
+
+.site-nav .nav-logout:hover,
+.site-nav .nav-logout:focus-visible {
+  background: #a93226;
+  color: var(--blanc);
+  text-decoration: none;
+}
+
+.mobile-card-table {
+  width: 100%;
+}
+
+.admin-recent-users {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.mobile-card-table th,
+.mobile-card-table td,
+.admin-recent-users th,
+.admin-recent-users td {
+  overflow-wrap: anywhere;
+}
+
+.order-mobile-sort {
+  display: none;
+}
+
+@media (min-width: 901px) {
+  .site-nav {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+}
+
+@media (max-width: 900px) {
+  header {
+    position: static;
+    flex-direction: column;
+    align-items: stretch;
+    gap: .75rem;
+  }
+
+  .site-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    width: 100%;
+    margin-left: 0;
+    gap: .35rem;
+    padding: .4rem;
+    border-radius: var(--arrondi);
+  }
+
+  .site-nav a,
+  .site-nav .nav-logout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 44px;
+    padding: .45rem .35rem;
+    border-radius: 9px;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .site-nav-logout {
+    width: 100%;
+  }
+
+  .site-nav .nav-logout {
+    width: 100%;
+  }
+}
+
+@media (max-width: 767px) {
+  .table-responsive {
+    overflow: visible;
+  }
+
+  .mobile-card-table,
+  .mobile-card-table tbody,
+  .mobile-card-table tr,
+  .mobile-card-table td,
+  .mobile-card-table tfoot,
+  .admin-recent-users,
+  .admin-recent-users tbody,
+  .admin-recent-users tr,
+  .admin-recent-users td {
+    display: block;
+    width: 100%;
+  }
+
+  .mobile-card-table,
+  .admin-recent-users {
+    table-layout: auto;
+  }
+
+  .mobile-card-table thead,
+  .admin-recent-users thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .mobile-card-table tbody tr,
+  .admin-recent-users tbody tr {
+    padding: .65rem .8rem;
+    border: 1px solid var(--bordure);
+    border-radius: var(--arrondi);
+    background: var(--blanc);
+  }
+
+  .mobile-card-table tbody tr + tr,
+  .admin-recent-users tbody tr + tr {
+    margin-top: .65rem;
+  }
+
+  .mobile-card-table tbody td,
+  .admin-recent-users tbody td {
+    display: grid;
+    grid-template-columns: minmax(5rem, 32%) minmax(0, 1fr);
+    gap: .5rem;
+    padding: .35rem 0;
+    border: 0;
+    overflow-wrap: anywhere;
+    background-image: none;
+    --bs-table-bg: transparent;
+  }
+
+  .mobile-card-table tbody td::before,
+  .admin-recent-users tbody td::before {
+    content: attr(data-label);
+    color: var(--gris);
+    font-weight: 700;
+  }
+
+  .mobile-card-table tbody td[colspan],
+  .admin-recent-users tbody td[colspan] {
+    display: block;
+  }
+
+  .mobile-card-table tbody td[colspan]::before {
+    content: none;
+  }
+
+  .mobile-card-table tfoot tr {
+    display: flex;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: .65rem .8rem;
+    border: 1px solid var(--bordure);
+    border-radius: var(--arrondi);
+    background: var(--vert-clair);
+  }
+
+  .mobile-card-table tfoot th {
+    padding: .35rem 0;
+  }
+
+  .mobile-table-actions {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+  }
+
+  .mobile-table-actions form {
+    margin: 0;
+  }
+
+  .mobile-detail-table,
+  .mobile-detail-table tbody,
+  .mobile-detail-table tr,
+  .mobile-detail-table th,
+  .mobile-detail-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .mobile-detail-table tr {
+    padding: .5rem 0;
+    border-bottom: 1px solid var(--bordure);
+  }
+
+  .mobile-detail-table tr:last-child {
+    border-bottom: 0;
+  }
+
+  .mobile-detail-table th {
+    padding: 0;
+    color: var(--gris);
+  }
+
+  .mobile-detail-table td {
+    padding: .15rem 0 0;
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-lines-table,
+  .mobile-lines-table tbody,
+  .mobile-lines-table tr,
+  .mobile-lines-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .mobile-lines-table {
+    table-layout: auto;
+  }
+
+  .mobile-lines-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .mobile-lines-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .35rem;
+    padding: .65rem;
+    border: 1px solid var(--bordure);
+    border-radius: var(--arrondi);
+    background: var(--blanc);
+  }
+
+  .mobile-lines-table tbody tr + tr {
+    margin-top: .65rem;
+  }
+
+  .mobile-lines-table tbody td {
+    display: grid;
+    grid-template-columns: minmax(5.5rem, 30%) minmax(0, 1fr);
+    gap: .5rem;
+    align-items: center;
+    padding: .25rem 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-lines-table tbody td::before {
+    align-self: center;
+    color: var(--gris);
+    font-weight: 700;
+    content: attr(data-label);
+  }
+
+  .mobile-lines-table tbody td > * {
+    min-width: 0;
+  }
+
+  .mobile-lines-table td[data-label="Action"] {
+    justify-items: start;
+  }
+
+  .pagination {
+    flex-wrap: wrap;
+    row-gap: .35rem;
+  }
+
+  .order-mobile-sort {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem;
+  }
+
+  .order-mobile-sort span {
+    color: var(--gris);
+    font-weight: 700;
+  }
+
+  .order-mobile-sort a {
+    padding: .3rem .55rem;
+    border: 1px solid var(--bordure);
+    border-radius: 999px;
+    background: var(--blanc);
+    text-decoration: none;
+  }
+
+  .order-mobile-sort a.is-active {
+    background: var(--vert-fonce);
+    border-color: var(--vert-fonce);
+    color: var(--blanc);
+    font-weight: 700;
+  }
+
+  .posts {
+    padding-left: 1rem;
+  }
+
+  .posts li {
+    overflow-wrap: anywhere;
+  }
+}
