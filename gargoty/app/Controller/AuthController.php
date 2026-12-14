@@ -58,6 +58,8 @@ class AuthController
         $user = (new User($this->db))->findByEmail($email);
 
         if ($user->isHydrated() && password_verify($password, (string) $user->password)) {
+            // Temporarily allow accounts to use the app without email verification.
+            /*
             if ($user->email_verified_at === null) {
                 $this->auditLog->record((int) $user->id, 'login_blocked_unverified', 'user', (int) $user->id);
                 $this->app->render('login', [
@@ -66,6 +68,7 @@ class AuthController
                 ]);
                 return;
             }
+            */
 
             $this->session->regenerate();
             $this->session->set('user_id', $user->id);
@@ -127,9 +130,12 @@ class AuthController
         $user->email = $email;
         $user->password = password_hash($password, PASSWORD_DEFAULT);
         $user->role = 'utilisateur';
-        $user->email_verified_at = null;
+        // $user->email_verified_at = null; // Restore when email verification is re-enabled.
+        $user->email_verified_at = date('Y-m-d H:i:s');
         $user->save();
 
+        // Keep the simulated verification flow here for later reactivation.
+        /*
         try {
             $this->accountSecurity->sendInitialVerification((int) $user->id, $email);
         } catch (\RuntimeException $exception) {
@@ -138,8 +144,9 @@ class AuthController
                 'Compte créé, mais le lien local n’a pas pu être écrit : ' . $exception->getMessage()
             );
         }
-
-        $this->app->redirect('/verify-email');
+        */
+        $this->session->set('flash_success', 'Compte créé. Vous pouvez vous connecter.');
+        $this->app->redirect('/login');
     }
 
     public function logout(): void

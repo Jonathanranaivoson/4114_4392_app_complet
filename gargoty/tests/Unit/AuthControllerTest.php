@@ -42,28 +42,57 @@ class AuthControllerTest extends TestCase
         $this->assertNull($db->fetchField('SELECT details FROM audit_logs'));
     }
 
-    public function testUnverifiedUserCannotLogInWithCorrectPassword(): void
+    public function testUnverifiedUserCanLogInDuringTemporaryEmailVerificationPause(): void
     {
         $db = $this->createUsersDatabase(null);
         $session = $this->createSession();
-        $session->expects($this->never())->method('set');
+        $session->expects($this->once())->method('regenerate');
+        $session->expects($this->exactly(4))->method('set')->willReturnSelf();
         $app = $this->createEngine([
             'csrf_token' => str_repeat('b', 64),
             'email' => 'user@example.test',
             'password' => 'correct-password',
         ]);
-        $app->expects($this->once())
-            ->method('render')
-            ->with(
-                'login',
-                $this->callback(static fn (array $data): bool =>
-                    $data['error'] === 'Vérifiez votre adresse e-mail avant de vous connecter.'
-                )
-            );
+        $app->expects($this->once())->method('redirect')->with('/dashboard');
+        $app->expects($this->never())->method('render');
 
         $this->controller($app, $session, $db)->login();
 
-        $this->assertSame('login_blocked_unverified', $db->fetchField('SELECT action FROM audit_logs'));
+        $this->assertSame(0, (int) $db->fetchField('SELECT COUNT(*) FROM audit_logs'));
+    }
+
+    public function testRegistrationCreatesImmediatelyUsableAccountWithoutSendingVerificationEmail(): void
+    {
+        $db = $this->createUsersDatabase(null);
+        $session = $this->createSession();
+        $app = $this->createEngine([
+            'csrf_token' => str_repeat('b', 64),
+            'nom' => 'New User',
+            'email' => 'new@example.test',
+            'password' => 'simple-password',
+        ]);
+        $app->expects($this->once())->method('redirect')->with('/login');
+
+        $security = $this->getMockBuilder(AccountSecurityService::class)
+            ->disableOriginalConstructor()
+            ->onlyMethods(['sendInitialVerification'])
+            ->getMock();
+        $security->expects($this->never())->method('sendInitialVerification');
+
+        $controller = new AuthController(
+            $app,
+            $session,
+            $db,
+            $security,
+            new AuditLog($db),
+            new CsrfToken($session)
+        );
+        $controller->register();
+
+        $user = $db->fetchRow('SELECT email, role, email_verified_at FROM users WHERE email = ?', ['new@example.test']);
+        self::assertNotNull($user);
+        $this->assertSame('utilisateur', $user['role']);
+        $this->assertNotNull($user['email_verified_at']);
     }
 
     private function controller(Engine $app, Session $session, SimplePdo $db): AuthController

@@ -15,9 +15,9 @@ composer start
 
 Ouvre ensuite <http://localhost:8000>. Le serveur de développement sert l’application sur le port 8000.
 
-Les nouveaux comptes doivent vérifier leur adresse avant de se connecter. L’envoi d’e-mails est simulé localement : les liens de vérification, de changement d’adresse et de réinitialisation sont écrits dans `app/log/development-mail/outbox.log`. Ce fichier est ignoré par Git, se trouve hors de `public/` et n’est pas un service d’envoi réel. Les jetons expirent après 60 minutes; une adresse est limitée à trois demandes par période de 15 minutes.
+La création de compte est temporairement simplifiée : l’inscription crée un compte utilisable immédiatement et redirige vers la connexion. Tous les comptes existants peuvent aussi se connecter sans vérification d’adresse pendant cette pause. La vérification d’adresse e-mail, le changement d’adresse et la réinitialisation du mot de passe sont en pause; leur code est conservé commenté pour être réactivé plus tard. L’envoi local simulé et la boîte `app/log/development-mail/outbox.log` ne sont pas utilisés par l’inscription pendant cette période.
 
-Pour obtenir un compte administrateur de démonstration, inscris-toi, vérifie l’adresse en ouvrant le lien de la boîte locale, puis attribue le rôle en local :
+Pour obtenir un compte administrateur de démonstration, inscris-toi puis attribue le rôle en local :
 
 ```sh
 sqlite3 database.sqlite "UPDATE users SET role = 'administrateur' WHERE email = 'ton-adresse@example.test';"
