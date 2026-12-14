@@ -1,251 +1,139 @@
 # Règles de gestion — Gargoty
 
-## Objectif
+Ce document rassemble les règles métier des différents niveaux du projet. Il distingue les comportements présents dans l'application des fonctions encore à décider ou à réaliser. Les droits doivent être vérifiés côté serveur, pas seulement en masquant des boutons.
 
-Ces règles adaptent les rôles du cahier des charges à une gargote. Elles séparent les opérations quotidiennes sur les clients et les produits de l’administration des comptes et des droits.
+## 1. Rôles et accès
 
-## Rôles
-
-- **Visiteur** : personne qui n’est pas connectée.
-- **Utilisateur** : employé qui saisit les commandes, retrouve les clients et consulte les produits.
-- **Gestionnaire** : responsable de l’activité, autorisé à corriger et superviser les fiches clients, les produits et les catégories.
-- **Administrateur** : responsable des comptes employés et de leurs rôles.
-
-## Matrice des droits
+- **Visiteur** : personne non connectée. Peut s'inscrire, se connecter, demander une réinitialisation de mot de passe et vérifier son adresse e-mail; n'accède pas aux données métier.
+- **Utilisateur** : employé qui consulte les clients, les produits et les commandes; peut créer des clients et des commandes, et modifier ses propres commandes brouillon.
+- **Gestionnaire** : responsable de l'activité. Dispose des droits métier de consultation et création et peut modifier/archiver les clients et produits, modifier toutes les commandes brouillon et faire évoluer leur statut.
+- **Administrateur** : gère les comptes et les rôles. Les droits d'administration ne lui donnent pas automatiquement accès aux écrans métier.
 
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
 |---|:---:|:---:|:---:|:---:|
-| Consulter la liste des clients | Non | Oui | Oui | Non |
-| Consulter une fiche client | Non | Oui | Oui | Non |
-| Créer une fiche client | Non | Oui | Oui | Non |
-| Modifier une fiche client | Non | Non | Oui | Non |
-| Supprimer une fiche client | Non | Non | Oui | Non |
-| Consulter la liste des produits avec leur catégorie | Non | Oui | Oui | Non |
-| Consulter une fiche produit | Non | Oui | Oui | Non |
-| Créer / modifier / supprimer un produit | Non | Non | Oui | Non |
-| Gérer les catégories | Non | Non | Oui | Non |
-| Gérer les comptes et les rôles | Non | Non | Non | Oui |
+| S'inscrire, se connecter, demander un lien de sécurité | Oui | — | — | — |
+| Consulter/créer des clients | Non | Oui | Oui | Non |
+| Modifier/archiver un client | Non | Non | Oui | Non |
+| Consulter les produits et leurs catégories | Non | Oui | Oui | Non |
+| Créer/modifier/archiver un produit | Non | Non | Oui | Non |
+| Consulter/créer une commande | Non | Oui | Oui | Non |
+| Modifier un brouillon | Non | Ses commandes | Toutes | Non |
+| Valider, livrer ou annuler une commande | Non | Non | Oui | Non |
+| Consulter la corbeille, restaurer ou supprimer définitivement | Non | Non | Non | Oui |
+| Gérer les comptes et leurs rôles | Non | Non | Non | Oui |
+| Consulter le journal d'audit | Non | Non | Non | Oui |
 
-L’accès de l’administrateur aux clients et aux produits n’est pas accordé automatiquement : son rôle est la gestion des comptes, pas la gestion commerciale. Un accès exceptionnel devra être défini comme un droit explicite si le besoin est validé.
+Une session authentifiée est nécessaire pour toute route métier. Un visiteur est redirigé vers la connexion; un compte authentifié sans le rôle requis reçoit un refus d'accès. Un formulaire qui modifie l'état doit aussi avoir un jeton CSRF valide.
 
-## Règles opérationnelles sur les clients
+## 2. Comptes, authentification et profil
 
-- Les clients sont accessibles uniquement après connexion, depuis l’espace de travail du personnel, dans une rubrique « Clients » liée aux opérations et aux commandes.
-- Un utilisateur peut consulter et créer une fiche lorsqu’il prend une commande. Il ne peut pas modifier ni supprimer une fiche existante.
-- Le gestionnaire peut consulter, créer, modifier et supprimer une fiche client.
-- Les droits sont contrôlés côté serveur sur chaque route. Masquer un bouton dans une page ne remplace jamais ce contrôle.
-- Une suppression n’est possible que si aucune commande ne référence le client. Les commandes et leur historique doivent être conservés ; l’archivage pourra remplacer la suppression définitive si le besoin apparaît.
-- La validation des champs est faite côté serveur. Un email vide est permis ; s’il est renseigné, il doit être valide et unique.
+### Inscription et connexion
 
-## Règles opérationnelles sur les produits et catégories
+- Le nom est obligatoire, l'adresse e-mail doit être valide et unique, et le mot de passe d'inscription comporte au moins 6 caractères.
+- L'adresse est normalisée avant comparaison et stockage. Le rôle ne vient jamais du formulaire public : tout nouveau compte reçoit `utilisateur`.
+- Le mot de passe est stocké sous forme de hachage; il n'est jamais écrit en clair dans la base ou le journal.
+- Un compte ne peut pas se connecter avant la vérification de son adresse e-mail. Le lien peut être redemandé; le message de renvoi ne révèle pas si l'adresse correspond à un compte.
+- Les identifiants incorrects donnent un message générique. Les échecs de connexion et les connexions bloquées pour adresse non vérifiée sont journalisés sans mot de passe ni jeton.
 
-- Les produits et les catégories sont des données commerciales accessibles uniquement après connexion, depuis l’espace de travail du personnel.
-- Un utilisateur peut consulter la liste des produits avec leur catégorie afin de prendre une commande. Il ne peut pas créer, modifier ni supprimer un produit ou une catégorie.
-- Le gestionnaire peut consulter, créer, modifier et supprimer les produits et les catégories.
-- La liste des produits doit afficher le nom de la catégorie, et non son identifiant. La jointure se fait côté modèle avec `INNER JOIN categories`.
-- La liste est paginée côté serveur avec `LIMIT` / `OFFSET`. Le tri par défaut est : catégorie, puis nom du produit.
-- La récupération des produits et de leur catégorie doit se faire en une seule requête avec jointure, pour éviter le problème N+1.
-- Un produit doit obligatoirement référencer une catégorie existante. La validation serveur vérifie : nom obligatoire, `prix >= 0`, `stock >= 0`, `categorie_id` existante.
-- La suppression d’une catégorie est refusée si des produits y sont liés. La suppression d’un produit est refusée s’il est référencé par une ligne de commande.
-- Les droits sont contrôlés côté serveur sur chaque route. Masquer un bouton dans la vue ne remplace jamais ce contrôle.
+### Réinitialisation du mot de passe et vérification de l'adresse
 
-## Règles d’administration
+- Les liens sont produits avec un jeton aléatoire, dont seul le hachage SHA-256 est stocké.
+- Un jeton expire après 60 minutes, n'est utilisable qu'une fois et est invalidé après utilisation. L'émission d'un nouveau jeton pour le même compte et le même usage rend les jetons précédents inutilisables.
+- Les demandes de réinitialisation et de renvoi de vérification sont limitées à 3 demandes sur 15 minutes par adresse et par usage. Une demande de réinitialisation affiche le même message que l'adresse existe ou non.
+- Le mot de passe défini par le lien de réinitialisation comporte au moins 12 caractères et doit être confirmé à l'identique.
+- Les e-mails sont actuellement simulés localement; les liens de développement sont écrits dans l'outbox locale. Aucun envoi réel n'est supposé.
+- Le lien de vérification initial est envoyé après l'inscription. Le jeton de changement d'adresse confirme la nouvelle adresse avant son remplacement; l'adresse actuelle reste active jusque-là. Une adresse déjà utilisée par un autre compte ne peut pas être reprise.
 
-- L’administrateur gère les comptes employés et leur attribue les rôles autorisés.
-- L’inscription publique ne permet pas de choisir son rôle : un nouveau compte reçoit le rôle utilisateur.
-- Les pages et actions d’administration seront séparées des pages métier, sous une rubrique « Administration ».
-- L’administrateur dispose d’une liste de tous les comptes de connexion, distincte de la liste des clients et des produits.
-- L’administrateur peut attribuer les rôles utilisateur, gestionnaire et administrateur aux autres comptes.
-- Il ne peut pas modifier son propre rôle ni rétrograder le dernier administrateur.
+### Profil
 
-## Mise en œuvre actuelle
+- Un utilisateur connecté ne modifie que son propre profil.
+- Le nom est obligatoire et limité à 100 caractères; l'adresse doit être valide, limitée à 150 caractères et unique.
+- Pour changer le mot de passe depuis le profil, il faut confirmer le mot de passe actuel; le nouveau mot de passe a au moins 6 caractères et doit être confirmé. La session est régénérée après ce changement.
 
-- Les routes de liste, détail et création des clients sont réservées aux rôles utilisateur et gestionnaire.
-- Les routes de modification et de suppression des clients sont réservées au rôle gestionnaire.
-- Les routes de consultation des produits sont réservées aux rôles utilisateur et gestionnaire.
-- Les routes de création, modification et suppression des produits et des catégories sont réservées au rôle gestionnaire.
-- Les actions de modification et de suppression ne sont affichées qu’au gestionnaire dans les vues clients et produits.
-- La base refuse déjà la suppression d’un client lié à une commande.
-- La base refuse déjà la suppression d’une catégorie liée à un produit et d’un produit lié à une ligne de commande.
-- L’inscription crée uniquement des comptes utilisateur ; l’interface permettant à l’administrateur d’attribuer le rôle gestionnaire n’est pas encore développée.
-- L’administration liste les comptes et permet de modifier leur rôle, avec interdiction d’auto-rétrogradation et protection du dernier administrateur.
-- La liste des produits avec leur catégorie est portée par `ProductController::index()` ; le modèle `Product` exécute la jointure avec `categories` ; la vue `products/index.twig` ne fait qu’afficher.
-- Les commandes, les filtres/recherches avancés et la validation HTTP des refus d’accès restent à réaliser.
+## 3. Clients
 
+- Seuls les utilisateurs et gestionnaires connectés peuvent consulter les clients; les deux rôles peuvent créer une fiche.
+- Seul le gestionnaire peut modifier ou archiver une fiche.
+- Le nom et le téléphone sont obligatoires. L'e-mail est facultatif; s'il est fourni, il doit être valide et unique parmi les clients, y compris les clients archivés.
+- L'archivage renseigne `deleted_at` et masque le client des listes actives et des formulaires de commande.
+- Un client ayant une commande en `brouillon` ou `validee` ne peut pas être archivé. Les commandes livrées ou annulées sont conservées et ne bloquent pas l'archivage.
+- La suppression définitive est distincte de l'archivage et reste empêchée par une référence de commande.
 
-# Règles de gestion — Commandes et lignes de commande
+## 4. Produits et catégories
 
-## Création
+- Les utilisateurs et gestionnaires connectés consultent les produits actifs avec le nom de leur catégorie. Seul le gestionnaire crée, modifie et archive les produits.
+- Un produit a un nom obligatoire, un prix positif ou nul, un stock entier positif ou nul et une catégorie active existante.
+- Les produits archivés et ceux dont la catégorie est archivée sont exclus des listes de vente, des formulaires de commande et des alertes.
+- Un produit utilisé dans une commande en brouillon ou validée ne peut pas être archivé. L'historique des commandes ne doit pas être détruit.
+- La corbeille permet à l'administrateur d'archiver une catégorie active. Il n'existe pas d'écran général de création/modification des catégories dans le parcours actuel; la création ou le renommage doit être traité comme une évolution tant qu'une route dédiée n'est pas ajoutée.
+- Restaurer une catégorie ne restaure que cette catégorie. Ses produits encore actifs redeviennent visibles; un produit déjà archivé reste archivé.
+- La suppression définitive d'une catégorie est refusée tant que des produits la référencent. La suppression définitive d'un produit est refusée tant qu'une ligne de commande le référence.
+- Le tri par défaut des produits est par catégorie, puis par nom; les listes sont paginées côté serveur.
 
-- Une commande a un client existant obligatoire et au moins une ligne.
-- Chaque ligne a un produit existant et une quantité > 0.
-- Le prix unitaire est lu en base (`products.prix`), jamais depuis le formulaire.
-- Le total est calculé côté serveur : Σ(`quantite` × `prix_unitaire`).
-- La commande et ses lignes sont enregistrées dans une transaction.
-- Chaque commande enregistre l'identifiant de l'utilisateur connecté comme propriétaire (`orders.user_id`).
-- Statut initial : `brouillon`. Aucun stock n'est décrémenté à la création.
-- Le stock est vérifié et réservé lors de la validation ; le total et les prix sont alors recalculés depuis le catalogue.
-- Droits : utilisateur et gestionnaire.
+## 5. Commandes, lignes et stock
 
-## Consultation
+### Création et modification
 
-- Liste paginée (10 par page) : numéro, date, client, statut, total.
-- Recherche par nom de client.
-- Détail : client, téléphone, statut, total, lignes avec produit, quantité, prix unitaire, sous-total.
-- Le tableau de bord compte les commandes créées aujourd'hui dont le statut est `validee` ou `livree`. Les brouillons et les commandes annulées ne sont pas comptés.
-- Le tableau de bord affiche aussi les commandes en attente : toutes les commandes au statut `brouillon`, quelle que soit leur date. Les commandes validées, livrées ou annulées ne sont pas comptées comme en attente.
-- Erreur 404 si la commande n'existe pas.
-- Droits : utilisateur et gestionnaire.
+- Une commande nécessite un client actif et au moins une ligne; chaque ligne référence un produit actif et une quantité strictement positive.
+- Le prix unitaire est repris depuis le catalogue en base, jamais depuis une valeur de prix soumise par le navigateur. Le total est calculé côté serveur comme la somme des quantités multipliées par les prix unitaires.
+- La commande et ses lignes sont enregistrées dans une transaction. Une commande enregistre l'identifiant de son créateur.
+- Toute commande commence en `brouillon`; sa création ne décrémente pas le stock.
+- Un utilisateur ne modifie que ses propres brouillons; un gestionnaire peut modifier tous les brouillons. Seuls le client et les lignes sont modifiables. Chaque mise à jour recalcule les prix et le total depuis la base.
+- Les commandes sont listées par pages de 10 et peuvent être filtrées notamment par statut, date, catégorie et nom du client. L'utilisateur et le gestionnaire peuvent consulter les commandes.
 
-## Modification
+### Statuts et transitions
 
-- Un utilisateur peut modifier uniquement ses propres commandes ; un gestionnaire peut modifier les commandes de tous les utilisateurs.
-- Seules les commandes `brouillon` sont modifiables. Champs modifiables : client et lignes.
-- Le prix unitaire est relu en base à chaque ligne.
-- Le total est recalculé côté serveur après la modification.
-- Toute la modification est transactionnelle : tout change ensemble ou rien.
-
-## Suppression / annulation
-
-- Réservée au gestionnaire.
-- Les commandes sont annulées via une transition de statut, et non supprimées, afin de conserver l'historique.
-- Une annulation depuis `validee` restitue le stock dans la même transaction que le changement de statut.
-- Une annulation depuis `brouillon` ne modifie pas le stock.
-
-## Contraintes base
-
-- `orders.client_id` → `clients.id` (`ON DELETE RESTRICT`).
-- `order_lines.order_id` → `orders.id` (`ON DELETE CASCADE`).
-- `order_lines.product_id` → `products.id` (`ON DELETE RESTRICT`).
-- `quantity > 0`, `prix_unitaire >= 0`, `total >= 0`.
-
-## Droits
-
-| Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
-|---|:---:|:---:|:---:|:---:|
-| Lister / voir | Non | Oui | Oui | Non |
-| Créer | Non | Oui | Oui | Non |
-| Modifier un brouillon | Non | Oui, ses commandes | Oui, toutes | Non |
-| Changer le statut | Non | Non | Oui | Non |
-| Supprimer / annuler | Non | Non | Oui | Non |
-
-## Évolutions possibles
-
-- Filtres avancés (statut, date, produit).
-- Page d'erreur dédiée pour les 403.
-
-# Règles de gestion — Statuts de commande
-
-## 1. Statuts retenus
-
-| Code interne | Libellé français | Rôle |
+| Statut | Sens | Transitions autorisées |
 |---|---|---|
-| `brouillon` | Brouillon | Commande en cours de saisie, non engageante |
-| `validee` | Validée | Commande confirmée, stock réservé |
-| `livree` | Livrée | Commande remise au client |
-| `annulee` | Annulée | Commande annulée, stock restitué |
+| `brouillon` | Saisie non confirmée | `validee`, `annulee` |
+| `validee` | Commande confirmée | `livree`, `annulee` |
+| `livree` | Commande remise au client | Aucune |
+| `annulee` | Commande abandonnée | Aucune |
 
-En base, `orders.statut` contient le code interne (`brouillon`, `validee`, `livree`, `annulee`) pour éviter les problèmes d'accents et de casse. L'affichage utilise le libellé français.
+- Seul le gestionnaire change le statut. Toute autre transition est refusée côté serveur.
+- La validation vérifie le stock disponible, relit les prix, recalcule le total et décrémente les quantités. Si le stock est insuffisant, la commande reste brouillon sans changement partiel.
+- La livraison n'a pas d'effet sur le stock, déjà décrémenté lors de la validation.
+- L'annulation d'un brouillon ne change pas le stock. L'annulation d'une commande validée restitue les quantités.
+- Changement de statut, mise à jour du stock et écriture de l'historique sont réalisés dans la même transaction. Une commande livrée ou annulée est figée.
+- Les commandes ne sont pas supprimées : l'annulation conserve leur historique.
+- La base impose quantité > 0, prix unitaire >= 0 et total >= 0. Une commande garde ses références client et produits; les clés étrangères empêchent de supprimer les données encore référencées.
 
-## 2. Transitions autorisées
+## 6. Tableau de bord et alertes
 
-| Depuis | Vers | Autorisé ? |
-|---|---|:---:|
-| `brouillon` | `validee` |  Oui |
-| `brouillon` | `annulee` |  Oui |
-| `validee` | `livree` |  Oui |
-| `validee` | `annulee` |  Oui |
-| `livree` | — |  Aucune (commande figée) |
-| `annulee` | — |  Aucune (commande figée) |
+- Les indicateurs et alertes sont calculés côté serveur/base de données, pas à partir de valeurs saisies ou calculées dans le navigateur.
+- Par défaut, la période des indicateurs de commandes commence et finit aujourd'hui. Le gestionnaire peut choisir une période au format `AAAA-MM-JJ`; elle doit être valide, ordonnée et ne pas dépasser un an. Une période invalide est remplacée par aujourd'hui avec une erreur affichée.
+- Les commandes comptées comme engagées sont celles en `validee` ou `livree`; les brouillons et les commandes annulées sont exclues. Le compteur de brouillons inclut toutes les dates.
+- **Stock bas :** seuil fixe de 5 unités ou moins. Seuls les produits actifs rattachés à une catégorie active sont comptés. Le lien de l'alerte ouvre la liste filtrée par ce même seuil.
+- **Commande en retard :** commande toujours en statut `validee` depuis plus de 24 heures. Le délai part de la date de validation dans l'historique des statuts; si cet historique est absent, la date de commande sert de repli. Les brouillons, commandes livrées et annulées ne sont pas en retard. Le lien de l'alerte ouvre le filtre `en_retard`.
+- Le texte et l'icône accompagnent chaque alerte : la couleur seule ne porte pas l'information.
 
-Toute autre transition est refusée côté serveur avec un message clair : « Transition de statut non autorisée. »
+## 7. Corbeille et suppression définitive
 
-## 3. Effet sur le stock
+- `deleted_at IS NULL` signifie que l'élément est actif; une valeur non nulle signifie qu'il est archivé et apparaît dans la corbeille.
+- Clients, produits et catégories peuvent être affichés dans la corbeille; les actions de restauration et de suppression définitive sont réservées à l'administrateur. L'archivage de clients et de produits est soumis aux droits et règles métier ci-dessus; l'archivage de catégorie est accessible à l'administrateur depuis la corbeille.
+- La restauration remet uniquement l'élément choisi à l'état actif et ne restaure pas automatiquement ses dépendances.
+- Une suppression définitive est manuelle, après confirmation, et peut être refusée lorsqu'une clé étrangère empêche la suppression. Les références et l'historique ne sont pas effacés en cascade depuis la corbeille.
+- Aucune purge automatique après délai n'est appliquée; cela évite une perte de données sans action explicite de l'administrateur.
+- Archivages, restaurations et suppressions définitives sont journalisés.
 
-| Transition | Effet stock |
-|---|---|
-| `brouillon` → `validee` | Décrémentation des quantités, avec contrôle de disponibilité |
-| `validee` → `livree` | Aucun changement (stock déjà décrémenté) |
-| `validee` → `annulee` | Restauration des quantités |
-| `brouillon` → `annulee` | Aucun changement (stock jamais décrémenté) |
+## 8. Comptes employés et administration
 
-Toutes ces opérations sont transactionnelles : statut + stock changent ensemble ou pas du tout.
+- L'administrateur consulte la liste des comptes et peut attribuer les rôles `utilisateur`, `gestionnaire` ou `administrateur`.
+- L'administrateur ne peut pas changer son propre rôle; le dernier administrateur ne peut pas être rétrogradé.
+- La gestion des comptes, la corbeille et le journal sont des espaces administratifs distincts des opérations commerciales.
 
-## 4. Effet sur la modification des lignes
+## 9. Journal d'audit et historique
 
-| Statut de la commande | Lignes modifiables ? | Client modifiable ? |
-|---|:---:|:---:|
-| `brouillon` |  Oui |  Oui |
-| `validee` |  Non |  Non |
-| `livree` |  Non |  Non |
-| `annulee` |  Non |  Non |
+- Le journal d'audit est consultable uniquement par l'administrateur. La liste est paginée et filtrable par action, utilisateur et date.
+- Les actions sensibles suivies comprennent notamment les échecs de connexion, les connexions bloquées avant vérification, les réinitialisations terminées, les vérifications/changements d'adresse, les changements de rôle, les archivages, restaurations et suppressions définitives.
+- Les mots de passe et jetons utilisables ne sont jamais inscrits au journal.
+- L'historique de statut d'une commande conserve l'ancien statut, le nouveau, l'auteur et la date; il est affiché chronologiquement dans le détail de la commande.
 
-Une fois la commande validée, seules les actions de statut sont possibles. Pour corriger une commande validée, il faut d'abord l'annuler.
+## 10. Préférences et perte de connexion — à réaliser
 
-## 5. Règles de création
+Les éléments ci-dessous sont requis dans le suivi de la partie 2, mais leur comportement n'est pas encore implémenté ni complètement décidé. Ils ne doivent pas être présentés comme des fonctions disponibles.
 
-- Une commande est créée avec le statut `brouillon`.
-- Le stock n'est pas décrémenté à la création.
-- Le total est calculé et stocké, mais il reste indicatif tant que la commande est en brouillon.
-- Les lignes et le client peuvent être modifiés tant que le statut est `brouillon`.
-
-## 6. Règles de validation
-
-La validation (`brouillon` → `validee`) exige :
-
-- un client valide ;
-- au moins une ligne ;
-- un stock suffisant pour chaque produit ;
-- un total recalculé au moment de la validation (prix relus en base).
-
-La validation décrémente le stock et fige le total et les lignes.
-
-Si le stock est insuffisant, la validation est refusée et la commande reste en `brouillon`.
-
-## 7. Règles de livraison
-
-- La livraison (`validee` → `livree`) est purement administrative : aucun effet stock, aucun effet total.
-- La livraison fige définitivement la commande : plus aucune modification possible.
-
-## 8. Règles d'annulation
-
-- L'annulation est possible depuis `brouillon` ou `validee`.
-- Depuis `brouillon` : aucun effet stock.
-- Depuis `validee` : restitution des quantités au stock.
-- Une commande `livree` ne peut pas être annulée : elle est figée.
-
-## 9. Droits
-
-| Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
-|---|:---:|:---:|:---:|:---:|
-| Créer (brouillon) | Non | Oui | Oui | Non |
-| Modifier les lignes (brouillon) | Non | Oui, ses commandes | Oui, toutes | Non |
-| Valider | Non | Non | Oui | Non |
-| Livrer | Non | Non | Oui | Non |
-| Annuler | Non | Non | Oui | Non |
-
-L'utilisateur peut créer un brouillon, mais seul le gestionnaire peut le valider, le livrer ou l'annuler.
-
-
-# periode (Tableau de bord )
-
-1. **Accès :** le sélecteur de période est réservé au gestionnaire. L'utilisateur voit uniquement ses commandes du jour.
-
-2. **Dates :** `date_debut` et `date_fin` sont obligatoires si l'une des deux est fournie.
-
-3. **Format :** `YYYY-MM-DD` (input type `date`).
-
-4. **Validation serveur :**
-   - Format valide avec `DateTime::createFromFormat('Y-m-d', ...)`.
-   - `date_debut <= date_fin`.
-   - Période maximale : 1 an.
-
-5. **Valeurs par défaut :** aujourd'hui pour les deux dates si aucun filtre n'est fourni.
-
-6. **Calculs :** indicateurs recalculés côté serveur avec `BETWEEN` (dates inclusives).
-
-7. **Statuts comptabilisés :** uniquement `validee` et `livree`.
-
-8. **Vue :** affiche uniquement les données transmises par le contrôleur. Aucune requête SQL dans la vue.
-
+- **Préférences :** prévoir le stockage côté serveur par utilisateur et leur conservation après reconnexion depuis un autre navigateur. Le choix des langues, les libellés à traduire et la portée des notifications restent à définir par le binôme avant réalisation.
+- **Perte de connexion :** en cas d'échec réseau, afficher un message explicite, conserver les données saisies et proposer une nouvelle tentative. Il reste à décider et tester la stratégie empêchant la création d'un doublon lors d'un nouvel envoi (par exemple une clé d'idempotence).
+- Ces fonctionnalités devront être couvertes par des tests et par un scénario de démonstration avant que leur statut passe à « terminé ».
 
