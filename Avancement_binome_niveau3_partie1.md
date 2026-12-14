@@ -36,8 +36,8 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Mot de passe oublié | Terminé | 11/12/2026 |
-| 2 | Vérification de l'adresse e-mail | Terminé | 11/12/2026 |
+| 1 | Mot de passe oublié | En pause temporaire | -- |
+| 2 | Vérification de l'adresse e-mail | Non-fini | -- |
 | 3 | Journal des actions sensibles | Terminé | 11/12/2026 |
 | 4 | Historique des changements de statut des commandes | Terminé | 11/12/2026 |
 | 5 | Tests de sécurité de la partie 1 | Terminé | 11/12/2026 |
@@ -51,14 +51,15 @@
 |---|---|---|---|
 | Page de demande de réinitialisation | [x] | 11/12/2026 | ETU 4392 |
 | Jeton aléatoire stocké avec une date d'expiration | [x] | 11/12/2026 | ETU 4392 |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 11/12/2026 | ETU 4392 |
-| Page de saisie du nouveau mot de passe | [x] | 11/12/2026 | ETU 4392 |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [] |  |  |
+| Page de saisie du nouveau mot de passe | [] |  |  |
 | Jeton à usage unique, invalidé après emploi | [x] | 11/12/2026 | ETU 4392 |
 | Message identique que le compte existe ou non | [x] | 11/12/2026 | ETU 4392 |
-| Limite du nombre de demandes par adresse ou par période | [x] | 11/12/2026 | ETU 4392 |
+| Limite du nombre de demandes par adresse ou par période | [] |  |  |
 
 **Choix à justifier :**
 
+- État actuel : routes temporairement désactivées; le code est conservé commenté pour être réactivé plus tard.
 - Durée de validité du jeton et raison de ce choix : 60 minutes, pour laisser le temps d'utiliser le lien tout en limitant la fenêtre d'exposition.
 - Jeton stocké en clair ou haché, avec la raison : haché avec SHA-256 en base; une fuite de la base seule ne révèle pas le jeton utilisable.
 - Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : envoi local simulé dans `gargoty/app/log/development-mail/outbox.log`; aucun e-mail n'est envoyé sur Internet.
@@ -77,16 +78,16 @@ Le hachage évite de conserver en base le secret directement utilisable.
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 11/12/2026 | ETU 4392 |
-| Lien de vérification envoyé à l'inscription | [x] | 11/12/2026 | ETU 4392 |
-| Renvoi possible du lien | [x] | 11/12/2026 | ETU 4392 |
-| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 11/12/2026 | ETU 4392 |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 11/12/2026 | ETU 4392 |
-| Ancienne adresse conservée jusqu'à la confirmation | [x] | 11/12/2026 | ETU 4392 |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [] |  |  |
+| Lien de vérification envoyé à l'inscription | [] |  |  |
+| Renvoi possible du lien | [] |  |  |
+| Accès limité tant que l'adresse n'est pas vérifiée | [] |  |  |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [] |  |  |
+| Ancienne adresse conservée jusqu'à la confirmation | [] |  |  |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
-La connexion et les fonctions protégées sont refusées tant que l'adresse n'est pas vérifiée; l'écran permet de demander un nouveau lien. Cela évite d'accorder l'accès à un compte dont l'adresse n'est pas contrôlée.
+Temporairement, les comptes peuvent se connecter et accéder aux fonctions protégées sans vérifier leur adresse. Les routes et la vérification d'accès sont conservées commentées pour une reprise ultérieure.
 
 ---
 

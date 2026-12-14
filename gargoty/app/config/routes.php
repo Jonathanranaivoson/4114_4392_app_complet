@@ -46,6 +46,8 @@ $router->group('', function (Router $router) use ($config) {
         $router->post('/register', [AuthController::class, 'register']);
         $router->post('/logout', [AuthController::class, 'logout']);
 
+        // Account email verification, address changes, and password recovery are temporarily paused.
+        /*
         $router->get('/forgot-password', [AccountController::class, 'showForgotPassword']);
         $router->post('/forgot-password', [AccountController::class, 'requestPasswordReset']);
         $router->get('/reset-password/@token:[a-f0-9]+', [AccountController::class, 'showResetPassword']);
@@ -57,6 +59,9 @@ $router->group('', function (Router $router) use ($config) {
         $router->get('/profile', [AccountController::class, 'showProfile'])
             ->addMiddleware(AuthMiddleware::class);
         $router->post('/profile/email', [AccountController::class, 'requestEmailChange'])
+            ->addMiddleware(AuthMiddleware::class);
+        */
+        $router->get('/profile', [AccountController::class, 'showProfile'])
             ->addMiddleware(AuthMiddleware::class);
 
         $router->group('/admin/users', function (Router $router) {

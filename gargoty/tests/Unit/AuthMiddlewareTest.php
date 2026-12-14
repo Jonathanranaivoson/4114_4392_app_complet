@@ -12,23 +12,23 @@ use PHPUnit\Framework\TestCase;
 
 class AuthMiddlewareTest extends TestCase
 {
-    public function testUnverifiedSessionIsClearedAndRedirectedToVerification(): void
+    public function testUnverifiedSessionIsAllowedDuringTemporaryVerificationPause(): void
     {
         $db = new SimplePdo('sqlite::memory:');
         $db->exec('CREATE TABLE users (id INTEGER PRIMARY KEY, email_verified_at DATETIME NULL)');
         $db->exec("INSERT INTO users (id, email_verified_at) VALUES (7, NULL)");
 
         $session = $this->createSession(7);
-        $session->expects($this->once())->method('clear');
+        $session->expects($this->never())->method('clear');
         $app = $this->getMockBuilder(Engine::class)
             ->disableOriginalConstructor()
             ->addMethods(['redirect'])
             ->getMock();
-        $app->expects($this->once())->method('redirect')->with('/verify-email');
+        $app->expects($this->never())->method('redirect');
 
         $middleware = new AuthMiddleware($app, $session, $db);
 
-        $this->assertFalse($middleware->before());
+        $this->assertTrue($middleware->before());
     }
 
     public function testVerifiedSessionIsAllowed(): void

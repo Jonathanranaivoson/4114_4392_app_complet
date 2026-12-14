@@ -26,6 +26,8 @@ class AuthMiddleware
             return false;
         }
 
+        // Temporarily allow authenticated accounts without checking email verification.
+        /*
         $verifiedAt = $this->db->fetchField(
             'SELECT email_verified_at FROM users WHERE id = ?',
             [$userId]
@@ -35,6 +37,7 @@ class AuthMiddleware
             $this->app->redirect('/verify-email');
             return false;
         }
+        */
 
         return true;
     }
