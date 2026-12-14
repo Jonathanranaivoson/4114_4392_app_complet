@@ -80,6 +80,7 @@ a {
 }
 
 .table-responsive {
+  min-width: 0;
   overflow-x: auto;
 }
 
@@ -192,7 +193,7 @@ a {
       margin-left: auto;
     }
 
-    @media (max-width: 767px) {
+    @media (max-width: 700px) {
       header {
         position: static;
         align-items: stretch;
@@ -397,6 +398,7 @@ label {
 
 .order-page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
 }
 
@@ -425,8 +427,13 @@ label {
 
 .order-form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
   padding: 1.5rem;
+}
+
+.order-form > * {
+  min-width: 0;
 }
 
 .order-summary-grid {
@@ -449,18 +456,54 @@ label {
   background: var(--vert-clair);
 }
 
+.order-lines-heading,
+.order-form-footer,
+.order-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
 
+.order-lines-heading h2,
+.order-lines-heading p,
+.order-total {
+  margin-bottom: 0;
+}
+
+.order-lines-table-wrap {
+  border: 1px solid var(--bordure);
+  border-radius: var(--arrondi);
+}
+
+.order-lines-table {
+  min-width: 620px;
+}
+
+.order-lines-table .product-select {
+  min-width: 220px;
+}
+
+.order-total strong {
+  display: block;
+  color: var(--vert-fonce);
+  font-size: 1.35rem;
+}
+
+canvas {
+  max-width: 100%;
+}
 
 @media (max-width: 767px) {
   main {
-    padding: .8rem;
+    padding: 1rem;
   }
 
   header {
+    position: static;
     flex-direction: column;
     align-items: stretch;
-    gap: .55rem;
-    padding: .45rem .7rem;
+    gap: .75rem;
   }
 
   .header-brand {
@@ -480,221 +523,26 @@ label {
     font-size: .9rem;
   }
 
+  .header-logo img {
+    width: 60px;
+    height: 44px;
+  }
+
+  .header-brand p {
+    font-size: .75rem;
+  }
+
   .site-nav {
+    width: 100%;
     margin-left: 0;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: .1rem;
-    width: 100%;
-    border-radius: var(--arrondi);
-    padding: .25rem;
-  }
-
-  .site-nav a,
-  .site-nav form,
-  .site-nav form .btn {
-    width: 100%;
-    min-width: 0;
-  }
-
-  .site-nav a,
-  .site-nav form .btn {
-    min-height: 36px;
-    padding: .35rem .2rem;
-    font-size: .82rem;
-    line-height: 1.2;
-    text-align: center;
-    white-space: normal;
-  }
-
-  main > .container {
-    max-width: 100%;
-    padding-right: 0;
-    padding-left: 0;
-  }
-
-  h1 {
-    font-size: clamp(1.45rem, 5vw, 1.8rem);
-    line-height: 1.2;
-  }
-
-  h2 {
-    font-size: 1.25rem;
-  }
-
-  h3 {
-    font-size: 1.05rem;
-  }
-
-  .breadcrumb-nav {
-    margin-bottom: .8rem;
-  }
-
-  .breadcrumb-nav .breadcrumb {
-    padding: .5rem .65rem;
-    font-size: .85rem;
-    flex-wrap: wrap;
-  }
-
-  .app-flash {
-    padding: .65rem .8rem;
-    margin-bottom: .8rem;
-    font-size: .9rem;
-  }
-
-  .dashboard-summary-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: .6rem;
-    margin: 0;
-  }
-
-  .dashboard-summary-grid > * {
-    width: auto;
-    padding: 0;
-  }
-
-  .order-summary-card {
-    height: 100%;
-    padding: .75rem;
-  }
-
-  .order-summary-card .fs-3 {
-    font-size: 1.45rem !important;
-  }
-
-  .order-summary-label {
-    display: block;
-    font-size: .7rem;
-    line-height: 1.3;
-  }
-
-  #dashboard-alerts-title + .row {
-    gap: .6rem;
-  }
-
-  #dashboard-alerts-title + .row > * {
-    padding: 0;
-  }
-
-  #dashboard-alerts-title + .row .card-body {
-    padding: .8rem;
-  }
-
-  #dashboard-alerts-title + .row p {
-    margin-bottom: .5rem;
-    font-size: .9rem;
-  }
-
-  .table-responsive {
+    justify-content: center;
     border-radius: var(--arrondi);
     scrollbar-width: thin;
     scrollbar-color: var(--vert-moyen) var(--vert-clair);
   }
 
-  .table-responsive > .table:not(.mobile-card-table):not(.order-list-table) {
-    min-width: 560px;
-  }
-
-  .table {
-    font-size: .84rem;
-  }
-
-  .table > :not(caption) > * > * {
-    padding: .45rem .5rem;
-  }
-
-  .mobile-card-table {
-    display: block;
-    width: 100%;
-    margin-bottom: 0;
-  }
-
-  .mobile-card-table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-
-  .mobile-card-table tbody {
-    display: grid;
-    gap: .65rem;
-  }
-
-  .mobile-card-table tbody tr {
-    display: block;
-    overflow: hidden;
-    background: var(--blanc);
-    border: 1px solid var(--bordure);
-    border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(47, 125, 85, .06);
-  }
-
-  .mobile-card-table tbody td {
-    display: grid;
-    grid-template-columns: minmax(5.5rem, 32%) minmax(0, 1fr);
-    gap: .5rem;
-    align-items: start;
-    padding: .5rem .65rem;
-    border: 0;
-    border-bottom: 1px solid #e8f1eb;
-    text-align: left !important;
-    overflow-wrap: anywhere;
-  }
-
-  .mobile-card-table tbody td::before {
-    content: attr(data-label);
-    color: var(--gris);
-    font-size: .78rem;
-    font-weight: 650;
-  }
-
-  .mobile-card-table tbody td:last-child {
-    border-bottom: 0;
-  }
-
-  .mobile-card-table .mobile-table-empty {
-    display: block;
-    padding: .9rem;
-    text-align: center !important;
-  }
-
-  .mobile-card-table .mobile-table-empty::before {
-    content: none;
-  }
-
-  .mobile-card-table form {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr);
-    width: 100%;
-    gap: .4rem !important;
-  }
-
-  .mobile-card-table .btn {
-    min-height: 34px;
-    padding: .3rem .5rem;
-    font-size: .8rem;
-  }
-
-  .mobile-card-table td[data-label="Actions"] > a,
-  .mobile-card-table td[data-label="Actions"] > form {
-    margin: 0 .2rem .25rem 0;
-  }
-
-  .pagination {
-    flex-wrap: wrap;
-    gap: .15rem;
-  }
-
-  .page-link {
-    padding: .35rem .55rem;
-    font-size: .85rem;
+  .site-nav a {
+    padding: .45rem .65rem;
   }
 
   .order-form {
@@ -708,119 +556,11 @@ label {
     gap: .5rem;
   }
 
+  .order-page {
+    overflow-x: clip;
+  }
+
   .order-summary-grid {
     grid-template-columns: 1fr;
-  }
-
-  .order-search {
-    row-gap: .65rem !important;
-    margin-bottom: .8rem !important;
-  }
-
-  .order-search .col-12 {
-    flex-wrap: wrap;
-  }
-
-  .order-list-card {
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-  }
-
-  .order-list-table {
-    display: block;
-    width: 100%;
-  }
-
-  .order-list-table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-
-  .order-list-table tbody {
-    display: grid;
-    gap: .65rem;
-  }
-
-  .order-list-table tbody tr {
-    display: block;
-    overflow: hidden;
-    background: var(--blanc);
-    border: 1px solid var(--bordure);
-    border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(47, 125, 85, .06);
-  }
-
-  .order-list-table tbody td {
-    display: grid;
-    grid-template-columns: minmax(5.5rem, 32%) minmax(0, 1fr);
-    gap: .5rem;
-    padding: .5rem .65rem;
-    border: 0;
-    border-bottom: 1px solid #e8f1eb;
-    text-align: left !important;
-    overflow-wrap: anywhere;
-  }
-
-  .order-list-table tbody td::before {
-    content: attr(data-label);
-    color: var(--gris);
-    font-size: .78rem;
-    font-weight: 650;
-  }
-
-  .order-list-table tbody td:last-child {
-    border-bottom: 0;
-  }
-
-  .order-list-table .mobile-table-empty {
-    display: block;
-    padding: .9rem;
-  }
-
-  .order-list-table .mobile-table-empty::before {
-    content: none;
-  }
-
-  .order-list-table .btn {
-    min-height: 34px;
-    padding: .3rem .5rem;
-    font-size: .8rem;
-  }
-
-  .order-list-table .badge {
-    justify-self: start;
-  }
-}
-
-@media (max-width: 420px) {
-  main {
-    padding: .65rem;
-  }
-
-  .dashboard-summary-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .order-page {
-    gap: 1rem;
-  }
-
-  .mobile-card-table tbody td,
-  .order-list-table tbody td {
-    grid-template-columns: minmax(4.8rem, 30%) minmax(0, 1fr);
-    gap: .35rem;
-    padding: .45rem .55rem;
-  }
-
-  .btn {
-    font-size: .88rem;
   }
 }

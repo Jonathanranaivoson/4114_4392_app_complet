@@ -5,7 +5,8 @@ main:has(.auth-page) {
 
 .auth-page {
   display: grid;
-  min-height: calc(100vh - 2rem);
+  min-height: 100vh;
+  min-height: 100dvh;
   place-items: center;
   padding: 2rem;
   background:
@@ -74,11 +75,13 @@ main:has(.auth-page) {
 .auth-field input {
   flex: 1;
   min-width: 0;
+  min-height: 48px;
   padding: .8rem 0;
   color: var(--texte);
   border: 0;
   outline: 0;
   background: transparent;
+  font-size: 16px;
 }
 
 .auth-buttons {
@@ -130,13 +133,15 @@ main:has(.auth-page) {
 
 @media (max-width: 760px) {
   .auth-page {
-    min-height: calc(100vh - 2rem);
-    padding: 1rem;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: clamp(.75rem, 4vw, 1.5rem);
     background: var(--vert-pale);
   }
 
   .auth-box {
     min-height: 0;
+    border-radius: 16px;
   }
 
   .auth-art {
@@ -144,12 +149,29 @@ main:has(.auth-page) {
   }
 
   .auth-form {
-    padding: 2rem 1.25rem;
+    padding: clamp(1.25rem, 6vw, 2rem) clamp(1rem, 5vw, 1.5rem);
+  }
+
+  .auth-logo {
+    width: 112px;
+    height: 82px;
+  }
+
+  .auth-buttons > * {
+    min-height: 48px;
   }
 }
 
 @media (max-width: 420px) {
   .auth-buttons {
     grid-template-columns: 1fr;
+  }
+
+  .auth-page {
+    padding: .75rem;
+  }
+
+  .auth-box {
+    width: 100%;
   }
 }
