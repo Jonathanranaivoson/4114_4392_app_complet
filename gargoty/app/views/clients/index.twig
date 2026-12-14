@@ -21,7 +21,7 @@
     </div>
 
     <div class="table-responsive">
-    <table class="table table-bordered table-striped">
+    <table class="table table-bordered table-striped mobile-card-table">
         <thead class="table-dark">
             <tr>
                 <th>ID</th>
@@ -35,11 +35,11 @@
           
             {% for client in clients %}
                 <tr>
-                    <td>{{ client.id }}</td>
-                    <td>{{ client.nom }}</td>
-                    <td>{{ client.getData.email ?? 'Non renseigné' }}</td>
-                    <td>{{ client.telephone }}</td>
-                    <td>
+                    <td data-label="ID">{{ client.id }}</td>
+                    <td data-label="Nom">{{ client.nom }}</td>
+                    <td data-label="Email">{{ client.getData.email ?? 'Non renseigné' }}</td>
+                    <td data-label="Téléphone">{{ client.telephone }}</td>
+                    <td data-label="Actions">
                         {% if session.get('user_role') == 'gestionnaire' %}
                             <a href="/clients/{{ client.id }}?page={{ page }}" class="btn btn-sm btn-info">Voir</a>
                             <a href="/clients/{{ client.id }}/edit?page={{ page }}" class="btn btn-sm btn-warning">Modifier</a>
@@ -57,7 +57,7 @@
             {% else %}
                 
                 <tr>
-                    <td colspan="5" class="text-center">Aucun client trouvé dans la base de données.</td>
+                    <td colspan="5" class="text-center mobile-table-empty">Aucun client trouvé dans la base de données.</td>
                 </tr>
             {% endfor %}
         </tbody>

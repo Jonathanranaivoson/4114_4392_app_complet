@@ -94,10 +94,10 @@
                 <tbody>
                     {% for commande in commandes %}
                         <tr>
-                            <td class="order-number">#{{ commande.id }}</td>
-                            <td>{{ commande.date_commande|date('d/m/Y H:i') }}</td>
-                            <td>{{ commande.client_nom }}</td>
-                            <td>
+                            <td class="order-number" data-label="N°">#{{ commande.id }}</td>
+                            <td data-label="Date">{{ commande.date_commande|date('d/m/Y H:i') }}</td>
+                            <td data-label="Client">{{ commande.client_nom }}</td>
+                            <td data-label="Statut">
                                 {% if commande.statut == 'brouillon' %}
                                     <span class="badge bg-warning text-dark">Brouillon</span>
                                 {% elseif commande.statut == 'validee' %}
@@ -110,11 +110,11 @@
                                     <span class="badge bg-secondary">{{ commande.statut }}</span>
                                 {% endif %}
                             </td>
-                            <td class="text-end text-nowrap">{{ commande.total|number_format(0, ',', ' ') }} Ar</td>
-                            <td class="text-end">
+                            <td class="text-end text-nowrap" data-label="Total">{{ commande.total|number_format(0, ',', ' ') }} Ar</td>
+                            <td class="text-end" data-label="Détail">
                                 <a href="/commandes/{{ commande.id }}" class="btn btn-sm btn-outline-primary">Voir</a>
                             </td>
-                            <td class="text-end">
+                            <td class="text-end" data-label="Modification">
                                 {% if commande.statut == 'brouillon' and (
                                     session.get('user_role') == 'gestionnaire'
                                     or (
@@ -130,7 +130,7 @@
                         </tr>
                     {% else %}
                         <tr>
-                            <td colspan="7" class="order-empty-state" role="status">
+                            <td colspan="7" class="order-empty-state mobile-table-empty" role="status">
                                 <strong>Aucune commande trouvée</strong>
                                 <span>Créez une commande ou modifiez les filtres.</span>
                             </td>

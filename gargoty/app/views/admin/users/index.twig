@@ -17,7 +17,7 @@
     <p>Cette page liste les comptes qui peuvent se connecter à Gargoty. Elle ne contient pas les fiches des clients.</p>
 
     <div class="table-responsive">
-        <table class="table table-bordered table-striped">
+        <table class="table table-bordered table-striped mobile-card-table">
             <thead class="table-dark">
                 <tr>
                     <th>Nom</th>
@@ -30,11 +30,11 @@
             <tbody>
                 {% for user in users %}
                     <tr>
-                        <td>{{ user.nom }}</td>
-                        <td>{{ user.email }}</td>
-                        <td>{{ user.role }}</td>
-                        <td>{{ user.created_at|date('d/m/Y à H:i') }}</td>
-                        <td>
+                        <td data-label="Nom">{{ user.nom }}</td>
+                        <td data-label="Email">{{ user.email }}</td>
+                        <td data-label="Rôle">{{ user.role }}</td>
+                        <td data-label="Créé le">{{ user.created_at|date('d/m/Y à H:i') }}</td>
+                        <td data-label="Gestion du rôle">
                             {% if user.id == currentUserId %}
                                 <span>Compte administrateur actuel</span>
                             {% else %}
