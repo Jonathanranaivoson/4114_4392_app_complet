@@ -172,6 +172,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 |---|---|---|---|---|
 | Étape 1 (catégories) | Copilot (aide ponctuelle) | Repérer les éléments manquants du parcours des catégories et proposer des pistes | Tests PHPUnit exécutés sur l'archivage, la restauration et les produits liés; changements à relire et expliquer par le binôme avant remise | Le binôme garde la responsabilité des choix et de la validation; ajout de l'accès à l'archivage depuis la corbeille et mise à jour du suivi |
 | Étape 2 (alertes) | Copilot (aide ponctuelle) | Aider à relier les compteurs d'alerte aux filtres des listes de produits et de commandes | Tests PHPUnit ciblés (13 tests, 54 assertions), PHPStan sans erreur et compilation des trois templates; relecture conjointe à faire avant remise | Seuil de 5 unités et délai de 24 h retenus; compteurs SQL et filtres ajoutés. Les deux membres doivent relire et pouvoir expliquer le code avant la remise |
+| Étape 4 (états d'erreur) | Copilot (aide ponctuelle) | Ajouter un état hors ligne avec nouvelle tentative et une page 404 cohérente | Test HTTP de la route inconnue (404), simulation des événements navigateur hors ligne/en ligne et du bouton, compilation Twig et tests PHPUnit ciblés; relecture conjointe à faire avant remise | Ajout du bandeau hors ligne et du bouton de rechargement, ainsi que de la page 404. La conservation des formulaires et la prévention des doublons restent à réaliser |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

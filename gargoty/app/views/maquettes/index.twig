@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Maquettes statiques des écrans Gargoty.">
+    <title>Maquettes de l’interface — Gargoty</title>
+    <link rel="stylesheet" href="{{ base_url }}css/maquettes.css">
+</head>
+<body>
+<main>
+        <header class="document">
+            <h1>Maquettes de l’interface : Gargoty</h1>
+            <p class="document-intro">
+                Référence visuelle des pages et comportements présents dans l’application
+                PHP/Flight et ses vues Twig.
+            </p>
+            <p class="notice">
+                <strong>À savoir :</strong> ces écrans sont des maquettes statiques, pas des
+                pages interactives. Les écrans marqués « en cours » reflètent les limites
+                actuelles et ne promettent pas une fonction qui n’est pas encore réalisée.
+            </p>
+            <nav aria-label="Sommaire des maquettes">
+                <ul class="contents">
+                    <li><a href="#connexion">Connexion et inscription</a></li>
+                    <li><a href="#profil">Mon profil</a></li>
+                    <li><a href="#dashboard">Tableau de bord</a></li>
+                    <li><a href="#produits">Produits</a></li>
+                    <li><a href="#clients">Clients</a></li>
+                    <li><a href="#commandes">Commandes</a></li>
+                    <li><a href="#administration">Administration</a></li>
+                    <li><a href="#etats">États spéciaux</a></li>
+                    <li><a href="#design-system">Styles</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <section class="mockup-section" id="connexion">
+            <h2>1. Connexion et inscription</h2>
+            <p class="section-description">
+                Routes disponibles : <code>/login</code> et <code>/register</code>.
+                La récupération du mot de passe et la vérification d’adresse e-mail sont
+                temporairement suspendues dans l’application.
+            </p>
+            <div class="preview-grid">
+                <article class="preview">
+                    <div class="preview-label">Connexion · /login</div>
+                    <div class="preview-body">
+                        <div class="card">
+                            <h3>Bienvenue !</h3>
+                            <p class="section-description">Connectez-vous à votre compte.</p>
+                            <div class="field">
+                                <label for="login-email">Adresse e-mail</label>
+                                <input id="login-email" type="email" placeholder="nom@exemple.fr">
+                            </div>
+                            <div class="field">
+                                <label for="login-password">Mot de passe</label>
+                                <input id="login-password" type="password" placeholder="Mot de passe">
+                            </div>
+                            <div class="form-actions spaced">
+                                <button class="button" type="button">Se connecter</button>
+                                <button class="button secondary" type="button">S’inscrire</button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                <article class="preview">
+                    <div class="preview-label">Inscription · /register</div>
+                    <div class="preview-body">
+                        <div class="card">
+                            <h3>Créer un compte</h3>
+                            <p class="section-description">Inscription d’un employé.</p>
+                            <div class="field">
+                                <label for="register-name">Nom complet</label>
+                                <input id="register-name" type="text" placeholder="Nom complet">
+                            </div>
+                            <div class="field">
+                                <label for="register-email">Adresse e-mail</label>
+                                <input id="register-email" type="email" placeholder="nom@exemple.fr">
+                            </div>
+                            <div class="field">
+                                <label for="register-password">Mot de passe</label>
+                                <input id="register-password" type="password" placeholder="6 caractères minimum">
+                            </div>
+                            <div class="form-actions spaced">
+                                <button class="button" type="button">S’inscrire</button>
+                                <button class="button secondary" type="button">Se connecter</button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="mockup-section" id="profil">
+            <h2>2. Mon profil</h2>
+            <p class="section-description">
+                La page affiche le nom, l’adresse e-mail et l’état de vérification.
+                La modification d’adresse e-mail est suspendue pour le moment.
+            </p>
+            <article class="preview">
+                <div class="preview-label">Profil · /profile</div>
+                <div class="preview-body">
+                    <h3>Mon profil</h3>
+                    <dl class="card profile-details">
+                        <dt>Nom</dt><dd>Sendra Rajo</dd>
+                        <dt>Adresse e-mail actuelle</dt><dd>sendra@example.test</dd>
+                        <dt>Vérification</dt><dd>Suspendue temporairement</dd>
+                    </dl>
+                </div>
+            </article>
+        </section>
+
+        <section class="mockup-section" id="dashboard">
+            <h2>3. Tableau de bord employé</h2>
+            <p class="section-description">
+                Les indicateurs et alertes correspondent au tableau de bord actuel.
+                Le choix d’une période est affiché selon le rôle et les données disponibles.
+            </p>
+            <article class="preview">
+                <div class="preview-label">Tableau de bord · /dashboard</div>
+                <header class="app-header">
+                    <a class="brand" href="#dashboard">Gargoty</a>
+                    <div class="greeting">Bonjour,<strong>Sendra Rajo</strong></div>
+                    <nav aria-label="Navigation employé">
+                        <ul class="app-nav">
+                            <li><a class="active" href="#dashboard">Tableau de bord</a></li>
+                            <li><a href="#profil">Mon profil</a></li>
+                            <li><a href="#produits">Produits</a></li>
+                            <li><a href="#clients">Clients</a></li>
+                            <li><a href="#commandes">Commandes</a></li>
+                            <li><span class="logout">Déconnexion</span></li>
+                        </ul>
+                    </nav>
+                </header>
+                <div class="preview-body">
+                    <h3>Tableau de bord</h3>
+                    <div class="toolbar">
+                        <div class="field"><label for="period-from">Du</label><input id="period-from" type="date" value="2026-12-14"></div>
+                        <div class="field"><label for="period-to">Au</label><input id="period-to" type="date" value="2026-12-14"></div>
+                        <button class="button" type="button">Appliquer</button>
+                    </div>
+                    <div class="stats">
+                        <div class="card"><span class="stat-label">Commandes du 14/12/2026</span><strong class="stat-value">2</strong></div>
+                        <div class="card"><span class="stat-label">Brouillons en attente</span><strong class="stat-value">2</strong></div>
+                        <div class="card"><span class="stat-label">Chiffre d’affaires sur la période</span><strong class="stat-value">9 500 Ar</strong></div>
+                    </div>
+                    <h4>Alertes</h4>
+                    <div class="stats">
+                        <div class="card alert-card">
+                            <strong>⚠ Stock bas</strong>
+                            <p>2 produits ont un stock de 5 unités ou moins.</p>
+                            <a href="#produits">Voir les produits concernés</a>
+                        </div>
+                        <div class="card alert-card overdue">
+                            <strong>⏱ Commandes en retard</strong>
+                            <p>1 commande validée attend sa livraison depuis plus de 24 heures.</p>
+                            <a href="#commandes">Voir les commandes concernées</a>
+                        </div>
+                    </div>
+                    <div class="card spaced">
+                        <strong>Évolution sur la période</strong>
+                        <p class="section-description">Graphique des commandes et du chiffre d’affaires.</p>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <section class="mockup-section" id="produits">
+            <h2>4. Liste des produits</h2>
+            <p class="section-description">
+                La liste permet la consultation et la pagination. Le filtre « stock bas »
+                est disponible; la création et la modification sont réservées au gestionnaire.
+            </p>
+            <article class="preview">
+                <div class="preview-label">Produits · /produits?stock=bas</div>
+                <header class="app-header">
+                    <a class="brand" href="#produits">Gargoty</a>
+                    <div class="greeting">Bonjour,<strong>Sendra Rajo</strong></div>
+                    <nav aria-label="Navigation employé">
+                        <ul class="app-nav">
+                            <li><a href="#dashboard">Tableau de bord</a></li>
+                            <li><a href="#profil">Mon profil</a></li>
+                            <li><a class="active" href="#produits">Produits</a></li>
+                            <li><a href="#clients">Clients</a></li>
+                            <li><a href="#commandes">Commandes</a></li>
+                            <li><span class="logout">Déconnexion</span></li>
+                        </ul>
+                    </nav>
+                </header>
+                <div class="preview-body">
+                    <p class="crumb">Tableau de bord / Produits</p>
+                    <h3>Produits avec stock bas</h3>
+                    <p><button class="button secondary" type="button">Afficher tous les produits</button></p>
+                    <div class="table-wrap">
+                        <table class="mobile-cards">
+                            <thead><tr><th>ID</th><th>Produit</th><th>Catégorie</th><th>Prix</th><th>Stock</th><th>Action</th></tr></thead>
+                            <tbody>
+                                <tr><td data-label="ID">12</td><td data-label="Produit">Coca-Cola 50cl</td><td data-label="Catégorie">Boissons</td><td data-label="Prix">1 500 Ar</td><td data-label="Stock">4</td><td data-label="Action"><button class="button small secondary" type="button">Voir</button></td></tr>
+                                <tr><td data-label="ID">18</td><td data-label="Produit">Jus de fruits</td><td data-label="Catégorie">Boissons</td><td data-label="Prix">2 000 Ar</td><td data-label="Stock">2</td><td data-label="Action"><button class="button small secondary" type="button">Voir</button></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <ul class="pagination" aria-label="Pagination des produits">
+                        <li><span class="active">1</span></li><li><span>2</span></li><li><span>3</span></li>
+                    </ul>
+                </div>
+            </article>
+        </section>
+
+        <section class="mockup-section" id="clients">
+            <h2>5. Liste et formulaire des clients</h2>
+            <p class="section-description">
+                La liste réelle est paginée. Elle ne comporte actuellement ni champ de recherche
+                ni commande de tri; les actions varient selon le rôle.
+            </p>
+            <div class="preview-grid">
+                <article class="preview">
+                    <div class="preview-label">Clients · /clients</div>
+                    <header class="app-header">
+                        <a class="brand" href="#clients">Gargoty</a>
+                        <div class="greeting">Bonjour,<strong>Sendra Rajo</strong></div>
+                        <nav aria-label="Navigation employé">
+                            <ul class="app-nav">
+                                <li><a href="#dashboard">Tableau de bord</a></li>
+                                <li><a href="#profil">Mon profil</a></li>
+                                <li><a href="#produits">Produits</a></li>
+                                <li><a class="active" href="#clients">Clients</a></li>
+                                <li><a href="#commandes">Commandes</a></li>
+                                <li><span class="logout">Déconnexion</span></li>
+                            </ul>
+                        </nav>
+                    </header>
+                    <div class="preview-body">
+                        <p class="crumb">Tableau de bord / Clients</p>
+                        <div class="toolbar">
+                            <h3 class="grow-heading">Liste des clients</h3>
+                            <button class="button" type="button">Nouveau client</button>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="mobile-cards">
+                                <thead><tr><th>ID</th><th>Nom</th><th>Email</th><th>Téléphone</th><th>Actions</th></tr></thead>
+                                <tbody>
+                                    <tr><td data-label="ID">1</td><td data-label="Nom">Rakoto Jean</td><td data-label="Email">rakoto@example.test</td><td data-label="Téléphone">034 11 22 33</td><td data-label="Actions"><button class="button small secondary" type="button">Voir</button> <button class="button small secondary" type="button">Modifier</button> <button class="button small danger" type="button">Archiver</button></td></tr>
+                                    <tr><td data-label="ID">2</td><td data-label="Nom">Rasoa Marie</td><td data-label="Email">rasoa@example.test</td><td data-label="Téléphone">033 44 55 66</td><td data-label="Actions"><button class="button small secondary" type="button">Voir</button> <button class="button small secondary" type="button">Modifier</button> <button class="button small danger" type="button">Archiver</button></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <ul class="pagination" aria-label="Pagination des clients"><li><span>Précédent</span></li><li><span class="active">1</span></li><li><span>2</span></li><li><span>Suivant</span></li></ul>
+                    </div>
+                </article>
+                <article class="preview">
+                    <div class="preview-label">Nouveau client · /clients/create</div>
+                    <div class="preview-body">
+                        <p class="crumb">Tableau de bord / Clients / Nouveau client</p>
+                        <h3>Nouveau client</h3>
+                        <div class="message error">Le formulaire contient des erreurs de validation.</div>
+                        <div class="card">
+                            <div class="field"><label for="client-name">Nom complet *</label><input id="client-name" value="Rakoto Jean"></div>
+                            <div class="field"><label for="client-email">Adresse e-mail</label><input id="client-email" type="email" value="rakoto@"></div>
+                            <p class="status-note field-error">Adresse e-mail invalide.</p>
+                            <div class="field"><label for="client-phone">Téléphone *</label><input id="client-phone" value=""></div>
+                            <p class="status-note field-error">Le téléphone est obligatoire.</p>
+                            <div class="form-actions spaced">
+                                <button class="button secondary" type="button">Retour</button>
+                                <button class="button" type="button">Enregistrer le client</button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="mockup-section" id="commandes">
+            <h2>6. Liste, création et détail des commandes</h2>
+            <p class="section-description">
+                Les filtres réels couvrent le client, le statut, les dates et la catégorie;
+                le tri porte sur les colonnes de la liste.
+            </p>
+            <div class="preview-grid">
+                <article class="preview">
+                    <div class="preview-label">Commandes · /commandes</div>
+                    <div class="preview-body">
+                        <p class="crumb">Tableau de bord / Commandes</p>
+                        <div class="toolbar">
+                            <div class="field"><label for="order-search">Rechercher un client</label><input id="order-search" placeholder="Nom du client…"></div>
+                            <div class="field"><label for="order-status">Statut</label><select id="order-status"><option>Validées + livrées</option><option>Tous les statuts</option></select></div>
+                            <div class="field"><label for="order-category">Catégorie</label><select id="order-category"><option>Toutes les catégories</option></select></div>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="mobile-cards">
+                                <thead><tr><th>N°</th><th>Date</th><th>Client</th><th>Statut</th><th>Total</th><th>Détail</th></tr></thead>
+                                <tbody>
+                                    <tr><td data-label="N°">#4</td><td data-label="Date">14/12/2026 11:47</td><td data-label="Client">Rakoto Jean</td><td data-label="Statut"><span class="status">Brouillon</span></td><td data-label="Total">10 500 Ar</td><td data-label="Détail"><button class="button small secondary" type="button">Voir</button></td></tr>
+                                    <tr><td data-label="N°">#3</td><td data-label="Date">14/12/2026 10:20</td><td data-label="Client">Rasoa Marie</td><td data-label="Statut"><span class="status validated">Validée</span></td><td data-label="Total">9 000 Ar</td><td data-label="Détail"><button class="button small secondary" type="button">Voir</button></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </article>
+                <article class="preview">
+                    <div class="preview-label">Nouvelle commande · /commandes/creer</div>
+                    <div class="preview-body">
+                        <p class="crumb">Tableau de bord / Commandes / Nouvelle commande</p>
+                        <h3>Nouvelle commande</h3>
+                        <div class="card">
+                            <div class="field"><label for="order-client">Client *</label><select id="order-client"><option>Rakoto Jean</option></select></div>
+                            <h4>Lignes de commande</h4>
+                            <p class="section-description">Le prix vient du catalogue. Le stock est réservé lors de la validation.</p>
+                            <div class="table-wrap">
+                                <table class="mobile-cards">
+                                    <thead><tr><th>Produit</th><th>Quantité</th><th>Sous-total</th><th>Action</th></tr></thead>
+                                    <tbody><tr><td data-label="Produit">Coca-Cola 50cl</td><td data-label="Quantité">4</td><td data-label="Sous-total">6 000 Ar</td><td data-label="Action"><button class="button small danger" type="button" aria-label="Retirer ce produit">×</button></td></tr></tbody>
+                                </table>
+                            </div>
+                            <p><button class="button secondary" type="button">+ Ajouter un produit</button></p>
+                            <div class="form-actions"><strong class="form-summary">Total estimé : 6 000 Ar</strong><button class="button" type="button">Enregistrer la commande</button></div>
+                        </div>
+                    </div>
+                </article>
+                <article class="preview">
+                    <div class="preview-label">Détail commande · /commandes/4</div>
+                    <div class="preview-body">
+                        <p class="crumb">Tableau de bord / Commandes / Commande #4</p>
+                        <h3>Commande #4</h3>
+                        <p class="section-description">Enregistrée le 14/12/2026 à 11:47</p>
+                        <div class="stats">
+                            <div class="card"><span class="stat-label">Client</span><strong>Rakoto Jean</strong></div>
+                            <div class="card"><span class="stat-label">Statut</span><span class="status">Brouillon</span></div>
+                            <div class="card"><span class="stat-label">Total</span><strong>10 500 Ar</strong></div>
+                        </div>
+                        <p class="button-row spaced"><button class="button" type="button">Valider</button><button class="button danger" type="button">Annuler</button></p>
+                        <h4>Produits commandés</h4>
+                        <div class="table-wrap">
+                            <table class="mobile-cards">
+                                <thead><tr><th>Produit</th><th>Quantité</th><th>Prix unitaire</th><th>Sous-total</th></tr></thead>
+                                <tbody><tr><td data-label="Produit">Coca-Cola 50cl</td><td data-label="Quantité">4</td><td data-label="Prix unitaire">1 500 Ar</td><td data-label="Sous-total">6 000 Ar</td></tr></tbody>
+                            </table>
+                        </div>
+                        <h4>Historique des statuts</h4>
+                        <p class="section-description">Affiche les changements enregistrés, leur date et leur auteur.</p>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="mockup-section" id="administration">
+            <h2>7. Administration</h2>
+            <p class="section-description">
+                Les pages ci-dessous sont accessibles au rôle administrateur.
+                La corbeille permet la restauration et la suppression définitive.
+            </p>
+            <article class="preview admin-navigation">
+                <div class="preview-label">Navigation administrateur</div>
+                <header class="app-header">
+                    <a class="brand" href="#administration">Gargoty</a>
+                    <div class="greeting">Bonjour,<strong>Admin Gargoty</strong></div>
+                    <nav aria-label="Navigation administrateur">
+                        <ul class="app-nav">
+                            <li><a class="active" href="#admin-dashboard">Tableau de bord</a></li>
+                            <li><a href="#profil">Mon profil</a></li>
+                            <li><a href="#comptes">Comptes</a></li>
+                            <li><a href="#corbeille">Corbeille</a></li>
+                            <li><a href="#journal">Journal</a></li>
+                            <li><span class="logout">Déconnexion</span></li>
+                        </ul>
+                    </nav>
+                </header>
+            </article>
+            <div class="preview-grid">
+                <article class="preview">
+                    <div class="preview-label" id="admin-dashboard">Tableau de bord admin · /admin/dashboard</div>
+                    <div class="preview-body">
+                        <h3>Tableau de bord — Administration</h3>
+                        <div class="stats">
+                            <div class="card"><span class="stat-label">Comptes employés</span><strong class="stat-value">8</strong></div>
+                            <div class="card"><span class="stat-label">Administrateurs</span><strong class="stat-value">2</strong><small>Le dernier ne peut pas être rétrogradé.</small></div>
+                            <div class="card"><span class="stat-label">Gestion des comptes</span><button class="button small" type="button">Ouvrir</button></div>
+                        </div>
+                        <div class="card spaced"><strong>Répartition par rôle</strong><p>Administrateur : 2<br>Gestionnaire : 3<br>Utilisateur : 3</p></div>
+                        <h4>Derniers comptes créés</h4>
+                        <div class="table-wrap">
+                            <table class="mobile-cards">
+                                <thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Créé le</th></tr></thead>
+                                <tbody><tr><td data-label="Nom">Youssi Ranaivo</td><td data-label="Email">youssi@example.test</td><td data-label="Rôle">Utilisateur</td><td data-label="Créé le">14/12/2026</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </article>
+                <article class="preview">
+                    <div class="preview-label" id="comptes">Gestion des comptes · /admin/users</div>
+                    <div class="preview-body">
+                        <p class="crumb">Administration / Comptes</p>
+                        <h3>Gestion des comptes</h3>
+                        <p>Comptes pouvant se connecter à Gargoty; les fiches clients sont séparées.</p>
+                        <div class="table-wrap">
+                            <table class="mobile-cards">
+                                <thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Créé le</th><th>Gestion du rôle</th></tr></thead>
+                                <tbody><tr><td data-label="Nom">Youssi Ranaivo</td><td data-label="Email">youssi@example.test</td><td data-label="Rôle">Utilisateur</td><td data-label="Créé le">14/12/2026</td><td data-label="Gestion du rôle"><select aria-label="Rôle de Youssi"><option>Utilisateur</option><option>Gestionnaire</option><option>Administrateur</option></select> <button class="button small" type="button">Enregistrer</button></td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </article>
+                <article class="preview">
+                    <div class="preview-label" id="corbeille">Corbeille · /admin/trash</div>
+                    <div class="preview-body">
+                        <p class="crumb">Administration / Corbeille</p>
+                        <h3>Corbeille — Administration</h3>
+                        <div class="card">
+                            <h4>Catégories actives</h4>
+                            <div class="table-wrap">
+                                <table class="mobile-cards">
+                                    <thead><tr><th>ID</th><th>Nom</th><th>Action</th></tr></thead>
+                                    <tbody><tr><td data-label="ID">5</td><td data-label="Nom">Boissons</td><td data-label="Action"><button class="button small" type="button">Placer dans la corbeille</button></td></tr></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <h4>Éléments supprimés — Produits</h4>
+                            <div class="table-wrap">
+                                <table class="mobile-cards">
+                                    <thead><tr><th>ID</th><th>Nom</th><th>Supprimé le</th><th>Actions</th></tr></thead>
+                                    <tbody><tr><td data-label="ID">12</td><td data-label="Nom">Jus de fruits</td><td data-label="Supprimé le">14/12/2026</td><td data-label="Actions"><button class="button small" type="button">Restaurer</button> <button class="button small danger" type="button">Supprimer définitivement</button></td></tr></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                <article class="preview">
+                    <div class="preview-label" id="journal">Journal · /admin/journal</div>
+                    <div class="preview-body">
+                        <p class="crumb">Administration / Journal</p>
+                        <h3>Journal des actions sensibles</h3>
+                        <div class="toolbar">
+                            <div class="field"><label for="audit-action">Action</label><select id="audit-action"><option>Toutes</option><option>Échec de connexion</option></select></div>
+                            <div class="field"><label for="audit-user">Utilisateur</label><select id="audit-user"><option>Tous</option></select></div>
+                            <div class="field"><label for="audit-from">Du</label><input id="audit-from" type="date"></div>
+                            <div class="field"><label for="audit-to">Au</label><input id="audit-to" type="date"></div>
+                            <button class="button" type="button">Filtrer</button>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="mobile-cards">
+                                <thead><tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Élément concerné</th><th>Détails</th></tr></thead>
+                                <tbody><tr><td data-label="Date">14/12/2026 à 10:32</td><td data-label="Utilisateur">Admin Gargoty</td><td data-label="Action">Élément restauré depuis la corbeille</td><td data-label="Élément concerné">Catégorie n°5</td><td data-label="Détails">—</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="mockup-section" id="etats">
+            <h2>8. États particuliers</h2>
+            <p class="section-description">
+                La perte réseau détecte l’état hors ligne du navigateur et permet de recharger.
+                La conservation des formulaires et la prévention des doublons restent à réaliser.
+            </p>
+            <div class="preview-grid">
+                <article class="preview">
+                    <div class="preview-label">Liste vide</div>
+                    <div class="preview-body">
+                        <p class="crumb">Tableau de bord / Clients</p>
+                        <h3>Liste des clients</h3>
+                        <div class="empty-state" role="status">
+                            <strong>Aucun client trouvé dans la base de données.</strong>
+                            <p>La liste ne contient aucun résultat pour cette page.</p>
+                            <button class="button" type="button">Nouveau client</button>
+                        </div>
+                    </div>
+                </article>
+                <article class="preview">
+                    <div class="preview-label">Connexion interrompue · état du navigateur</div>
+                    <div class="preview-body">
+                        <div class="message warning" role="alert">
+                            La connexion est interrompue. Vérifiez votre réseau puis réessayez.
+                        </div>
+                        <p class="status-note">
+                            Le bouton recharge la page. Les données saisies ne sont pas garanties
+                            après une perte réseau.
+                        </p>
+                        <button class="button" type="button">Réessayer</button>
+                    </div>
+                </article>
+                <article class="preview">
+                    <div class="preview-label">Page introuvable · réponse HTTP 404</div>
+                    <div class="preview-body">
+                        <div class="error-state">
+                            <p class="error-code" aria-hidden="true">404</p>
+                            <h3>Page introuvable</h3>
+                            <p>La page ou l’élément demandé n’existe pas, ou n’est plus disponible.</p>
+                            <button class="button" type="button">Retour à l’accueil</button>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="mockup-section" id="design-system">
+            <h2>9. Repères visuels</h2>
+            <div class="preview">
+                <div class="preview-body">
+                    <p>Palette issue des styles de l’application. Cette maquette emploie le nom Gargoty en texte; l’application affiche le logo du dépôt.</p>
+                    <div class="color-list">
+                        <div class="color-token"><span class="swatch green"></span>Vert principal</div>
+                        <div class="color-token"><span class="swatch green-dark"></span>Vert foncé</div>
+                        <div class="color-token"><span class="swatch green-light"></span>Vert clair</div>
+                        <div class="color-token"><span class="swatch page"></span>Fond</div>
+                        <div class="color-token"><span class="swatch red"></span>Action destructive</div>
+                    </div>
+                    <p><strong>Typographie :</strong> police système. <strong>Composants :</strong> cartes, champs, boutons, alertes et tableaux adaptés aux petits écrans.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

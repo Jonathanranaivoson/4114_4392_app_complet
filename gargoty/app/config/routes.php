@@ -27,6 +27,7 @@ use App\Controller\OrderController;
 use flight\net\Router;
 use App\Controller\ProductController;
 use App\Controller\ProfileController;
+use App\Controller\MaquettesController;
 
 
 
@@ -35,6 +36,7 @@ use App\Controller\ProfileController;
 
 $router->group('', function (Router $router) use ($config) {
     $router->get('/', [AuthController::class, 'showLogin']);
+    $router->get('/maquettes', [MaquettesController::class, 'index']);
     $router->get('/hello', [HomeController::class, 'hello']);
     $router->get('/rajo', [HomeController::class, 'rajo']);
 
