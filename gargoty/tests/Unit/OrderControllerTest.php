@@ -35,6 +35,37 @@ class OrderControllerTest extends TestCase
                 [1, 1, $date, $status, 1000]
             );
         }
+        $twoDaysAgo = date('Y-m-d H:i:s', strtotime('-2 days'));
+        $db->runQuery(
+            'INSERT INTO orders (client_id, user_id, date_commande, statut, total)
+             VALUES (?, ?, ?, ?, ?)',
+            [1, 1, $twoDaysAgo, OrderStatus::VALIDEE, 1000]
+        );
+        $validatedOrderId = (int) $db->fetchField(
+            'SELECT MAX(id) FROM orders WHERE statut = ?',
+            [OrderStatus::VALIDEE]
+        );
+        $db->runQuery(
+            'INSERT INTO order_status_history
+                (order_id, old_status, new_status, changed_by_user_id, changed_at)
+             VALUES (?, ?, ?, ?, ?)',
+            [$validatedOrderId, OrderStatus::BROUILLON, OrderStatus::VALIDEE, 1, $twoDaysAgo]
+        );
+        $db->runQuery(
+            'INSERT INTO orders (client_id, user_id, date_commande, statut, total)
+             VALUES (?, ?, ?, ?, ?)',
+            [1, 1, $twoDaysAgo, OrderStatus::LIVREE, 1000]
+        );
+        $db->runQuery(
+            'INSERT INTO products (id, nom, prix, stock, categorie_id)
+             VALUES (?, ?, ?, ?, ?)',
+            [2, 'Produit bientôt épuisé', 1000, 4, 1]
+        );
+        $db->runQuery(
+            'INSERT INTO products (id, nom, prix, stock, categorie_id, deleted_at)
+             VALUES (?, ?, ?, ?, ?, ?)',
+            [3, 'Produit archivé', 1000, 1, 1, $twoDaysAgo]
+        );
 
         $app = $this->createEngine([]);
         $app->expects($this->once())
@@ -43,11 +74,80 @@ class OrderControllerTest extends TestCase
                 'dashboard.twig',
                 $this->callback(
                     static fn (array $data): bool =>
-                        $data['ordersInPeriod'] === 2 && $data['pendingOrders'] === 2
+                        $data['ordersInPeriod'] === 2
+                        && $data['pendingOrders'] === 2
+                        && $data['lowStockProducts'] === 2
+                        && $data['lowStockThreshold'] === 5
+                        && $data['overdueOrders'] === 1
                 )
             );
 
         (new DashboardController($app, $this->createStaffSession(), $db))->index();
+    }
+
+    public function testOrderListCanFilterValidatedOrdersOverdueForMoreThan24Hours(): void
+    {
+        $db = $this->createOrdersDatabase();
+        $oldDate = date('Y-m-d H:i:s', strtotime('-2 days'));
+        $recentDate = date('Y-m-d H:i:s', strtotime('-12 hours'));
+        $staleCreationDate = date('Y-m-d H:i:s', strtotime('-5 days'));
+        foreach ([
+            [$oldDate, OrderStatus::VALIDEE],
+            [$recentDate, OrderStatus::VALIDEE],
+            [$staleCreationDate, OrderStatus::VALIDEE],
+            [$oldDate, OrderStatus::BROUILLON],
+            [$oldDate, OrderStatus::LIVREE],
+        ] as [$date, $status]) {
+            $db->runQuery(
+                'INSERT INTO orders (client_id, user_id, date_commande, statut, total)
+                 VALUES (?, ?, ?, ?, ?)',
+                [1, 1, $date, $status, 1000]
+            );
+        }
+        $oldValidatedOrderId = (int) $db->fetchField(
+            'SELECT id FROM orders WHERE statut = ? AND date_commande = ?',
+            [OrderStatus::VALIDEE, $oldDate]
+        );
+        $db->runQuery(
+            'INSERT INTO order_status_history
+                (order_id, old_status, new_status, changed_by_user_id, changed_at)
+             VALUES (?, ?, ?, ?, ?)',
+            [$oldValidatedOrderId, OrderStatus::BROUILLON, OrderStatus::VALIDEE, 1, $oldDate]
+        );
+        $recentValidatedOrderId = (int) $db->fetchField(
+            'SELECT id FROM orders WHERE statut = ? AND date_commande = ?',
+            [OrderStatus::VALIDEE, $recentDate]
+        );
+        $db->runQuery(
+            'INSERT INTO order_status_history
+                (order_id, old_status, new_status, changed_by_user_id, changed_at)
+             VALUES (?, ?, ?, ?, ?)',
+            [$recentValidatedOrderId, OrderStatus::BROUILLON, OrderStatus::VALIDEE, 1, $recentDate]
+        );
+        $recentlyValidatedOrderId = (int) $db->fetchField(
+            'SELECT id FROM orders WHERE statut = ? AND date_commande = ?',
+            [OrderStatus::VALIDEE, $staleCreationDate]
+        );
+        $db->runQuery(
+            'INSERT INTO order_status_history
+                (order_id, old_status, new_status, changed_by_user_id, changed_at)
+             VALUES (?, ?, ?, ?, ?)',
+            [$recentlyValidatedOrderId, OrderStatus::BROUILLON, OrderStatus::VALIDEE, 1, $recentDate]
+        );
+
+        $app = $this->createEngine([], ['status' => Order::STATUS_OVERDUE]);
+        $app->expects($this->once())
+            ->method('render')
+            ->with(
+                'orders/index.twig',
+                $this->callback(static function (array $data): bool {
+                    return $data['totalPages'] === 1
+                        && count($data['commandes']) === 1
+                        && $data['commandes'][0]['statut'] === OrderStatus::VALIDEE;
+                })
+            );
+
+        (new OrderController($app, $db, $this->createStaffSession()))->index();
     }
 
     public function testStoreCreatesDraftOrderLinesWithoutDecrementingStock(): void

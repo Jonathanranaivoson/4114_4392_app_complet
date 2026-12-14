@@ -19,6 +19,8 @@ use RuntimeException;
  */
 class Order extends ActiveRecord
 {
+    public const STATUS_OVERDUE = 'en_retard';
+
     private const SORT_COLUMNS = [
         'id' => 'o.id',
         'date' => 'o.date_commande',
@@ -69,6 +71,14 @@ class Order extends ActiveRecord
             'SELECT COUNT(*) FROM orders WHERE statut = ?',
             [OrderStatus::BROUILLON]
         );
+    }
+
+    public function countOverdueValidated(): int
+    {
+        $filters = self::defaultListFilters();
+        $filters['status'] = self::STATUS_OVERDUE;
+
+        return $this->countFiltered($filters);
     }
 
     /**
@@ -156,25 +166,34 @@ class Order extends ActiveRecord
         }
        
         if ($filters['status'] !== '') {
-        if ($filters['status'] === 'engages') {
-            $conditions[] = 'o.statut IN (?, ?)';
-            $params[] = OrderStatus::VALIDEE;
-            $params[] = OrderStatus::LIVREE;
-        } else {
-            $conditions[] = 'o.statut = ?';
-            $params[] = $filters['status'];
+            if ($filters['status'] === 'engages') {
+                $conditions[] = 'o.statut IN (?, ?)';
+                $params[] = OrderStatus::VALIDEE;
+                $params[] = OrderStatus::LIVREE;
+            } elseif ($filters['status'] === self::STATUS_OVERDUE) {
+                $conditions[] = "o.statut = ? AND datetime(COALESCE(
+                                     (SELECT MAX(h.changed_at)
+                                      FROM order_status_history h
+                                      WHERE h.order_id = o.id AND h.new_status = ?),
+                                     o.date_commande
+                                 ), 'localtime')
+                                 < datetime('now', 'localtime', ?)";
+                $params[] = OrderStatus::VALIDEE;
+                $params[] = OrderStatus::VALIDEE;
+                $params[] = '-1 day';
+            } else {
+                $conditions[] = 'o.statut = ?';
+                $params[] = $filters['status'];
+            }
         }
-    }
-    if ($filters['date_from'] !== '') {
-        $conditions[] = "date(o.date_commande, 'localtime') >= ?";
-        $params[] = $filters['date_from'];
-    }
-    if ($filters['date_to'] !== '') {
-        $conditions[] = "date(o.date_commande, 'localtime') <= ?";
-        $params[] = $filters['date_to'];
-    }
-
-
+        if ($filters['date_from'] !== '') {
+            $conditions[] = "date(o.date_commande, 'localtime') >= ?";
+            $params[] = $filters['date_from'];
+        }
+        if ($filters['date_to'] !== '') {
+            $conditions[] = "date(o.date_commande, 'localtime') <= ?";
+            $params[] = $filters['date_to'];
+        }
 
         if ($filters['category_id'] > 0) {
             $conditions[] = 'EXISTS (

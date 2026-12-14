@@ -34,17 +34,26 @@ class ProductController
             return;
         }
 
+        $stockFilter = $this->app->request()->query['stock'] ?? '';
+        if (!is_string($stockFilter) || !in_array($stockFilter, ['', 'bas'], true)) {
+            $this->app->halt(400, 'Le filtre de stock est invalide.');
+            return;
+        }
+
+        $lowStockOnly = $stockFilter === 'bas';
+        $maxStock = $lowStockOnly ? Product::LOW_STOCK_THRESHOLD : null;
         $page = $this->listPage($this->app->request()->query['page'] ?? 1);
         $limit = 10;
         $offset = ($page - 1) * $limit;
 
-        $totalPages = (int) ceil($this->products->countWithCategory() / $limit);
-        $produits = $this->products->findPageWithCategory($limit, $offset);
+        $totalPages = (int) ceil($this->products->countWithCategory($maxStock) / $limit);
+        $produits = $this->products->findPageWithCategory($limit, $offset, $maxStock);
 
         $this->app->render('products/index.twig', [
             'produits' => $produits,
             'page' => $page,
             'totalPages' => $totalPages,
+            'lowStockOnly' => $lowStockOnly,
         ]);
     }
 

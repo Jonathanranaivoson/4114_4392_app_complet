@@ -142,7 +142,11 @@ class OrderController
         $direction = $direction === '' ? 'desc' : strtolower($direction);
         if (
             strlen($search) > 150
-            || ($status !== '' && !array_key_exists($status, OrderStatus::LABELS) && $status !== 'engages')
+            || (
+                $status !== ''
+                && !array_key_exists($status, OrderStatus::LABELS)
+                && !in_array($status, ['engages', Order::STATUS_OVERDUE], true)
+            )
             || !in_array($sort, self::SORT_FIELDS, true)
             || !in_array($direction, ['asc', 'desc'], true)
             || !$this->isValidDateFilter($dateFrom)

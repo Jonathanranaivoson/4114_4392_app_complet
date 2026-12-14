@@ -37,6 +37,9 @@
             <option value="engages" {{ filters.status == 'engages' ? 'selected' : '' }}>
                 Validées + livrées
             </option>
+                <option value="en_retard" {{ filters.status == 'en_retard' ? 'selected' : '' }}>
+                    Validées en retard (plus de 24 h)
+                </option>
                 <option value="">Tous les statuts</option>
                 {% for value, label in constant('App\\Utils\\OrderStatus::LABELS') %}
                     <option value="{{ value }}" {{ filters.status == value ? 'selected' : '' }}>{{ label }}</option>

@@ -60,6 +60,38 @@
     {% endif %}
 </div>
 
+<section class="mt-4" aria-labelledby="dashboard-alerts-title">
+    <h2 id="dashboard-alerts-title" class="h4">Alertes</h2>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <article class="card h-100">
+                <div class="card-body">
+                    <h3 class="h5"><span aria-hidden="true">⚠</span> Stock bas</h3>
+                    {% if lowStockProducts > 0 %}
+                        <p>{{ lowStockProducts }} produit(s) ont un stock de {{ lowStockThreshold }} unités ou moins.</p>
+                    {% else %}
+                        <p>Aucun produit n'a un stock de {{ lowStockThreshold }} unités ou moins.</p>
+                    {% endif %}
+                    <a href="/produits?stock=bas">Voir les produits concernés</a>
+                </div>
+            </article>
+        </div>
+        <div class="col-md-6">
+            <article class="card h-100">
+                <div class="card-body">
+                    <h3 class="h5"><span aria-hidden="true">⏱</span> Commandes en retard</h3>
+                    {% if overdueOrders > 0 %}
+                        <p>{{ overdueOrders }} commande(s) validée(s) ne sont pas livrées depuis plus de 24 heures.</p>
+                    {% else %}
+                        <p>Aucune commande validée n'est en attente de livraison depuis plus de 24 heures.</p>
+                    {% endif %}
+                    <a href="/commandes?status=en_retard">Voir les commandes concernées</a>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+
     {% if chartLabels is defined %}
         <div class="card mt-4">
             <div class="card-body">

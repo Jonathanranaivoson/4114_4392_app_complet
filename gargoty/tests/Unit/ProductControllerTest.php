@@ -67,6 +67,38 @@ class ProductControllerTest extends TestCase
         $this->assertSame(1, (int) $data['categorie_id']);
     }
 
+    public function testIndexFiltersActiveProductsAtOrBelowLowStockThreshold(): void
+    {
+        $db = $this->createProductsDatabase();
+        $db->exec(
+            "INSERT INTO products (nom, description, prix, stock, categorie_id, deleted_at)
+             VALUES
+                ('Stock bas', NULL, 1000, 4, 1, NULL),
+                ('Stock suffisant', NULL, 1000, 6, 1, NULL),
+                ('Produit archivé', NULL, 1000, 1, 1, CURRENT_TIMESTAMP)"
+        );
+        $app = $this->createEngine($this->createRequest([]));
+        $app->method('request')->willReturn((object) [
+            'data' => new Collection([]),
+            'query' => new Collection(['stock' => 'bas']),
+        ]);
+        $app->expects($this->once())
+            ->method('render')
+            ->with(
+                'products/index.twig',
+                $this->callback(static function (array $data): bool {
+                    return $data['lowStockOnly'] === true
+                        && count($data['produits']) === 2
+                        && array_column(array_map(
+                            static fn ($product): array => $product->getData(),
+                            $data['produits']
+                        ), 'nom') === ['Produit test', 'Stock bas'];
+                })
+            );
+
+        (new ProductController($app, $db, $this->createManagerSession()))->index();
+    }
+
     private function createProductsDatabase(): SimplePdo
     {
         $db = new SimplePdo('sqlite::memory:');

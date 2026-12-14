@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\Order;
+use App\Model\Product;
 use flight\database\SimplePdo;
 use flight\Engine;
 use flight\Session;
@@ -13,12 +14,14 @@ class DashboardController
     private Engine $app;
     private Session $session;
     private Order $orders;
+    private Product $products;
 
     public function __construct(Engine $app, Session $session, SimplePdo $db)
     {
         $this->app = $app;
         $this->session = $session;
         $this->orders = new Order($db);
+        $this->products = new Product($db);
     }
 
     public function index(): void
@@ -50,6 +53,9 @@ class DashboardController
             'canChoosePeriod' => $role === 'gestionnaire',
             'ordersInPeriod'  => $this->orders->countEngagedBetween($start, $end),
             'pendingOrders'   => $this->orders->countPending(),
+            'lowStockProducts' => $this->products->countWithCategory(Product::LOW_STOCK_THRESHOLD),
+            'lowStockThreshold' => Product::LOW_STOCK_THRESHOLD,
+            'overdueOrders' => $this->orders->countOverdueValidated(),
         ];
 
         if ($role === 'gestionnaire') {

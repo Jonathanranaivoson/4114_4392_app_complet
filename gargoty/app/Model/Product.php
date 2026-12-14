@@ -18,6 +18,8 @@ use flight\util\Collection;
  */
 class Product extends ActiveRecord
 {
+    public const LOW_STOCK_THRESHOLD = 5;
+
     private SimplePdo $db;
 
     public function __construct(SimplePdo $databaseConnection)
@@ -26,31 +28,41 @@ class Product extends ActiveRecord
         parent::__construct($databaseConnection, 'products');
     }
 
-    public function countWithCategory(): int
+    public function countWithCategory(?int $maxStock = null): int
     {
-        return (int) $this->db->fetchField(
-            'SELECT COUNT(*)
-             FROM products p
-             INNER JOIN categories c ON c.id = p.categorie_id
-             WHERE p.deleted_at IS NULL AND c.deleted_at IS NULL'
-        );
+        $sql = 'SELECT COUNT(*)
+                FROM products p
+                INNER JOIN categories c ON c.id = p.categorie_id
+                WHERE p.deleted_at IS NULL AND c.deleted_at IS NULL';
+        $parameters = [];
+        if ($maxStock !== null) {
+            $sql .= ' AND p.stock <= ?';
+            $parameters[] = $maxStock;
+        }
+
+        return (int) $this->db->fetchField($sql, $parameters);
     }
 
     /**
      * @return array<int, Collection|array<string, mixed>>
      */
-    public function findPageWithCategory(int $limit, int $offset): array
+    public function findPageWithCategory(int $limit, int $offset, ?int $maxStock = null): array
     {
-        return $this->db->fetchAll(
-            'SELECT p.id, p.nom, p.description, p.prix, p.stock,
-                    c.nom AS categorie_nom
-             FROM products p
-             INNER JOIN categories c ON c.id = p.categorie_id
-             WHERE p.deleted_at IS NULL AND c.deleted_at IS NULL
-             ORDER BY c.nom ASC, p.nom ASC
-             LIMIT ? OFFSET ?',
-            [$limit, $offset]
-        );
+        $sql = 'SELECT p.id, p.nom, p.description, p.prix, p.stock,
+                       c.nom AS categorie_nom
+                FROM products p
+                INNER JOIN categories c ON c.id = p.categorie_id
+                WHERE p.deleted_at IS NULL AND c.deleted_at IS NULL';
+        $parameters = [];
+        if ($maxStock !== null) {
+            $sql .= ' AND p.stock <= ?';
+            $parameters[] = $maxStock;
+        }
+        $sql .= ' ORDER BY c.nom ASC, p.nom ASC LIMIT ? OFFSET ?';
+        $parameters[] = $limit;
+        $parameters[] = $offset;
+
+        return $this->db->fetchAll($sql, $parameters);
     }
 
     public function findWithCategory(int $id): ?Collection

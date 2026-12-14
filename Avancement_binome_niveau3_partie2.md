@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Corbeille et restauration | Terminé | 14/12/2026 |
-| 2 | Alertes du tableau de bord | À faire | … |
+| 2 | Alertes du tableau de bord | Terminé | 14/12/2026 |
 | 3 | Préférences de l'utilisateur | À faire | … |
 | 4 | Gestion de la perte de connexion | À faire | … |
 | 5 | Contrôle qualité final | À faire | … |
@@ -69,21 +69,26 @@ Pas de purge automatique : conserver les catégories archivées permet une resta
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Alerte de stock bas, avec un seuil défini | [ ] | … | … |
-| Alerte de commandes en retard | [ ] | … | … |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | … | … |
-| Lien de chaque alerte vers la liste filtrée correspondante | [ ] | … | … |
-| Calcul des alertes réalisé côté base de données | [ ] | … | … |
+| Alerte de stock bas, avec un seuil défini | [x] | 14/12/2026 | 4114 |
+| Alerte de commandes en retard | [x] | 14/12/2026 | 4114 |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 14/12/2026 | 4114 |
+| Lien de chaque alerte vers la liste filtrée correspondante | [x] | 14/12/2026 | 4114 |
+| Calcul des alertes réalisé côté base de données | [x] | 14/12/2026 | 4114 |
 
 **Définitions retenues :**
 
-- Seuil de stock bas (valeur fixe ou propre à chaque produit) : …
-- Critère d'une commande en retard : …
+- Seuil de stock bas (valeur fixe ou propre à chaque produit) : seuil fixe de 5 unités ou moins; seuls les produits et catégories actifs sont comptés.
+- Critère d'une commande en retard : commande validée et non livrée depuis plus de 24 heures; le délai part de la date de validation enregistrée dans l'historique du statut, ou de la date de commande si cet historique n'existe pas.
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
 ```sql
-…
+SELECT COUNT(*)
+FROM products p
+INNER JOIN categories c ON c.id = p.categorie_id
+WHERE p.deleted_at IS NULL
+  AND c.deleted_at IS NULL
+  AND p.stock <= 5;
 ```
 
 ---
@@ -165,15 +170,16 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| Étape 1 (catégories) | Copilot | Compléter l'archivage, la restauration et la suppression définitive des catégories | Tests PHPUnit dédiés, dont restauration avec produit lié | Ajout du bouton d'archivage des catégories actives et de sa route administrateur; complétion des cases catégories |
+| Étape 1 (catégories) | Copilot (aide ponctuelle) | Repérer les éléments manquants du parcours des catégories et proposer des pistes | Tests PHPUnit exécutés sur l'archivage, la restauration et les produits liés; changements à relire et expliquer par le binôme avant remise | Le binôme garde la responsabilité des choix et de la validation; ajout de l'accès à l'archivage depuis la corbeille et mise à jour du suivi |
+| Étape 2 (alertes) | Copilot (aide ponctuelle) | Aider à relier les compteurs d'alerte aux filtres des listes de produits et de commandes | Tests PHPUnit ciblés (13 tests, 54 assertions), PHPStan sans erreur et compilation des trois templates; relecture conjointe à faire avant remise | Seuil de 5 unités et délai de 24 h retenus; compteurs SQL et filtres ajoutés. Les deux membres doivent relire et pouvoir expliquer le code avant la remise |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Au départ, l'IA a considéré que la corbeille des catégories était complète parce que l'écran permettait déjà de restaurer et de supprimer définitivement une catégorie. En vérifiant les routes et l'écran, on a constaté qu'il n'y avait pas encore d'action pour y archiver une catégorie active. On l'a repéré en suivant le parcours depuis la liste des catégories jusqu'à la corbeille.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-…
+Une alerte et son lien doivent appliquer le même filtre côté base de données : ici, les deux comptent ou affichent les produits actifs avec 5 unités ou moins. Pour les commandes, l'historique permet de mesurer le délai depuis la validation plutôt que depuis la création d'un brouillon.
 
 ---
 
