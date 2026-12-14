@@ -150,6 +150,7 @@ $router->group('', function (Router $router) use ($config) {
     
     $router->group('/admin/trash', function (Router $router) {
         $router->get('', [AdminTrashController::class, 'index']);
+        $router->post('/categories/@id:[0-9]+/archive', [AdminTrashController::class, 'archiveCategory']);
         $router->post('/@type:[a-z]+/@id:[0-9]+/restore', [AdminTrashController::class, 'restore']);
         $router->post('/@type:[a-z]+/@id:[0-9]+/delete', [AdminTrashController::class, 'hardDelete']);
     }, [AuthMiddleware::class, AdminMiddleware::class]);

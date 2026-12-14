@@ -45,7 +45,40 @@ class AdminTrashController
             'categories' => $this->db->fetchAll(
                 'SELECT id, nom, deleted_at FROM categories WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC'
             ),
+            'activeCategories' => $this->db->fetchAll(
+                'SELECT id, nom FROM categories WHERE deleted_at IS NULL ORDER BY nom ASC'
+            ),
         ]);
+    }
+
+    public function archiveCategory(string $id): void
+    {
+        $this->requireAdmin();
+        $recordId = (int) $id;
+        if ($recordId <= 0) {
+            $this->app->halt(404, 'Catégorie introuvable.');
+            return;
+        }
+
+        $archived = $this->db->runQuery(
+            'UPDATE categories SET deleted_at = CURRENT_TIMESTAMP
+             WHERE id = ? AND deleted_at IS NULL',
+            [$recordId]
+        )->rowCount();
+        if ($archived !== 1) {
+            $this->session->set('flash_error', 'Catégorie introuvable ou déjà archivée.');
+            $this->app->redirect('/admin/trash');
+            return;
+        }
+
+        $this->auditLog->record(
+            (int) $this->session->get('user_id'),
+            'item_soft_deleted',
+            'categories',
+            $recordId
+        );
+        $this->session->set('flash_success', 'Catégorie placée dans la corbeille.');
+        $this->app->redirect('/admin/trash');
     }
 
     public function restore(string $type, string $id): void
@@ -95,6 +128,18 @@ class AdminTrashController
         $table = $this->resolveTable($type);
         if ($table === null) {
             $this->app->halt(404, 'Type de corbeille inconnu.');
+            return;
+        }
+
+        if ($type === 'categories' && (int) $this->db->fetchField(
+            'SELECT COUNT(*) FROM products WHERE categorie_id = ?',
+            [$recordId]
+        ) > 0) {
+            $this->session->set(
+                'flash_error',
+                'Suppression définitive impossible : des données liées existent encore.'
+            );
+            $this->app->redirect('/admin/trash');
             return;
         }
 

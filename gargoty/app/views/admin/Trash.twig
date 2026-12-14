@@ -14,6 +14,37 @@
 {% block body %}
 <h1>Corbeille — Administration</h1>
 
+<div class="card mt-4">
+    <div class="card-body">
+        <h2 class="h5">Catégories actives</h2>
+        {% if activeCategories %}
+            <table class="table mb-0">
+                <thead>
+                    <tr><th>ID</th><th>Nom</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                {% for category in activeCategories %}
+                    <tr>
+                        <td>{{ category.id }}</td>
+                        <td>{{ category.nom }}</td>
+                        <td>
+                            <form method="post" action="/admin/trash/categories/{{ category.id }}/archive"
+                                  onsubmit="return confirm('Placer cette catégorie dans la corbeille ?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <button type="submit" class="btn btn-sm btn-warning"
+                                        data-loading-label="Archivage…">Placer dans la corbeille</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="text-muted mb-0">Aucune catégorie active.</p>
+        {% endif %}
+    </div>
+</div>
+
 {% for section, items in {'clients': clients, 'products': products, 'categories': categories} %}
     <div class="card mt-4">
         <div class="card-body">

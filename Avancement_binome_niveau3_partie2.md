@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (nom, prénom) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (nom, prénom) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (user git) | fabrajo19032004 |
+| ETU 1 (numéro étudiant du membre 1) | 4114 |
+| Membre 2 (user git) | Jonathanranaivoson |
+| ETU 2 (numéro étudiant du membre 2) | 4392 |
+| Contexte choisi (gargote, papeterie, autre) | gargote |
+| Nom du projet | Gargoty |
+| Adresse du dépôt Git | https://github.com/Jonathanranaivoson/4114_4392_app_complet.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Corbeille et restauration | À faire | … |
+| 1 | Corbeille et restauration | Terminé | 14/12/2026 |
 | 2 | Alertes du tableau de bord | À faire | … |
 | 3 | Préférences de l'utilisateur | À faire | … |
 | 4 | Gestion de la perte de connexion | À faire | … |
@@ -49,19 +49,19 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [ ] | … | … |
-| Restauration d'un élément | [ ] | … | … |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ] | … | … |
-| Restauration et suppression définitive écrites dans le journal | [ ] | … | … |
-| Règle appliquée aux données liées lors d'une restauration | [ ] | … | … |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | 14/12/2026 | 4114 |
+| Restauration d'un élément | [x] | 14/12/2026 | 4114 |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 14/12/2026 | 4114 |
+| Restauration et suppression définitive écrites dans le journal | [x] | 14/12/2026 | 4114 |
+| Règle appliquée aux données liées lors d'une restauration | [x] | 14/12/2026 | 4114 |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
-…
+Pour une catégorie, la restauration remet `deleted_at` à `NULL` uniquement sur cette catégorie. Ses produits qui n'ont pas été supprimés séparément redeviennent visibles automatiquement; les produits déjà dans la corbeille le restent. La suppression définitive est refusée tant que des produits référencent la catégorie.
 
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
 
-…
+Pas de purge automatique : conserver les catégories archivées permet une restauration volontaire et évite une perte de données inattendue. La suppression définitive reste une action manuelle de l'administrateur.
 
 ---
 
@@ -165,7 +165,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Étape 1 (catégories) | Copilot | Compléter l'archivage, la restauration et la suppression définitive des catégories | Tests PHPUnit dédiés, dont restauration avec produit lié | Ajout du bouton d'archivage des catégories actives et de sa route administrateur; complétion des cases catégories |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
