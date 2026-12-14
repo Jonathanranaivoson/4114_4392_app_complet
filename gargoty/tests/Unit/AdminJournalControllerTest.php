@@ -38,6 +38,10 @@ class AdminJournalControllerTest extends TestCase
                 (1, 'user_role_changed', 'user', 2, '2026-12-10 09:00:00'),
                 (1, 'item_soft_deleted', 'products', 4, '2026-12-11 09:00:00')"
         );
+        $db->exec(
+            "UPDATE audit_logs SET details = '{\"old_role\":\"utilisateur\",\"new_role\":\"gestionnaire\"}'
+             WHERE action = 'user_role_changed'"
+        );
 
         $app = $this->getMockBuilder(Engine::class)
             ->disableOriginalConstructor()
@@ -59,6 +63,11 @@ class AdminJournalControllerTest extends TestCase
                 $this->callback(static function (array $data): bool {
                     return count($data['entries']) === 1
                         && $data['entries'][0]['action'] === 'user_role_changed'
+                        && $data['entries'][0]['action_label'] === 'Rôle du compte modifié'
+                        && $data['entries'][0]['entity_label'] === 'Compte n°2'
+                        && $data['entries'][0]['details_label']
+                            === 'Ancien rôle : Utilisateur · Nouveau rôle : Gestionnaire'
+                        && $data['actionLabels']['user_role_changed'] === 'Rôle du compte modifié'
                         && $data['filters']['user_id'] === 1
                         && $data['totalPages'] === 1;
                 })

@@ -11,7 +11,7 @@
             <select id="action" name="action" class="form-select">
                 <option value="">Toutes</option>
                 {% for action in actions %}
-                    <option value="{{ action }}" {{ filters.action == action ? 'selected' : '' }}>{{ action }}</option>
+                    <option value="{{ action }}" {{ filters.action == action ? 'selected' : '' }}>{{ actionLabels[action] ?? action }}</option>
                 {% endfor %}
             </select>
         </div>
@@ -55,15 +55,9 @@
                     <tr>
                         <td>{{ entry.created_at|date('d/m/Y à H:i:s') }}</td>
                         <td>{{ entry.actor_name ?? 'Utilisateur inconnu' }}{% if entry.actor_user_id %} (#{{ entry.actor_user_id }}){% endif %}</td>
-                        <td>{{ entry.action }}</td>
-                        <td>
-                            {% if entry.entity_type %}
-                                {{ entry.entity_type }}{% if entry.entity_id %} #{{ entry.entity_id }}{% endif %}
-                            {% else %}
-                                —
-                            {% endif %}
-                        </td>
-                        <td>{{ entry.details ?? '—' }}</td>
+                        <td>{{ entry.action_label }}</td>
+                        <td>{{ entry.entity_label }}</td>
+                        <td>{{ entry.details_label }}</td>
                     </tr>
                 {% else %}
                     <tr><td colspan="5" class="text-center">Aucune action trouvée.</td></tr>

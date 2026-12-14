@@ -11,6 +11,28 @@ use flight\database\SimplePdo;
 class AdminJournalController
 {
     private const PAGE_SIZE = 20;
+    private const ACTION_LABELS = [
+        'email_changed' => 'Adresse e-mail modifiée',
+        'email_verified' => 'Adresse e-mail vérifiée',
+        'item_hard_deleted' => 'Élément supprimé définitivement',
+        'item_restored' => 'Élément restauré depuis la corbeille',
+        'item_soft_deleted' => 'Élément placé dans la corbeille',
+        'login_blocked_unverified' => 'Connexion refusée : adresse e-mail non vérifiée',
+        'login_failed' => 'Échec de connexion',
+        'password_reset_completed' => 'Mot de passe réinitialisé',
+        'user_role_changed' => 'Rôle du compte modifié',
+    ];
+    private const ENTITY_LABELS = [
+        'categories' => 'Catégorie',
+        'clients' => 'Client',
+        'products' => 'Produit',
+        'user' => 'Compte',
+    ];
+    private const ROLE_LABELS = [
+        'administrateur' => 'Administrateur',
+        'gestionnaire' => 'Gestionnaire',
+        'utilisateur' => 'Utilisateur',
+    ];
 
     private Engine $app;
     private AuditLog $auditLog;
@@ -59,6 +81,29 @@ class AdminJournalController
             ($page - 1) * self::PAGE_SIZE,
             $filters
         );
+        $displayEntries = [];
+        foreach ($entries as $entry) {
+            $displayEntries[] = [
+                'created_at' => $entry['created_at'],
+                'actor_name' => $entry['actor_name'],
+                'actor_user_id' => $entry['actor_user_id'],
+                'action' => $entry['action'],
+                'action_label' => self::ACTION_LABELS[$entry['action']]
+                    ?? $this->humanizeCode((string) $entry['action']),
+                'entity_label' => $this->formatEntity(
+                    $entry['entity_type'],
+                    $entry['entity_id']
+                ),
+                'details_label' => $this->formatDetails($entry['details']),
+            ];
+        }
+
+        $actions = $this->auditLog->findActions();
+        $actionLabels = [];
+        foreach ($actions as $availableAction) {
+            $actionLabels[$availableAction] = self::ACTION_LABELS[$availableAction]
+                ?? $this->humanizeCode($availableAction);
+        }
 
         $paginationUrls = [];
         for ($number = 1; $number <= $totalPages; $number++) {
@@ -76,8 +121,9 @@ class AdminJournalController
 
         $this->app->render('admin/journal', [
             'titre_page' => 'Journal des actions sensibles',
-            'entries' => $entries,
-            'actions' => $this->auditLog->findActions(),
+            'entries' => $displayEntries,
+            'actions' => $actions,
+            'actionLabels' => $actionLabels,
             'users' => $this->auditLog->findUsers(),
             'filters' => $filters,
             'page' => $page,
@@ -97,5 +143,54 @@ class AdminJournalController
 
         [$year, $month, $day] = array_map('intval', explode('-', $date));
         return checkdate($month, $day, $year);
+    }
+
+    private function formatEntity(?string $type, ?int $id): string
+    {
+        if ($type === null || $type === '') {
+            return '—';
+        }
+
+        $label = self::ENTITY_LABELS[$type] ?? $this->humanizeCode($type);
+        return $id === null ? $label : $label . ' n°' . $id;
+    }
+
+    private function formatDetails(?string $details): string
+    {
+        if ($details === null || trim($details) === '') {
+            return '—';
+        }
+
+        $values = json_decode($details, true);
+        if (!is_array($values)) {
+            return 'Informations complémentaires non disponibles.';
+        }
+
+        $labels = [
+            'new_role' => 'Nouveau rôle',
+            'old_role' => 'Ancien rôle',
+        ];
+        $formatted = [];
+        foreach ($values as $key => $value) {
+            $label = $labels[(string) $key] ?? $this->humanizeCode((string) $key);
+            if (is_string($value) && isset(self::ROLE_LABELS[$value])) {
+                $value = self::ROLE_LABELS[$value];
+            } elseif (is_bool($value)) {
+                $value = $value ? 'Oui' : 'Non';
+            } elseif (is_array($value) || is_object($value)) {
+                $value = 'Valeur non affichable';
+            } elseif ($value === null) {
+                $value = 'Non renseigné';
+            }
+
+            $formatted[] = $label . ' : ' . (string) $value;
+        }
+
+        return $formatted === [] ? 'Aucun détail supplémentaire.' : implode(' · ', $formatted);
+    }
+
+    private function humanizeCode(string $code): string
+    {
+        return ucfirst(str_replace('_', ' ', $code));
     }
 }
