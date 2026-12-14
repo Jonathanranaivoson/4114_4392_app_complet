@@ -39,23 +39,25 @@
 <div class="card mt-4">
     <div class="card-body">
         <h2 class="h5">Derniers comptes créés</h2>
-        <table class="table mb-0">
-            <thead>
-                <tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Créé le</th></tr>
-            </thead>
-            <tbody>
-                {% for u in recent %}
-                    <tr>
-                        <td>{{ u.nom }}</td>
-                        <td>{{ u.email }}</td>
-                        <td>{{ u.role }}</td>
-                        <td>{{ u.created_at|date('d/m/Y H:i') }}</td>
-                    </tr>
-                {% else %}
-                    <tr><td colspan="4">Aucun compte.</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Créé le</th></tr>
+                </thead>
+                <tbody>
+                    {% for u in recent %}
+                        <tr>
+                            <td>{{ u.nom }}</td>
+                            <td>{{ u.email }}</td>
+                            <td>{{ u.role }}</td>
+                            <td>{{ u.created_at|date('d/m/Y H:i') }}</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="4">Aucun compte.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 {% endblock %}

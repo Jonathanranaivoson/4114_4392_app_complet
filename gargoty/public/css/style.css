@@ -80,6 +80,7 @@ a {
 }
 
 .table-responsive {
+  min-width: 0;
   overflow-x: auto;
 }
 
@@ -190,18 +191,6 @@ a {
 
     .header-auth {
       margin-left: auto;
-    }
-
-    @media (max-width: 700px) {
-      header {
-        position: static;
-        align-items: stretch;
-      }
-
-      .site-nav {
-        justify-content: center;
-        border-radius: var(--arrondi);
-      }
     }
 
 nav {
@@ -397,6 +386,7 @@ label {
 
 .order-page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
 }
 
@@ -425,8 +415,13 @@ label {
 
 .order-form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
   padding: 1.5rem;
+}
+
+.order-form > * {
+  min-width: 0;
 }
 
 .order-summary-grid {
@@ -449,31 +444,158 @@ label {
   background: var(--vert-clair);
 }
 
+.order-lines-heading,
+.order-form-footer,
+.order-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
 
+.order-lines-heading h2,
+.order-lines-heading p,
+.order-total {
+  margin-bottom: 0;
+}
+
+.order-lines-table-wrap {
+  border: 1px solid var(--bordure);
+  border-radius: var(--arrondi);
+}
+
+.order-lines-table {
+  min-width: 620px;
+}
+
+.order-lines-table .product-select {
+  min-width: 220px;
+}
+
+.order-total strong {
+  display: block;
+  color: var(--vert-fonce);
+  font-size: 1.35rem;
+}
+
+canvas {
+  max-width: 100%;
+}
 
 @media (max-width: 700px) {
   main {
-    padding: 1rem;
+    padding: 1rem .875rem;
   }
 
   header {
+    position: static;
     flex-direction: column;
     align-items: stretch;
-    gap: .75rem;
+    gap: .5rem;
+    padding: .5rem .75rem;
   }
 
   .header-brand {
     gap: .5rem;
   }
 
+  .header-logo img {
+    width: 60px;
+    height: 44px;
+  }
+
+  .header-brand p {
+    font-size: .75rem;
+  }
+
   .site-nav {
+    width: 100%;
     margin-left: 0;
+    flex-wrap: wrap;
     justify-content: center;
     border-radius: var(--arrondi);
   }
 
-  .site-nav a {
-    padding: .45rem .65rem;
+  .site-nav > a,
+  .site-nav > form {
+    flex: 0 0 auto;
+  }
+
+  .site-nav > form {
+    margin: 0;
+  }
+
+  .site-nav a,
+  .site-nav .btn {
+    min-height: 44px;
+    padding: .55rem .7rem;
+  }
+
+  .container {
+    max-width: 100%;
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  main > .container {
+    margin-top: 0 !important;
+  }
+
+  h1 {
+    font-size: clamp(1.5rem, 6vw, 2rem);
+  }
+
+  h2 {
+    font-size: clamp(1.25rem, 5vw, 1.65rem);
+  }
+
+  .d-flex.justify-content-between.align-items-center {
+    flex-wrap: wrap;
+    align-items: flex-start !important;
+    gap: .75rem;
+  }
+
+  .d-flex.justify-content-between.align-items-center > .btn {
+    width: 100%;
+  }
+
+  .breadcrumb-nav .breadcrumb {
+    flex-wrap: wrap;
+    overflow: visible;
+    white-space: normal;
+  }
+
+  .table-responsive {
+    max-width: 100%;
+    border-radius: var(--arrondi);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .table-responsive > .table {
+    min-width: 620px;
+    margin-bottom: 0;
+  }
+
+  .table-responsive.order-lines-table-wrap > .order-lines-table {
+    min-width: 620px;
+  }
+
+  .table td,
+  .table th {
+    padding: .65rem .6rem;
+    vertical-align: middle;
+  }
+
+  .pagination {
+    flex-wrap: nowrap;
+    justify-content: flex-start !important;
+    overflow-x: auto;
+    padding-bottom: .25rem;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pagination .page-item {
+    flex: 0 0 auto;
   }
 
   .order-form {
@@ -485,7 +607,72 @@ label {
     align-items: stretch;
   }
 
+  .order-page {
+    overflow-x: clip;
+  }
+
   .order-summary-grid {
     grid-template-columns: 1fr;
+  }
+
+  .order-lines-heading,
+  .order-form-footer,
+  .order-form-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .order-lines-heading .btn,
+  .order-form-actions .btn {
+    width: 100%;
+  }
+
+  .order-list-card {
+    min-width: 0;
+  }
+
+  .order-search .btn {
+    min-height: 44px;
+  }
+
+  .card-body {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 420px) {
+  main {
+    padding: .75rem;
+  }
+
+  .app-flash {
+    padding: .75rem;
+  }
+
+  .breadcrumb-nav .breadcrumb {
+    padding: .55rem .7rem;
+    font-size: .875rem;
+  }
+
+  .btn {
+    min-height: 44px;
+  }
+
+  .btn-sm {
+    min-height: 44px;
+  }
+
+  .order-form {
+    gap: 1rem;
+    padding: .85rem;
+  }
+
+  .order-lines-heading {
+    gap: .5rem;
+  }
+
+  .empty-state,
+  .order-empty-state {
+    padding: 1rem;
   }
 }
