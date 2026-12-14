@@ -1,0 +1,15 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Page introuvable — Gargoty{% endblock %}
+
+{% block body %}
+<section class="error-page" aria-labelledby="not-found-title">
+    <p class="error-page-code" aria-hidden="true">404</p>
+    <h1 id="not-found-title">Page introuvable</h1>
+    <p>La page ou l’élément demandé n’existe pas, ou n’est plus disponible.</p>
+    {% if message %}
+        <p class="error-page-detail">{{ message }}</p>
+    {% endif %}
+    <a class="btn btn-primary" href="{{ base_url }}">Retour à l’accueil</a>
+</section>
+{% endblock %}

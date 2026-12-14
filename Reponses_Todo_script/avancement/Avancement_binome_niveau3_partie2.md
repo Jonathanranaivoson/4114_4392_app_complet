@@ -39,7 +39,7 @@
 | 1 | Corbeille et restauration | Terminé | 14/12/2026 |
 | 2 | Alertes du tableau de bord | Terminé | 14/12/2026 |
 | 3 | Préférences de l'utilisateur | À faire | … |
-| 4 | Gestion de la perte de connexion | À faire | … |
+| 4 | Gestion de la perte de connexion | En cours | … |
 | 5 | Contrôle qualité final | À faire | … |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | … |
 
@@ -115,17 +115,17 @@ WHERE p.deleted_at IS NULL
 |---|---|---|---|
 | Message clair lorsqu'une requête échoue faute de réseau | [ ] | … | … |
 | Saisie du formulaire conservée après l'échec | [ ] | … | … |
-| Bouton pour réessayer | [ ] | … | … |
-| Détection de l'état en ligne ou hors ligne | [ ] | … | … |
+| Bouton pour réessayer | [x] | 14/12/2026 | 4114 |
+| Détection de l'état en ligne ou hors ligne | [x] | 14/12/2026 | 4114 |
 | Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | … | … |
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
-…
+Le bandeau global réagit aux événements navigateur `offline` et `online`; le bouton « Réessayer » recharge la page. Cela ne couvre pas encore l'échec d'une requête pendant l'envoi d'un formulaire si le navigateur n'a pas signalé l'état hors ligne.
 
 **Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
 
-…
+Un nouvel essai peut envoyer deux fois une demande si le serveur a traité le premier envoi sans que la réponse soit arrivée au navigateur. Une clé d'idempotence enregistrée et vérifiée côté serveur permettrait de reconnaître le même envoi. Cette protection et la conservation des champs du formulaire restent à implémenter et tester.
 
 ---
 

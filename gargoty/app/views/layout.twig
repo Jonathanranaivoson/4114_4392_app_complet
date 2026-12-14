@@ -44,6 +44,10 @@
         {% endif %}
     </header>
     {% endblock %}
+    <div id="connection-status" class="connection-status" role="alert" aria-live="assertive" hidden>
+        <p>La connexion est interrompue. Vérifiez votre réseau puis réessayez.</p>
+        <button type="button" class="btn btn-primary" id="connection-retry">Réessayer</button>
+    </div>
     <main>
     {% block breadcrumbs %}{% endblock %}
 
@@ -65,5 +69,6 @@
     {% block body %}{% endblock %}
 </main>
 <script src="{{ base_url }}js/form-feedback.js" nonce="{{ csp_nonce }}" defer></script>
+<script src="{{ base_url }}js/connection-status.js" nonce="{{ csp_nonce }}" defer></script>
 </body>
 </html>

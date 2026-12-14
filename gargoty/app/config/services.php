@@ -95,6 +95,46 @@ $app->map('render', function (string $template, array $data = []) use ($app, $tw
     $app->response()->write($twig->render($template, $data));
 });
 
+$renderNotFound = static function (string $message = '') use ($app, $twig): void {
+    $requestPath = parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
+    $response = $app->response();
+    $response->clearBody();
+    $response->status(404);
+    $response->write($twig->render('errors/404.twig', [
+        'message' => $message,
+        'current_path' => is_string($requestPath) ? $requestPath : '/',
+    ]));
+    $response->send();
+};
+
+$app->map('notFound', static function () use ($renderNotFound): void {
+    $renderNotFound();
+});
+
+$app->map('halt', static function (
+    int $code = 200,
+    string $message = '',
+    bool $actuallyExit = true
+) use ($app, $renderNotFound): void {
+    $response = $app->response();
+    if ($response->getHeader('Cache-Control') === null) {
+        $response->cache(0);
+    }
+
+    if ($code === 404) {
+        $renderNotFound($message);
+    } else {
+        $response->clearBody();
+        $response->status($code);
+        $response->write($message);
+        $response->send();
+    }
+
+    if ($actuallyExit) {
+        exit();
+    }
+});
+
 // ---------------------------------------------------------------------------
 // Session (flightphp/session)
 // ---------------------------------------------------------------------------
